@@ -5,4 +5,9 @@
         <field name="model_id" ref="model_pos_agora_tax"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pos_agora_family_company_rule" model="ir.rule">
+        <field name="name">Famílies d'Àgora per empresa activa</field>
+        <field name="model_id" ref="model_pos_agora_family"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

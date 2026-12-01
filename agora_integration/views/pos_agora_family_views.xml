@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_agora_family_tree" model="ir.ui.view">
+        <field name="name">pos.agora.family.tree</field>
+        <field name="model">pos.agora.family</field>
+        <field name="arch" type="xml">
+            <tree string="Famílies d'Àgora"
+                  create="false"
+                  delete="false"
+                  editable="bottom"
+                  decoration-muted="is_deleted"
+                  decoration-warning="mapping_status != 'mapped'">
+                <field name="company_id" invisible="1"/>
+                <field name="is_deleted" invisible="1"/>
+                <field name="pos_config_id" readonly="1"/>
+                <field name="agora_id" string="ID Àgora" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="parent_family_id" string="Família pare" readonly="1"/>
+                <field name="button_text" optional="hide" readonly="1"/>
+                <field name="color" optional="hide" readonly="1"/>
+                <field name="agora_order" string="Ordre" readonly="1"/>
+                <field name="show_in_pos" readonly="1"/>
+                <field name="deletion_date" optional="hide" readonly="1"/>
+                <field name="pos_category_id" options="{'no_create': True}"/>
+                <field name="mapping_status"/>
+                <button name="action_create_pos_category" type="object"
+                        string="Crear categoria" icon="fa-plus"
+                        attrs="{'invisible': [('pos_category_id', '!=', False)]}"/>
+                <field name="last_imported_at" optional="hide" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_family_form" model="ir.ui.view">
+        <field name="name">pos.agora.family.form</field>
+        <field name="model">pos.agora.family</field>
+        <field name="arch" type="xml">
+            <form string="Família d'Àgora">
+                <header>
+                    <button name="action_create_pos_category" type="object"
+                            string="Crear categoria d'Odoo" class="btn-primary"
+                            attrs="{'invisible': [('pos_category_id', '!=', False)]}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Dades d'Àgora">
+                            <field name="company_id" invisible="1"/>
+                            <field name="pos_config_id"/>
+                            <field name="agora_id"/>
+                            <field name="name"/>
+                            <field name="parent_family_id"/>
+                            <field name="button_text"/>
+                            <field name="color"/>
+                            <field name="agora_order"/>
+                            <field name="show_in_pos"/>
+                            <field name="deletion_date"/>
+                            <field name="last_imported_at"/>
+                        </group>
+                        <group string="Mapping amb Odoo">
+                            <field name="pos_category_id" options="{'no_create': True}"/>
+                            <field name="mapping_status" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_family_search" model="ir.ui.view">
+        <field name="name">pos.agora.family.search</field>
+        <field name="model">pos.agora.family</field>
+        <field name="arch" type="xml">
+            <search string="Famílies d'Àgora">
+                <field name="name" string="Família d'Àgora"/>
+                <field name="agora_id"/>
+                <field name="pos_config_id"/>
+                <field name="pos_category_id"/>
+                <filter name="unmapped" string="Pendents de mapar"
+                        domain="[('mapping_status', '=', 'unmapped')]"/>
+                <filter name="deleted" string="Donades de baixa a Àgora"
+                        domain="[('is_deleted', '=', True)]"/>
+                <filter name="hidden_in_pos" string="No visibles al TPV d'Àgora"
+                        domain="[('show_in_pos', '=', False)]"/>
+                <group expand="0" string="Agrupa per">
+                    <filter name="group_by_pos_config" string="Punt de venda"
+                            context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_by_mapping_status" string="Estat del mapping"
+                            context="{'group_by': 'mapping_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_agora_family" model="ir.actions.act_window">
+        <field name="name">Famílies d'Àgora</field>
+        <field name="res_model">pos.agora.family</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pos_agora_family_search"/>
+        <field name="context">{'search_default_group_by_pos_config': 1}</field>
+    </record>
+</odoo>
