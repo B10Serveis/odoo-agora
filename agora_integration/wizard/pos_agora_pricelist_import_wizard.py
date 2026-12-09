@@ -27,7 +27,18 @@ class PosAgoraPricelistImportWizard(models.TransientModel):
 
     def action_import_pricelists(self):
         self.ensure_one()
-        self.env["pos.agora.pricelist"].import_from_pos_config(self.pos_config_id)
+        self.env["pos.agora.pricelist"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=True,
+        )
+        return self._get_pricelists_action()
+
+    def action_update_pricelists(self):
+        self.ensure_one()
+        self.env["pos.agora.pricelist"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=False,
+        )
         return self._get_pricelists_action()
 
     def _get_pricelists_action(self):

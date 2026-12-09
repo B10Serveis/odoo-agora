@@ -2,6 +2,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
+from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -356,14 +357,8 @@ class PosAgoraFamily(models.Model):
 
     @api.model
     def _normalize_deletion_date(self, value, agora_id):
-        if value in (None, ""):
-            return False
-        if not isinstance(value, str):
-            raise UserError(_(
-                "La data de baixa de la família %(id)s no és vàlida.", id=agora_id
-            ))
         try:
-            return fields.Datetime.to_datetime(value)
+            return parse_agora_datetime(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
                 "La data de baixa de la família %(id)s no és vàlida.", id=agora_id

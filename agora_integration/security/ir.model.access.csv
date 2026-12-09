@@ -7,8 +7,8 @@ access_pos_agora_family_manager,pos.agora.family manager,model_pos_agora_family,
 access_pos_agora_family_system,pos.agora.family system,model_pos_agora_family,base.group_system,1,1,0,0
 access_pos_agora_family_import_wizard_manager,pos.agora.family.import.wizard manager,model_pos_agora_family_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
 access_pos_agora_family_import_wizard_system,pos.agora.family.import.wizard system,model_pos_agora_family_import_wizard,base.group_system,1,1,1,1
-access_pos_agora_pricelist_manager,pos.agora.pricelist manager,model_pos_agora_pricelist,point_of_sale.group_pos_manager,1,1,0,0
-access_pos_agora_pricelist_system,pos.agora.pricelist system,model_pos_agora_pricelist,base.group_system,1,1,0,0
+access_pos_agora_pricelist_manager,pos.agora.pricelist manager,model_pos_agora_pricelist,point_of_sale.group_pos_manager,1,1,0,1
+access_pos_agora_pricelist_system,pos.agora.pricelist system,model_pos_agora_pricelist,base.group_system,1,1,0,1
 access_pos_agora_pricelist_import_wizard_manager,pos.agora.pricelist.import.wizard manager,model_pos_agora_pricelist_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
 access_pos_agora_pricelist_import_wizard_system,pos.agora.pricelist.import.wizard system,model_pos_agora_pricelist_import_wizard,base.group_system,1,1,1,1
 access_pos_agora_product_manager,pos.agora.product manager,model_pos_agora_product,point_of_sale.group_pos_manager,1,1,0,0

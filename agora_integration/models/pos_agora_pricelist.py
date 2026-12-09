@@ -2,6 +2,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
+from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -137,9 +138,28 @@ class PosAgoraPricelist(models.Model):
             ))
         return super().write(values)
 
+    def unlink(self):
+        """Remove generated product-price rules before dropping their source tariff."""
+        if (
+            any(pricelist.odoo_pricelist_id for pricelist in self)
+            and not self.env.context.get("_agora_pricelist_import")
+        ):
+            raise UserError(_(
+                "Només es poden eliminar manualment tarifes d'Àgora sense mapping amb Odoo."
+            ))
+        price_lines = self.env["pos.agora.product.price"].sudo().search([
+            ("pricelist_id", "in", self.ids),
+        ])
+        price_lines.mapped("odoo_pricelist_item_id").sudo().unlink()
+        if price_lines:
+            price_lines.with_context(_agora_product_price_import=True).write({
+                "odoo_pricelist_item_id": False,
+            })
+        return super().unlink()
+
     @api.model
-    def import_from_pos_config(self, pos_config):
-        """Fetch and upsert the price-list catalog for one configured Agora POS."""
+    def import_from_pos_config(self, pos_config, replace_existing=False):
+        """Import the catalog, optionally replacing all local rows for this POS."""
         pos_config.ensure_one()
         if not (
             self.env.user.has_group("base.group_system")
@@ -224,9 +244,13 @@ class PosAgoraPricelist(models.Model):
             seen_ids.add(values["agora_id"])
             normalized_rows.append(values)
 
-        existing = self.search([("pos_config_id", "=", pos_config.id)])
-        existing_by_id = {pricelist.agora_id: pricelist for pricelist in existing}
         Pricelist = self.sudo().with_context(_agora_pricelist_import=True)
+        existing = Pricelist.search([("pos_config_id", "=", pos_config.id)])
+        existing_by_id = {pricelist.agora_id: pricelist for pricelist in existing}
+        if replace_existing:
+            existing.unlink()
+            existing_by_id = {}
+
         imported_at = fields.Datetime.now()
         created_count = 0
         updated_count = 0
@@ -237,12 +261,26 @@ class PosAgoraPricelist(models.Model):
             })
             existing_pricelist = existing_by_id.get(values["agora_id"])
             if existing_pricelist:
-                existing_pricelist.write(values)
+                existing_pricelist.with_context(
+                    _agora_pricelist_import=True
+                ).sudo().write(values)
                 updated_count += 1
             else:
                 Pricelist.create(values)
                 created_count += 1
-        return {"created": created_count, "updated": updated_count}
+
+        deleted_count = 0
+        if not replace_existing:
+            stale_pricelists = existing.filtered(
+                lambda pricelist: pricelist.agora_id not in seen_ids
+            )
+            deleted_count = len(stale_pricelists)
+            stale_pricelists.unlink()
+        return {
+            "created": created_count,
+            "updated": updated_count,
+            "deleted": deleted_count,
+        }
 
     @api.model
     def _normalize_agora_pricelist(self, row):
@@ -281,14 +319,8 @@ class PosAgoraPricelist(models.Model):
 
     @api.model
     def _normalize_deletion_date(self, value, agora_id):
-        if value in (None, ""):
-            return False
-        if not isinstance(value, str):
-            raise UserError(_(
-                "La data de baixa de la tarifa %(id)s no és vàlida.", id=agora_id
-            ))
         try:
-            return fields.Datetime.to_datetime(value)
+            return parse_agora_datetime(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
                 "La data de baixa de la tarifa %(id)s no és vàlida.", id=agora_id

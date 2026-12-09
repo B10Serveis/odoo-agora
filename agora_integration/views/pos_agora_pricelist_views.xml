@@ -6,7 +6,6 @@
         <field name="arch" type="xml">
             <tree string="Tarifes d'Àgora"
                   create="false"
-                  delete="false"
                   editable="bottom"
                   decoration-muted="is_deleted"
                   decoration-warning="mapping_status != 'mapped'">
