@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_agora_payment_method_create_wizard_form" model="ir.ui.view">
+        <field name="name">pos.agora.payment.method.create.wizard.form</field>
+        <field name="model">pos.agora.payment.method.create.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Crear forma de pagament d'Odoo">
+                <group>
+                    <field name="agora_payment_method_id"/>
+                    <field name="pos_config_id"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="name"/>
+                    <field name="method_type"/>
+                    <field name="journal_id"
+                           domain="[('company_id', '=', company_id), ('type', '=', method_type)]"
+                           attrs="{'invisible': [('method_type', '=', 'pay_later')], 'required': [('method_type', 'in', ['cash', 'bank'])]}"
+                           options="{'no_create': True}"/>
+                    <div class="text-muted">
+                        Àgora no indica el tipus de diari d'Odoo. Tria el tipus correcte; per a efectiu i banc cal seleccionar un diari de la mateixa empresa.
+                    </div>
+                </group>
+                <footer>
+                    <button name="action_create_payment_method" type="object"
+                            string="Crear i mapar" class="btn-primary"/>
+                    <button string="Cancel·lar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

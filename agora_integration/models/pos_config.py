@@ -36,6 +36,14 @@ class PosConfig(models.Model):
         ),
     ]
 
+    def open_ui(self):
+        self.ensure_one()
+        if self.is_agora:
+            raise UserError(_(
+                "Aquest punt de venda està gestionat per Àgora i no es pot obrir des d'Odoo."
+            ))
+        return super().open_ui()
+
     @api.depends("agora_api_url", "agora_api_token")
     def _compute_agora_connection_key(self):
         for config in self:

@@ -39,6 +39,9 @@
                    position="attributes">
                 <attribute name="attrs">{'invisible': [('is_agora', '=', True)]}</attribute>
             </xpath>
+            <xpath expr="//button[@name='open_ui']" position="attributes">
+                <attribute name="attrs">{'invisible': [('is_agora', '=', True)]}</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

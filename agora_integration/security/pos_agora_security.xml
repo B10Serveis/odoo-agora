@@ -15,6 +15,11 @@
         <field name="model_id" ref="model_pos_agora_pricelist"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pos_agora_payment_method_company_rule" model="ir.rule">
+        <field name="name">Formes de pagament d'Àgora per empresa activa</field>
+        <field name="model_id" ref="model_pos_agora_payment_method"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="pos_agora_product_company_rule" model="ir.rule">
         <field name="name">Articles d'Àgora per empresa activa</field>
         <field name="model_id" ref="model_pos_agora_product"/>

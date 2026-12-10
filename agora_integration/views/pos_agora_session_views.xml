@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_config_kanban_agora" model="ir.ui.view">
+        <field name="name">pos.config.kanban.agora</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_config_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/field[@name='name']" position="after">
+                <field name="is_agora" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='open_ui']" position="attributes">
+                <attribute name="t-if">!record.is_agora.raw_value &amp;&amp; record.current_session_state.raw_value != 'closing_control'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_session_form_agora" model="ir.ui.view">
+        <field name="name">pos.session.form.agora</field>
+        <field name="model">pos.session</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/group/field[@name='config_id']" position="after">
+                <field name="is_agora_config" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='open_frontend_cb']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('is_agora_config', '=', True), '|', ('rescue', '=', True), ('state', 'not in', ['opening_control', 'opened'])]}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
