@@ -272,8 +272,6 @@ class PosAgoraProduct(models.Model):
             warnings.append(_("Els menús d'Àgora no es gestionen en aquesta versió."))
         if not self.saleable_as_main:
             warnings.append(_("L'article no es pot vendre com a article principal a Àgora."))
-        if not self.price_ids:
-            warnings.append(_("Àgora no ha retornat cap preu per a aquest article."))
         for price in self.price_ids:
             if price.price_is_manual:
                 warnings.append(_(
@@ -446,6 +444,7 @@ class PosAgoraProduct(models.Model):
         created_count = 0
         updated_count = 0
         imported_products = Product.browse()
+        stock_control_mode_product_ids = set()
 
         for values, price_values in normalized_rows:
             product_values = dict(values)
@@ -470,6 +469,8 @@ class PosAgoraProduct(models.Model):
                 existing_by_id[product.agora_id] = product
                 created_count += 1
             imported_products |= product
+            if values.get("stock_control_mode_known"):
+                stock_control_mode_product_ids.add(product.id)
 
             seen_price_ids = set()
             existing_prices = {line.agora_pricelist_id: line for line in product.price_ids}
@@ -502,7 +503,12 @@ class PosAgoraProduct(models.Model):
 
         # Re-importing after mapping taxes, families or price lists also retries
         # synchronization for every mapped product in this POS.
-        imported_products.filtered(lambda product: product.product_id)._sync_to_odoo()
+        imported_products.filtered(
+            lambda product: (
+                product.product_id
+                and product.id in stock_control_mode_product_ids
+            )
+        )._sync_to_odoo()
         return {"created": created_count, "updated": updated_count}
 
     @api.model
@@ -589,7 +595,7 @@ class PosAgoraProduct(models.Model):
                 "price_is_manual": main_price is False,
             })
 
-        return {
+        values = {
             "agora_id": agora_id,
             "name": name.strip(),
             "plu": plu,
@@ -602,12 +608,16 @@ class PosAgoraProduct(models.Model):
             "is_menu": is_menu,
             "saleable_as_main": saleable_as_main,
             "is_sold_by_weight": is_sold_by_weight,
-            "stock_control_mode": stock_control_mode,
-            "stock_control_mode_known": True,
             "has_sizes_or_colors": has_sizes_or_colors,
             "has_additional_formats": has_additional_formats,
             "deletion_date": deletion_date,
-        }, prices
+        }
+        if stock_control_mode is not None:
+            values.update({
+                "stock_control_mode": stock_control_mode,
+                "stock_control_mode_known": True,
+            })
+        return values, prices
 
     @api.model
     def _normalize_source_id(self, value, field_name, product_id, required=False):
@@ -638,10 +648,7 @@ class PosAgoraProduct(models.Model):
     @api.model
     def _normalize_stock_control_mode(self, row, product_id):
         if "StockControlMode" not in row or row["StockControlMode"] in (None, ""):
-            raise UserError(_(
-                "Àgora no ha retornat el camp StockControlMode de l'article %(id)s.",
-                id=product_id,
-            ))
+            return None
 
         value = row["StockControlMode"]
         if isinstance(value, bool):
@@ -837,11 +844,6 @@ class PosAgoraProduct(models.Model):
         if self.product_id:
             product = self.product_id
         else:
-            if not self.stock_control_mode_known:
-                raise UserError(_(
-                    "Torna a importar l'article d'Àgora abans de crear el producte; "
-                    "encara no se n'ha importat el StockControlMode."
-                ))
             if self.is_deleted:
                 raise UserError(_("No es poden crear productes per a articles donats de baixa a Àgora."))
             if self.is_menu or not self.saleable_as_main:
@@ -898,7 +900,41 @@ class PosAgoraProduct(models.Model):
         if any(not record.product_id for record in self):
             raise UserError(_("Mapeja primer els articles amb un producte d'Odoo."))
         self._sync_to_odoo()
-        return True
+
+        pending = []
+        for record in self:
+            warnings = record._get_sync_warnings()
+            if record.is_deleted:
+                warnings.append(_(
+                    "L'article està donat de baixa a Àgora i no s'ha sincronitzat."
+                ))
+            if warnings:
+                pending.append(_(
+                    "%(name)s: %(warnings)s",
+                    name=record.display_name,
+                    warnings="; ".join(warnings),
+                ))
+
+        if pending:
+            title = _("Sincronització finalitzada amb avisos")
+            message = "\n".join(pending)
+            notification_type = "warning"
+            sticky = True
+        else:
+            title = _("Sincronització completada")
+            message = _("Els articles seleccionats s'han sincronitzat correctament amb Odoo.")
+            notification_type = "success"
+            sticky = False
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": title,
+                "message": message,
+                "type": notification_type,
+                "sticky": sticky,
+            },
+        }
 
     def _check_manager_access(self):
         if not (
