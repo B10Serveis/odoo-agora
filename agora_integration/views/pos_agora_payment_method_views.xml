@@ -11,6 +11,8 @@
                   decoration-warning="mapping_status != 'mapped'">
                 <field name="company_id" invisible="1"/>
                 <field name="present_in_last_import" invisible="1"/>
+                <field name="is_default_cash" invisible="1"/>
+                <field name="is_synthetic" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
                 <field name="agora_id" string="ID Àgora" readonly="1"/>
                 <field name="name" string="Forma d'Àgora" readonly="1"/>
@@ -44,30 +46,38 @@
                     <group>
                         <group string="Dades d'Àgora">
                             <field name="company_id" invisible="1"/>
+                            <field name="is_default_cash" readonly="1"/>
+                            <field name="is_synthetic" invisible="1"/>
                             <field name="pos_config_id" readonly="1"/>
                             <field name="agora_id"/>
                             <field name="name"/>
                             <field name="present_in_last_import"/>
                             <field name="last_imported_at"/>
-                            <field name="give_change"/>
-                            <field name="include_in_balance"/>
-                            <field name="include_tip_in_balance"/>
-                            <field name="open_cash_drawer"/>
-                            <field name="register_tip"/>
-                            <field name="allow_overpaid"/>
-                            <field name="allow_extra_information"/>
-                            <field name="is_valid_for_sale"/>
-                            <field name="is_valid_for_purchase"/>
-                            <field name="is_valid_for_phone_order"/>
-                            <field name="extract_tip_from_cashdrawer"/>
-                            <field name="priority"/>
-                            <field name="require_customer"/>
-                            <field name="required_customer_type_id"/>
-                            <field name="is_valid_for_refund"/>
-                            <field name="is_refund_voucher"/>
-                            <field name="button_text"/>
-                            <field name="color"/>
-                            <field name="max_allowed_payment"/>
+                            <div class="text-muted"
+                                 attrs="{'invisible': [('is_synthetic', '=', False)]}">
+                                És la forma d'efectiu fixa d'Àgora. L'API no l'ha retornada; s'ha afegit per poder-la mapar. No es mostren atributs que no s'han importat.
+                            </div>
+                            <group attrs="{'invisible': [('is_synthetic', '=', True)]}">
+                                <field name="give_change"/>
+                                <field name="include_in_balance"/>
+                                <field name="include_tip_in_balance"/>
+                                <field name="open_cash_drawer"/>
+                                <field name="register_tip"/>
+                                <field name="allow_overpaid"/>
+                                <field name="allow_extra_information"/>
+                                <field name="is_valid_for_sale"/>
+                                <field name="is_valid_for_purchase"/>
+                                <field name="is_valid_for_phone_order"/>
+                                <field name="extract_tip_from_cashdrawer"/>
+                                <field name="priority"/>
+                                <field name="require_customer"/>
+                                <field name="required_customer_type_id"/>
+                                <field name="is_valid_for_refund"/>
+                                <field name="is_refund_voucher"/>
+                                <field name="button_text"/>
+                                <field name="color"/>
+                                <field name="max_allowed_payment"/>
+                            </group>
                         </group>
                         <group string="Mapping amb Odoo">
                             <field name="odoo_payment_method_id"

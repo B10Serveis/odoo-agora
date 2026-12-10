@@ -37,6 +37,7 @@ class PosAgoraPaymentMethod(models.Model):
         "button_text",
         "color",
         "max_allowed_payment",
+        "is_synthetic",
         "present_in_last_import",
         "last_imported_at",
     }
@@ -62,6 +63,10 @@ class PosAgoraPaymentMethod(models.Model):
         required=True,
         readonly=True,
         group_operator=False,
+    )
+    is_default_cash = fields.Boolean(
+        string="Forma d'efectiu fixa d'Àgora",
+        compute="_compute_is_default_cash",
     )
     name = fields.Char(string="Nom a Àgora", required=True, readonly=True)
     give_change = fields.Boolean(string="Retorna canvi", readonly=True)
@@ -99,8 +104,19 @@ class PosAgoraPaymentMethod(models.Model):
     max_allowed_payment = fields.Float(
         string="Import màxim", digits=(16, 6), readonly=True, group_operator=False
     )
+    is_synthetic = fields.Boolean(
+        string="Afegida pel mòdul perquè Àgora no l'ha retornat",
+        readonly=True,
+        default=False,
+    )
     present_in_last_import = fields.Boolean(
-        string="Retornada a l'última importació", default=True, readonly=True
+        string="Disponible a l'última importació",
+        default=True,
+        readonly=True,
+        help=(
+            "La forma d'efectiu fixa d'Àgora es conserva com a disponible encara que "
+            "l'API no la retorni, perquè es pugui mapar amb Odoo."
+        ),
     )
     last_imported_at = fields.Datetime(
         string="Última importació", readonly=True, copy=False
@@ -145,6 +161,11 @@ class PosAgoraPaymentMethod(models.Model):
             "del mateix POS.",
         ),
     ]
+
+    @api.depends("agora_id")
+    def _compute_is_default_cash(self):
+        for payment_method in self:
+            payment_method.is_default_cash = payment_method.agora_id == 1
 
     @api.depends(
         "present_in_last_import",
@@ -305,6 +326,17 @@ class PosAgoraPaymentMethod(models.Model):
             seen_ids.add(values["agora_id"])
             normalized_rows.append(values)
 
+        # Agora's built-in cash payment method (Id=1) is fixed and may be
+        # omitted from export-master. Keep it in the mapping catalog regardless.
+        if 1 not in seen_ids:
+            default_cash = self._normalize_agora_payment_method({
+                "Id": 1,
+                "Name": _("Efectiu"),
+            })
+            default_cash["is_synthetic"] = True
+            normalized_rows.append(default_cash)
+            seen_ids.add(1)
+
         PaymentMethod = self.sudo().with_context(
             _agora_payment_method_import=True
         )
@@ -364,7 +396,7 @@ class PosAgoraPaymentMethod(models.Model):
                 id=agora_id,
             ))
 
-        values = {"agora_id": agora_id, "name": name.strip()}
+        values = {"agora_id": agora_id, "name": name.strip(), "is_synthetic": False}
         boolean_fields = {
             "GiveChange": "give_change",
             "IncludeInBalance": "include_in_balance",

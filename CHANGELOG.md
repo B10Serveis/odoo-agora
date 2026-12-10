@@ -16,7 +16,7 @@
 - Afegida la importació de famílies i el mapping amb categories del TPV d'Odoo, amb opció de crear-hi la categoria i mantenir la jerarquia de famílies.
 - Afegida la importació de tarifes i el mapping amb llistes de preus d'Odoo, validant-ne la moneda i conservant si els preus d'Àgora inclouen l'IVA.
 - Afegits els fluxos «Importar» i «Actualitzar» per als catàlegs d'impostos, famílies i tarifes. Importar reinicia els registres i mappings locals; Actualitzar incorpora els canvis d'Àgora i conserva els mappings dels registres que continuen existint.
-- Afegida la importació de formes de pagament i el mapping un a un amb formes d'Odoo habilitades al mateix POS. Actualitzar conserva els mappings i marca les formes que ja no retorni Àgora per revisar-les.
+- Afegida la importació de formes de pagament i el mapping un a un amb formes d'Odoo habilitades al mateix POS. També s'hi inclou la forma fixa «1 – Efectiu» si l'API no la retorna. Actualitzar conserva els mappings i marca les altres formes que ja no retorni Àgora per revisar-les.
 - Afegit un assistent per crear una forma de pagament d'Odoo i mapar-la, triant el tipus i el diari quan correspongui.
 
 ### Articles
