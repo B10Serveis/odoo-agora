@@ -798,7 +798,9 @@ class PosAgoraProduct(models.Model):
                 "available_in_pos": True,
                 "to_weight": self.is_sold_by_weight,
                 "list_price": 0.0,
-                "company_id": self.company_id.id,
+                # Products are shared so generated rules also work with shared
+                # Odoo pricelists (whose company_id is empty).
+                "company_id": False,
                 "taxes_id": [(6, 0, (
                     self.tax_id.odoo_tax_id | self.tax_id.odoo_surcharge_tax_id
                 ).ids)],
@@ -807,7 +809,9 @@ class PosAgoraProduct(models.Model):
                 template_values["pos_categ_id"] = self.family_id.pos_category_id.id
             if self.barcode_resolution == "unique":
                 template_values["barcode"] = self.barcode or False
-            template = self.env["product.template"].sudo().create(template_values)
+            template = self.env["product.template"].sudo().with_company(
+                self.company_id
+            ).create(template_values)
             product = template.product_variant_id
             self.with_context(_agora_product_sync=True).write({"product_id": product.id})
             self._sync_to_odoo()
