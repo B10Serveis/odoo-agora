@@ -31,6 +31,9 @@ class PosAgoraProduct(models.Model):
         "is_menu",
         "saleable_as_main",
         "is_sold_by_weight",
+        "stock_control_mode",
+        "stock_control_mode_known",
+        "stock_controlled",
         "has_sizes_or_colors",
         "has_additional_formats",
         "deletion_date",
@@ -114,6 +117,20 @@ class PosAgoraProduct(models.Model):
         string="Es ven al pes a Àgora",
         readonly=True,
     )
+    stock_control_mode = fields.Integer(
+        string="StockControlMode a Àgora",
+        readonly=True,
+    )
+    stock_control_mode_known = fields.Boolean(
+        string="Mode de control d'estoc importat",
+        readonly=True,
+        default=False,
+    )
+    stock_controlled = fields.Boolean(
+        string="Controla l'estoc a Àgora",
+        compute="_compute_stock_controlled",
+        store=True,
+    )
     has_sizes_or_colors = fields.Boolean(
         string="Té talles o colors a Àgora",
         readonly=True,
@@ -185,6 +202,14 @@ class PosAgoraProduct(models.Model):
     def _compute_is_deleted(self):
         for product in self:
             product.is_deleted = bool(product.deletion_date)
+
+    @api.depends("stock_control_mode", "stock_control_mode_known")
+    def _compute_stock_controlled(self):
+        for product in self:
+            product.stock_controlled = (
+                product.stock_control_mode_known
+                and product.stock_control_mode != 0
+            )
 
     @api.depends(
         "product_id",
@@ -529,6 +554,7 @@ class PosAgoraProduct(models.Model):
             "IsSoldByWeight",
             agora_id,
         )
+        stock_control_mode = self._normalize_stock_control_mode(row, agora_id)
 
         raw_prices = row.get("Prices", [])
         if raw_prices is None:
@@ -576,6 +602,8 @@ class PosAgoraProduct(models.Model):
             "is_menu": is_menu,
             "saleable_as_main": saleable_as_main,
             "is_sold_by_weight": is_sold_by_weight,
+            "stock_control_mode": stock_control_mode,
+            "stock_control_mode_known": True,
             "has_sizes_or_colors": has_sizes_or_colors,
             "has_additional_formats": has_additional_formats,
             "deletion_date": deletion_date,
@@ -604,6 +632,39 @@ class PosAgoraProduct(models.Model):
         raise UserError(_(
             "El camp %(field)s de l'article %(id)s no és vàlid.",
             field=field_name,
+            id=product_id,
+        ))
+
+    @api.model
+    def _normalize_stock_control_mode(self, row, product_id):
+        if "StockControlMode" not in row or row["StockControlMode"] in (None, ""):
+            raise UserError(_(
+                "Àgora no ha retornat el camp StockControlMode de l'article %(id)s.",
+                id=product_id,
+            ))
+
+        value = row["StockControlMode"]
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            if math.isfinite(value) and value.is_integer():
+                return int(value)
+        elif isinstance(value, str):
+            try:
+                numeric_value = float(value.strip())
+            except ValueError:
+                numeric_value = None
+            if (
+                numeric_value is not None
+                and math.isfinite(numeric_value)
+                and numeric_value.is_integer()
+            ):
+                return int(numeric_value)
+
+        raise UserError(_(
+            "El camp StockControlMode de l'article %(id)s no és vàlid.",
             id=product_id,
         ))
 
@@ -717,14 +778,17 @@ class PosAgoraProduct(models.Model):
                 "available_in_pos": True,
                 "to_weight": record.is_sold_by_weight,
             }
+            if record.stock_control_mode_known:
+                template_values["detailed_type"] = (
+                    "product" if record.stock_controlled else "consu"
+                )
             if record.agora_family_id:
                 if record.family_id and record.family_id.pos_category_id:
                     template_values["pos_categ_id"] = record.family_id.pos_category_id.id
             else:
                 template_values["pos_categ_id"] = False
             if record.tax_id and record.tax_id.mapping_status == "mapped":
-                tax_ids = record.tax_id.odoo_tax_id | record.tax_id.odoo_surcharge_tax_id
-                template_values["taxes_id"] = [(6, 0, tax_ids.ids)]
+                template_values["taxes_id"] = [(6, 0, record.tax_id.odoo_tax_id.ids)]
 
             ProductTemplate.browse(template.id).with_context(
                 _agora_product_sync=True
@@ -773,6 +837,11 @@ class PosAgoraProduct(models.Model):
         if self.product_id:
             product = self.product_id
         else:
+            if not self.stock_control_mode_known:
+                raise UserError(_(
+                    "Torna a importar l'article d'Àgora abans de crear el producte; "
+                    "encara no se n'ha importat el StockControlMode."
+                ))
             if self.is_deleted:
                 raise UserError(_("No es poden crear productes per a articles donats de baixa a Àgora."))
             if self.is_menu or not self.saleable_as_main:
@@ -794,6 +863,7 @@ class PosAgoraProduct(models.Model):
             template_values = {
                 "name": self.name,
                 "default_code": self.plu or False,
+                "detailed_type": "product" if self.stock_controlled else "consu",
                 "sale_ok": True,
                 "available_in_pos": True,
                 "to_weight": self.is_sold_by_weight,
@@ -801,9 +871,7 @@ class PosAgoraProduct(models.Model):
                 # Products are shared so generated rules also work with shared
                 # Odoo pricelists (whose company_id is empty).
                 "company_id": False,
-                "taxes_id": [(6, 0, (
-                    self.tax_id.odoo_tax_id | self.tax_id.odoo_surcharge_tax_id
-                ).ids)],
+                "taxes_id": [(6, 0, self.tax_id.odoo_tax_id.ids)],
             }
             if self.family_id and self.family_id.pos_category_id:
                 template_values["pos_categ_id"] = self.family_id.pos_category_id.id
