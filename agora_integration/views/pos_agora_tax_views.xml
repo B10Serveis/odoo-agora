@@ -6,7 +6,6 @@
         <field name="arch" type="xml">
             <tree string="Impostos d'Àgora"
                   create="false"
-                  delete="false"
                   editable="bottom"
                   decoration-muted="not enabled"
                   decoration-warning="mapping_status != 'mapped'">

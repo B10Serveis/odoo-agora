@@ -27,7 +27,18 @@ class PosAgoraFamilyImportWizard(models.TransientModel):
 
     def action_import_families(self):
         self.ensure_one()
-        self.env["pos.agora.family"].import_from_pos_config(self.pos_config_id)
+        self.env["pos.agora.family"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=True,
+        )
+        return self._get_families_action()
+
+    def action_update_families(self):
+        self.ensure_one()
+        self.env["pos.agora.family"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=False,
+        )
         return self._get_families_action()
 
     def _get_families_action(self):

@@ -10,7 +10,8 @@
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
                     <div class="text-muted">
-                        Selecciona el punt de venda Àgora per consultar o actualitzar les seves famílies.
+                        Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar.
+                        Actualitzar conserva els mappings existents i elimina les famílies que ja no són al catàleg d'Àgora.
                     </div>
                 </group>
                 <footer>
@@ -18,7 +19,10 @@
                             string="Veure mapping" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_import_families" type="object"
-                            string="Importar / actualitzar" class="btn-primary"
+                            string="Importar" class="btn-secondary"
+                            attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
+                    <button name="action_update_families" type="object"
+                            string="Actualitzar" class="btn-primary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button string="Tancar" class="btn-secondary" special="cancel"/>
                 </footer>

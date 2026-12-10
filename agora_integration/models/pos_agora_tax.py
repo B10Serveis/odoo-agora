@@ -166,9 +166,19 @@ class PosAgoraTax(models.Model):
             ))
         return super().write(values)
 
+    def unlink(self):
+        if (
+            any(tax.enabled for tax in self)
+            and not self.env.context.get("_agora_tax_import")
+        ):
+            raise UserError(_(
+                "Només es poden eliminar manualment impostos desactivats a Àgora."
+            ))
+        return super().unlink()
+
     @api.model
-    def import_from_pos_config(self, pos_config):
-        """Fetch and upsert the VAT catalog for one configured Agora POS."""
+    def import_from_pos_config(self, pos_config, replace_existing=False):
+        """Import the VAT catalog, optionally replacing its local mappings."""
         pos_config.ensure_one()
         if not (
             self.env.user.has_group("base.group_system")
@@ -251,6 +261,10 @@ class PosAgoraTax(models.Model):
         Tax = self.sudo().with_context(_agora_tax_import=True)
         existing_taxes = Tax.search([("pos_config_id", "=", pos_config.id)])
         taxes_by_agora_id = {tax.agora_id: tax for tax in existing_taxes}
+        if replace_existing:
+            existing_taxes.unlink()
+            taxes_by_agora_id = {}
+
         imported_at = fields.Datetime.now()
         created_count = 0
         updated_count = 0
@@ -261,12 +275,24 @@ class PosAgoraTax(models.Model):
             })
             existing = taxes_by_agora_id.get(values["agora_id"])
             if existing:
-                existing.write(values)
+                existing.with_context(_agora_tax_import=True).sudo().write(values)
                 updated_count += 1
             else:
                 Tax.create(values)
                 created_count += 1
-        return {"created": created_count, "updated": updated_count}
+
+        deleted_count = 0
+        if not replace_existing:
+            stale_taxes = existing_taxes.filtered(
+                lambda tax: tax.agora_id not in seen_ids
+            )
+            deleted_count = len(stale_taxes)
+            stale_taxes.unlink()
+        return {
+            "created": created_count,
+            "updated": updated_count,
+            "deleted": deleted_count,
+        }
 
     @api.model
     def _normalize_agora_vat(self, row, seen_ids):

@@ -27,7 +27,18 @@ class PosAgoraTaxImportWizard(models.TransientModel):
 
     def action_import_taxes(self):
         self.ensure_one()
-        self.env["pos.agora.tax"].import_from_pos_config(self.pos_config_id)
+        self.env["pos.agora.tax"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=True,
+        )
+        return self._get_taxes_action()
+
+    def action_update_taxes(self):
+        self.ensure_one()
+        self.env["pos.agora.tax"].import_from_pos_config(
+            self.pos_config_id,
+            replace_existing=False,
+        )
         return self._get_taxes_action()
 
     def _get_taxes_action(self):

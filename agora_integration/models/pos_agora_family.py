@@ -142,9 +142,30 @@ class PosAgoraFamily(models.Model):
             ))
         return super().write(values)
 
+    def unlink(self):
+        if not self.env.context.get("_agora_family_import"):
+            if any(family.pos_category_id for family in self):
+                raise UserError(_(
+                    "Només es poden eliminar manualment famílies d'Àgora sense mapping amb Odoo."
+                ))
+            if any(family.show_in_pos and not family.is_deleted for family in self):
+                raise UserError(_(
+                    "Només es poden eliminar manualment famílies inactives a Àgora "
+                    "(donades de baixa o no visibles al TPV)."
+                ))
+
+        children = self.search([("parent_family_id", "in", self.ids)])
+        remaining_children = children - self
+        if remaining_children:
+            raise UserError(_(
+                "No es pot eliminar una família que encara té subfamílies importades. "
+                "Elimina primer les subfamílies que també estiguin donades de baixa i sense mapping."
+            ))
+        return super().unlink()
+
     @api.model
-    def import_from_pos_config(self, pos_config):
-        """Fetch and upsert the family catalog for one configured Agora POS."""
+    def import_from_pos_config(self, pos_config, replace_existing=False):
+        """Import the family catalog, optionally replacing its local mappings."""
         pos_config.ensure_one()
         if not (
             self.env.user.has_group("base.group_system")
@@ -229,17 +250,19 @@ class PosAgoraFamily(models.Model):
             seen_ids.add(values["agora_id"])
             normalized_rows.append(values)
 
-        existing = self.search([("pos_config_id", "=", pos_config.id)])
-        existing_by_id = {family.agora_id: family for family in existing}
         parents_by_id = {
-            family.agora_id: family.parent_agora_id or None
-            for family in existing
+            values["agora_id"]: values["parent_agora_id"] or None
+            for values in normalized_rows
         }
-        for values in normalized_rows:
-            parents_by_id[values["agora_id"]] = values["parent_agora_id"] or None
         self._validate_family_hierarchy(parents_by_id)
 
         Family = self.sudo().with_context(_agora_family_import=True)
+        existing = Family.search([("pos_config_id", "=", pos_config.id)])
+        existing_by_id = {family.agora_id: family for family in existing}
+        if replace_existing:
+            existing.unlink()
+            existing_by_id = {}
+
         family_by_id = dict(existing_by_id)
         imported_at = fields.Datetime.now()
         created_count = 0
@@ -253,7 +276,7 @@ class PosAgoraFamily(models.Model):
             })
             family = family_by_id.get(values["agora_id"])
             if family:
-                family.write(family_values)
+                family.with_context(_agora_family_import=True).sudo().write(family_values)
                 updated_count += 1
             else:
                 family = Family.create(family_values)
@@ -271,9 +294,22 @@ class PosAgoraFamily(models.Model):
                     family=family.name,
                 ))
             if family.parent_family_id != parent:
-                family.write({"parent_family_id": parent.id if parent else False})
+                family.with_context(_agora_family_import=True).sudo().write({
+                    "parent_family_id": parent.id if parent else False,
+                })
 
-        return {"created": created_count, "updated": updated_count}
+        deleted_count = 0
+        if not replace_existing:
+            stale_families = existing.filtered(
+                lambda family: family.agora_id not in seen_ids
+            )
+            deleted_count = len(stale_families)
+            stale_families.unlink()
+        return {
+            "created": created_count,
+            "updated": updated_count,
+            "deleted": deleted_count,
+        }
 
     @api.model
     def _normalize_agora_family(self, row):
