@@ -1,7 +1,7 @@
 {
     "name": "Integració amb Àgora",
     "summary": "Configuració de la integració Àgora per punt de venda",
-    "version": "16.0.0.3.5",
+    "version": "16.0.0.3.6",
     "category": "Sales/Point of Sale",
     "author": "Batista10",
     "license": "AGPL-3",

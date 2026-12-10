@@ -11,8 +11,8 @@ access_pos_agora_pricelist_manager,pos.agora.pricelist manager,model_pos_agora_p
 access_pos_agora_pricelist_system,pos.agora.pricelist system,model_pos_agora_pricelist,base.group_system,1,1,0,1
 access_pos_agora_pricelist_import_wizard_manager,pos.agora.pricelist.import.wizard manager,model_pos_agora_pricelist_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
 access_pos_agora_pricelist_import_wizard_system,pos.agora.pricelist.import.wizard system,model_pos_agora_pricelist_import_wizard,base.group_system,1,1,1,1
-access_pos_agora_product_manager,pos.agora.product manager,model_pos_agora_product,point_of_sale.group_pos_manager,1,1,0,0
-access_pos_agora_product_system,pos.agora.product system,model_pos_agora_product,base.group_system,1,1,0,0
+access_pos_agora_product_manager,pos.agora.product manager,model_pos_agora_product,point_of_sale.group_pos_manager,1,1,0,1
+access_pos_agora_product_system,pos.agora.product system,model_pos_agora_product,base.group_system,1,1,0,1
 access_pos_agora_product_price_manager,pos.agora.product.price manager,model_pos_agora_product_price,point_of_sale.group_pos_manager,1,0,0,0
 access_pos_agora_product_price_system,pos.agora.product.price system,model_pos_agora_product_price,base.group_system,1,0,0,0
 access_pos_agora_product_import_wizard_manager,pos.agora.product.import.wizard manager,model_pos_agora_product_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
