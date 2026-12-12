@@ -1,0 +1,1038 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: agora_integration 16.0\n"
+"PO-Revision-Date: 2026-12-12 00:00+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: Catalan\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A barcode of product %(id)s is invalid."
+msgstr "Un codi de barres de l'article %(id)s no és vàlid."
+
+msgid "A family with imported subfamilies cannot be deleted. First delete its subfamilies that are also archived and unmapped."
+msgstr "No es pot eliminar una família que encara té subfamílies importades. Elimina primer les subfamílies que també estiguin donades de baixa i sense mapping."
+
+msgid "Active in Agora"
+msgstr "Actiu a Àgora"
+
+msgid "Added by the module because Agora did not return it"
+msgstr "Afegida pel mòdul perquè Àgora no l'ha retornat"
+
+msgid "Agora"
+msgstr "Àgora"
+
+msgid "Agora API Token"
+msgstr "Token de l'API d'Àgora"
+
+msgid "Agora API URL"
+msgstr "URL de l'API d'Àgora"
+
+msgid "Agora Barcode"
+msgstr "Codi de barres d'Àgora"
+
+msgid "Agora Base Format ID"
+msgstr "ID del format base a Àgora"
+
+msgid "Agora Data"
+msgstr "Dades d'Àgora"
+
+msgid "Agora Equivalence Surcharge"
+msgstr "Recàrrec d'equivalència d'Àgora"
+
+msgid "Agora Families"
+msgstr "Famílies d'Àgora"
+
+msgid "Agora Families by Active Company"
+msgstr "Famílies d'Àgora per empresa activa"
+
+msgid "Agora Family"
+msgstr "Família d'Àgora"
+
+msgid "Agora Family ID"
+msgstr "ID de família a Àgora"
+
+msgid "Agora Fixed Cash Method"
+msgstr "Forma d'efectiu fixa d'Àgora"
+
+msgid "Agora ID"
+msgstr "ID d'Àgora"
+
+msgid "Agora Integration"
+msgstr "Integració Àgora"
+
+msgid "Agora Method"
+msgstr "Forma d'Àgora"
+
+msgid "Agora PLU"
+msgstr "PLU d'Àgora"
+
+msgid "Agora POS Integration"
+msgstr "Integració amb Àgora"
+
+msgid "Agora Payment Method"
+msgstr "Forma de pagament d'Àgora"
+
+msgid "Agora Payment Methods"
+msgstr "Formes de pagament d'Àgora"
+
+msgid "Agora Payment Methods by Active Company"
+msgstr "Formes de pagament d'Àgora per empresa activa"
+
+msgid "Agora Point of Sale"
+msgstr "Punt de venda Àgora"
+
+msgid "Agora Pricelist"
+msgstr "Tarifa d'Àgora"
+
+msgid "Agora Pricelist ID"
+msgstr "ID de tarifa a Àgora"
+
+msgid "Agora Pricelist Name"
+msgstr "Nom de la tarifa d'Àgora"
+
+msgid "Agora Pricelists"
+msgstr "Tarifes d'Àgora"
+
+msgid "Agora Pricelists by Active Company"
+msgstr "Tarifes d'Àgora per empresa activa"
+
+msgid "Agora Prices"
+msgstr "Preus d'Àgora"
+
+msgid "Agora Product"
+msgstr "Article d'Àgora"
+
+msgid "Agora Product Prices by Active Company"
+msgstr "Preus d'articles d'Àgora per empresa activa"
+
+msgid "Agora Products"
+msgstr "Articles d'Àgora"
+
+msgid "Agora Products by Active Company"
+msgstr "Articles d'Àgora per empresa activa"
+
+msgid "Agora Surcharge"
+msgstr "Recàrrec Àgora"
+
+msgid "Agora Tax"
+msgstr "Impost d'Àgora"
+
+msgid "Agora Tax ID"
+msgstr "ID d'impost a Àgora"
+
+msgid "Agora Taxes"
+msgstr "Impostos d'Àgora"
+
+msgid "Agora Taxes by Active Company"
+msgstr "Impostos d'Àgora per empresa activa"
+
+msgid "Agora VAT"
+msgstr "IVA d'Àgora"
+
+msgid "Agora additional formats are not supported in this version."
+msgstr "Els formats addicionals d'Àgora no es gestionen en aquesta versió."
+
+msgid "Agora does not specify the Odoo journal type. Choose the correct type; cash and bank methods require a journal from the same company."
+msgstr "Àgora no indica el tipus de diari d'Odoo. Tria el tipus correcte; per a efectiu i banc cal seleccionar un diari de la mateixa empresa."
+
+msgid "Agora families cannot form a circular hierarchy."
+msgstr "Les famílies d'Àgora no poden formar una jerarquia circular."
+
+msgid "Agora indicates whether this pricelist includes VAT. This is retained to interpret prices when products are imported."
+msgstr "Àgora indica si els preus d'aquesta tarifa inclouen l'IVA. Es conserva per interpretar els preus quan s'importin els articles."
+
+msgid "Agora menus are not supported in this version."
+msgstr "Els menús d'Àgora no es gestionen en aquesta versió."
+
+msgid "Agora payment methods must belong to a POS configured for Agora."
+msgstr "Les formes de pagament d'Àgora han de pertànyer a un POS configurat com a Àgora."
+
+msgid "Agora pricelist %(id)s requires entering the price at the point of sale."
+msgstr "La tarifa d'Àgora %(id)s demana introduir el preu a la venda."
+
+msgid "Agora rejected the API token (HTTP %(status)s)."
+msgstr "Àgora ha rebutjat el token de l'API (HTTP %(status)s)."
+
+msgid "Agora reports sizes or colors, which are not supported in this version."
+msgstr "Àgora informa de talles o colors, que no es gestionen en aquesta versió."
+
+msgid "Agora returned a family with an invalid format."
+msgstr "Àgora ha retornat una família amb un format incorrecte."
+
+msgid "Agora returned a payment method with an invalid format."
+msgstr "Àgora ha retornat una forma de pagament amb un format incorrecte."
+
+msgid "Agora returned a pricelist with an invalid format."
+msgstr "Àgora ha retornat una tarifa amb un format incorrecte."
+
+msgid "Agora returned a product with an invalid format."
+msgstr "Àgora ha retornat un article amb un format incorrecte."
+
+msgid "Agora returned a tax with an invalid format."
+msgstr "Àgora ha retornat un impost amb un format incorrecte."
+
+msgid "Agora returned an invalid barcode for product %(id)s."
+msgstr "Àgora ha retornat un codi de barres incorrecte per a l'article %(id)s."
+
+msgid "Agora returned an invalid price for product %(id)s."
+msgstr "Àgora ha retornat un preu incorrecte per a l'article %(id)s."
+
+msgid "Agora returned family ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada la família amb ID %(id)s."
+
+msgid "Agora returned more than one price for pricelist %(price_list)s of product %(product)s."
+msgstr "Àgora ha retornat més d'un preu per a la tarifa %(price_list)s de l'article %(product)s."
+
+msgid "Agora returned payment method ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada la forma de pagament amb ID %(id)s."
+
+msgid "Agora returned pricelist ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada la tarifa amb ID %(id)s."
+
+msgid "Agora returned product ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada l'article amb ID %(id)s."
+
+msgid "Agora returned tax ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada l'impost amb ID %(id)s."
+
+msgid "Agora's fixed cash method remains available even if the API does not return it, so it can be mapped to Odoo."
+msgstr "La forma d'efectiu fixa d'Àgora es conserva com a disponible encara que l'API no la retorni, perquè es pugui mapar amb Odoo."
+
+msgid "Allows Additional Information"
+msgstr "Permet informació addicional"
+
+msgid "Allows Overpayment"
+msgstr "Permet pagar de més"
+
+msgid "An Agora family ID must be greater than zero."
+msgstr "L'ID d'una família d'Àgora ha de ser més gran que zero."
+
+msgid "An Agora payment method ID must be greater than zero."
+msgstr "L'ID d'una forma de pagament d'Àgora ha de ser més gran que zero."
+
+msgid "An Agora payment method that is mapped cannot be deleted."
+msgstr "No es pot eliminar una forma de pagament d'Àgora que està mapejada."
+
+msgid "An Agora pricelist ID must be greater than zero."
+msgstr "L'ID d'una tarifa d'Àgora ha de ser més gran que zero."
+
+msgid "An Agora product ID must be greater than zero."
+msgstr "L'ID d'un article d'Àgora ha de ser més gran que zero."
+
+msgid "An Agora tax ID must be between 1 and 10."
+msgstr "L'ID d'un impost d'Àgora ha d'estar entre 1 i 10."
+
+msgid "An Odoo payment method can only be assigned to one Agora method on the same POS."
+msgstr "Una forma de pagament d'Odoo només es pot assignar a una forma d'Àgora del mateix POS."
+
+msgid "An Odoo payment method cannot be created for an Agora method not returned in the last import."
+msgstr "No es pot crear una forma de pagament d'Odoo per a una forma d'Àgora que no s'ha retornat a l'última importació."
+
+msgid "An Odoo pricelist cannot be assigned to two Agora pricelists on the same POS."
+msgstr "Una tarifa d'Odoo no es pot assignar a dues tarifes d'Àgora del mateix POS."
+
+msgid "An Odoo pricelist rule cannot be shared between imported prices."
+msgstr "Una regla de preu d'Odoo no es pot compartir entre preus importats."
+
+msgid "An Odoo product can only be linked to one imported Agora product."
+msgstr "Un producte d'Odoo només es pot vincular a un article importat d'Àgora."
+
+msgid "An Odoo product cannot be linked to more than one Agora product."
+msgstr "Un producte d'Odoo no es pot vincular a més d'un article d'Àgora."
+
+msgid "An error occurred while querying the Agora API."
+msgstr "S'ha produït un error en consultar l'API d'Àgora."
+
+msgid "Archive Date in Agora"
+msgstr "Data de baixa a Àgora"
+
+msgid "Archived Odoo payment methods cannot be mapped."
+msgstr "No es poden mapar formes de pagament d'Odoo arxivades."
+
+msgid "Archived in Agora"
+msgstr "De baixa a Àgora"
+
+msgid "Available in the Last Import"
+msgstr "Disponible a l'última importació"
+
+msgid "Bank or Card"
+msgstr "Banc o targeta"
+
+msgid "Barcode Status"
+msgstr "Estat dels codis de barres"
+
+msgid "Barcode list of product %(id)s is invalid."
+msgstr "La llista de codis de barres de l'article %(id)s no és vàlida."
+
+msgid "Barcode of product %(id)s is invalid."
+msgstr "El codi de barres de l'article %(id)s no és vàlid."
+
+msgid "Barcodes Associated with Sizes or Colors"
+msgstr "Codis associats a talles o colors"
+
+msgid "Barcodes to Review"
+msgstr "Codis de barres per revisar"
+
+msgid "Before creating the product, map the Agora family to a POS category."
+msgstr "Abans de crear el producte, mapeja la família d'Àgora amb una categoria de TPV."
+
+msgid "Before creating the product, map the Agora tax to an Odoo tax and check the tax rates."
+msgstr "Abans de crear el producte, completa el mapping de l'impost d'Àgora amb els impostos d'Odoo i comprova'n els tipus impositius."
+
+msgid "Button Text in Agora"
+msgstr "Text del botó a Àgora"
+
+msgid "Cancel"
+msgstr "Cancel·lar"
+
+msgid "Cash"
+msgstr "Efectiu"
+
+msgid "Close"
+msgstr "Tancar"
+
+msgid "Close the point of sale session before adding payment methods."
+msgstr "Tanca la sessió del punt de venda abans d'afegir-hi formes de pagament."
+
+msgid "Color in Agora"
+msgstr "Color a Àgora"
+
+msgid "Company"
+msgstr "Empresa"
+
+msgid "Company Currency"
+msgstr "Moneda de l'empresa"
+
+msgid "Configure Odoo Payment Methods"
+msgstr "Configurar formes de pagament d'Odoo"
+
+msgid "Configure the Agora integration for a point of sale"
+msgstr "Configuració de la integració Àgora per punt de venda"
+
+msgid "Connection Error"
+msgstr "Error de connexió"
+
+msgid "Connection Successful"
+msgstr "Connexió correcta"
+
+msgid "Connection Timed Out"
+msgstr "Temps d'espera esgotat"
+
+msgid "Could not convert the price of product %(product)s to pricelist %(pricelist)s."
+msgstr "No s'ha pogut convertir el preu de l'article %(product)s a la tarifa %(pricelist)s."
+
+msgid "Could not establish a connection to the Agora server."
+msgstr "No s'ha pogut establir connexió amb el servidor d'Àgora."
+
+msgid "Could not find parent family %(id)s of family %(family)s."
+msgstr "No s'ha trobat la família pare %(id)s de la família %(family)s."
+
+msgid "Could not query the Agora API to import families."
+msgstr "No s'ha pogut consultar l'API d'Àgora per importar les famílies."
+
+msgid "Could not query the Agora API to import payment methods."
+msgstr "No s'ha pogut consultar l'API d'Àgora per importar les formes de pagament."
+
+msgid "Could not query the Agora API to import pricelists."
+msgstr "No s'ha pogut consultar l'API d'Àgora per importar les tarifes."
+
+msgid "Could not query the Agora API to import products."
+msgstr "No s'ha pogut consultar l'API d'Àgora per importar els articles."
+
+msgid "Could not query the Agora API to import taxes."
+msgstr "No s'ha pogut consultar l'API d'Àgora per importar els impostos."
+
+msgid "Create Category"
+msgstr "Crear categoria"
+
+msgid "Create Odoo Category"
+msgstr "Crear categoria d'Odoo"
+
+msgid "Create Odoo Method"
+msgstr "Crear forma Odoo"
+
+msgid "Create Odoo Payment Method"
+msgstr "Crear forma de pagament d'Odoo"
+
+msgid "Create Odoo Payment Method for Agora"
+msgstr "Crear forma de pagament d'Odoo per a Àgora"
+
+msgid "Create Odoo Pricelist"
+msgstr "Crear tarifa Odoo"
+
+msgid "Create Odoo Product"
+msgstr "Crear producte Odoo"
+
+msgid "Create and Map"
+msgstr "Crear i mapar"
+
+msgid "Customer Account"
+msgstr "Compte de client"
+
+msgid "Customer account payment methods cannot have a journal."
+msgstr "Les formes de pagament de tipus compte de client no poden tenir diari."
+
+msgid "Deduct Tip from Cash Drawer"
+msgstr "Descompta la propina del calaix"
+
+msgid "Different Tax Rate"
+msgstr "Tipus impositiu diferent"
+
+msgid "Disabled in Agora"
+msgstr "Desactivats a Àgora"
+
+msgid "Each Agora method must be mapped to a different Odoo method on the same POS. Methods missing from the latest import are kept with their mappings for review."
+msgstr "Cada forma d'Àgora s'ha de mapar amb una forma d'Odoo diferent dins del mateix POS. Les formes que no apareguin a l'última importació es conserven amb el mapping per revisar-les."
+
+msgid "Enable the Agora integration before testing the connection."
+msgstr "Activa la integració Àgora abans de provar la connexió."
+
+msgid "Enter a name for the Odoo payment method."
+msgstr "Indica un nom per a la forma de pagament d'Odoo."
+
+msgid "Enter a valid HTTP or HTTPS URL in the POS settings."
+msgstr "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+
+msgid "Enter a valid URL using the HTTP or HTTPS protocol."
+msgstr "Indica una URL vàlida amb el protocol HTTP o HTTPS."
+
+msgid "Enter the Agora API token before testing the connection."
+msgstr "Indica el token de l'API d'Àgora abans de provar la connexió."
+
+msgid "Enter the Agora API token in the POS settings."
+msgstr "Indica el token de l'API d'Àgora a la configuració del POS."
+
+msgid "Families"
+msgstr "Famílies"
+
+msgid "Families can only be viewed for points of sale configured for Agora."
+msgstr "Només es poden consultar famílies de punts de venda configurats com a Àgora."
+
+msgid "Family %(id)s cannot be its own parent."
+msgstr "La família %(id)s no pot ser pare de si mateixa."
+
+msgid "Family Name"
+msgstr "Nom de la família"
+
+msgid "Field %(field)s of payment method %(id)s is invalid."
+msgstr "El camp %(field)s de la forma de pagament %(id)s no és vàlid."
+
+msgid "Field %(field)s of product %(id)s is invalid."
+msgstr "El camp %(field)s de l'article %(id)s no és vàlid."
+
+msgid "Field %(field)s of tax %(id)s returned by Agora is invalid."
+msgstr "El camp %(field)s de l'impost %(id)s retornat per Àgora no és vàlid."
+
+msgid "Group By"
+msgstr "Agrupa per"
+
+msgid "Has Additional Formats in Agora"
+msgstr "Té formats addicionals a Àgora"
+
+msgid "Has Sizes or Colors in Agora"
+msgstr "Té talles o colors a Àgora"
+
+msgid "ID %(id)s returned by Agora is outside the allowed range (1–10)."
+msgstr "L'ID %(id)s retornat per Àgora és fora del rang permès (1–10)."
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import / Update"
+msgstr "Importar / actualitzar"
+
+msgid "Import Agora Families"
+msgstr "Importa famílies d'Àgora"
+
+msgid "Import Agora Payment Methods"
+msgstr "Importa formes de pagament d'Àgora"
+
+msgid "Import Agora Pricelists"
+msgstr "Importa tarifes d'Àgora"
+
+msgid "Import Agora Products"
+msgstr "Importa articles d'Àgora"
+
+msgid "Import Agora Taxes"
+msgstr "Importa impostos d'Àgora"
+
+msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings and marks methods no longer returned by Agora for review."
+msgstr "Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar. Actualitzar conserva els mappings i marca per revisar les formes que Àgora ja no retorna."
+
+msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings and removes families no longer in the Agora catalog."
+msgstr "Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar. Actualitzar conserva els mappings existents i elimina les famílies que ja no són al catàleg d'Àgora."
+
+msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings, creates new pricelists, and removes those no longer in Agora."
+msgstr "Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar. Actualitzar conserva els mappings existents, crea les tarifes noves i elimina les que ja no són a Àgora."
+
+msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings, updates tax statuses, and removes taxes no longer in the Agora catalog."
+msgstr "Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar. Actualitzar conserva els mappings existents, actualitza l'estat dels impostos i elimina els que ja no són al catàleg d'Àgora."
+
+msgid "Imported Agora Family"
+msgstr "Família importada d'Àgora"
+
+msgid "Imported Agora Payment Method"
+msgstr "Forma de pagament importada d'Àgora"
+
+msgid "Imported Agora Pricelist"
+msgstr "Tarifa importada d'Àgora"
+
+msgid "Imported Agora Product"
+msgstr "Article importat d'Àgora"
+
+msgid "Imported Agora Product Price"
+msgstr "Preu importat d'un article d'Àgora"
+
+msgid "Imported Agora Tax"
+msgstr "Impost importat d'Àgora"
+
+msgid "Imported Agora data can only be changed by updating the import."
+msgstr "Les dades importades d'Àgora només es poden modificar actualitzant la importació."
+
+msgid "Imported Agora prices can only be changed by updating the import."
+msgstr "Els preus importats d'Àgora només es poden modificar actualitzant la importació."
+
+msgid "Imported Stock Control Mode"
+msgstr "Mode de control d'estoc importat"
+
+msgid "Included in Cash Count"
+msgstr "Inclosa a l'arqueig"
+
+msgid "Is a Menu in Agora"
+msgstr "És un menú a Àgora"
+
+msgid "Journal"
+msgstr "Diari"
+
+msgid "Last Import"
+msgstr "Última importació"
+
+msgid "Main Price in Agora"
+msgstr "Preu principal a Àgora"
+
+msgid "Manual Price in Agora"
+msgstr "Preu manual a Àgora"
+
+msgid "Map Agora pricelist %(id)s to an Odoo pricelist."
+msgstr "Cal mapar la tarifa d'Àgora %(id)s amb una tarifa d'Odoo."
+
+msgid "Map the Agora family to a POS category."
+msgstr "Cal mapar la família d'Àgora amb una categoria de TPV."
+
+msgid "Map the Agora tax to an Odoo tax."
+msgstr "Cal mapar l'impost d'Àgora amb un impost d'Odoo."
+
+msgid "Map the products to Odoo products first."
+msgstr "Mapeja primer els articles amb un producte d'Odoo."
+
+msgid "Mapped"
+msgstr "Mapat"
+
+msgid "Mapped Correctly"
+msgstr "Mapeig correcte"
+
+msgid "Mapping Status"
+msgstr "Estat del mapping"
+
+msgid "Maximum Amount"
+msgstr "Import màxim"
+
+msgid "Maximum amount of payment method %(id)s is invalid."
+msgstr "L'import màxim de la forma de pagament %(id)s no és vàlid."
+
+msgid "More than One Base Barcode"
+msgstr "Més d'un codi de barres base"
+
+msgid "Name in Agora"
+msgstr "Nom a Àgora"
+
+msgid "Name in Odoo"
+msgstr "Nom a Odoo"
+
+msgid "No Base Barcode"
+msgstr "Sense codi de barres base"
+
+msgid "Not Returned in the Last Import"
+msgstr "No retornada a l'última importació"
+
+msgid "Not Visible in Agora POS"
+msgstr "No visibles al TPV d'Àgora"
+
+msgid "Odoo Mapping"
+msgstr "Mapping amb Odoo"
+
+msgid "Odoo POS Category"
+msgstr "Categoria de TPV d'Odoo"
+
+msgid "Odoo Payment Method"
+msgstr "Forma de pagament d'Odoo"
+
+msgid "Odoo Pricelist"
+msgstr "Tarifa d'Odoo"
+
+msgid "Odoo Pricelist Rule"
+msgstr "Regla de preu d'Odoo"
+
+msgid "Odoo Product"
+msgstr "Producte d'Odoo"
+
+msgid "Odoo Surcharge Tax"
+msgstr "Impost de recàrrec d'Odoo"
+
+msgid "Odoo VAT Tax"
+msgstr "Impost d'IVA d'Odoo"
+
+msgid "Odoo category linked to this Agora family."
+msgstr "Categoria d'Odoo associada a aquesta família d'Àgora."
+
+msgid "Odoo pricelist linked to this Agora pricelist."
+msgstr "Tarifa d'Odoo associada a aquesta tarifa d'Àgora."
+
+msgid "Only Agora families without an Odoo mapping can be deleted manually."
+msgstr "No es poden eliminar manualment famílies d'Àgora sense mapping amb Odoo."
+
+msgid "Only Agora methods absent from the last import and not mapped can be deleted."
+msgstr "Només es poden eliminar formes d'Àgora que no hagin estat retornades a l'última importació i que no estiguin mapejades."
+
+msgid "Only Agora pricelists without an Odoo mapping can be deleted manually."
+msgstr "No es poden eliminar manualment tarifes d'Àgora sense mapping amb Odoo."
+
+msgid "Only Agora products without an Odoo mapping can be deleted manually."
+msgstr "No es poden eliminar manualment articles d'Àgora sense mapping amb Odoo."
+
+msgid "Only Odoo products with a single variant can be mapped."
+msgstr "Només es poden mapar productes d'Odoo amb una única variant."
+
+msgid "Only Odoo taxes for sales can be mapped."
+msgstr "Només es poden mapar impostos d'Odoo d'ús en vendes."
+
+msgid "Only administrators can test the Agora connection."
+msgstr "Només els administradors poden provar la connexió d'Àgora."
+
+msgid "Only families inactive in Agora (archived or hidden in the POS) can be deleted manually."
+msgstr "Només es poden eliminar manualment famílies inactives a Àgora (donades de baixa o no visibles al TPV)."
+
+msgid "Only point of sale managers can create Odoo categories."
+msgstr "Només els responsables del punt de venda poden crear categories d'Odoo."
+
+msgid "Only point of sale managers can create Odoo pricelists."
+msgstr "Només els responsables del punt de venda poden crear tarifes d'Odoo."
+
+msgid "Only point of sale managers can import Agora families."
+msgstr "Només els responsables del punt de venda poden importar famílies d'Àgora."
+
+msgid "Only point of sale managers can import Agora payment methods."
+msgstr "Només els responsables del punt de venda poden importar formes de pagament d'Àgora."
+
+msgid "Only point of sale managers can import Agora pricelists."
+msgstr "Només els responsables del punt de venda poden importar tarifes d'Àgora."
+
+msgid "Only point of sale managers can import Agora products."
+msgstr "Només els responsables del punt de venda poden importar articles d'Àgora."
+
+msgid "Only point of sale managers can import Agora taxes."
+msgstr "Només els responsables del punt de venda poden importar impostos d'Àgora."
+
+msgid "Only point of sale managers can manage Agora payment methods."
+msgstr "Només els responsables del punt de venda poden gestionar formes de pagament d'Àgora."
+
+msgid "Only point of sale managers can synchronize Agora products."
+msgstr "Només els responsables del punt de venda poden sincronitzar articles d'Àgora."
+
+msgid "Only taxes disabled in Agora can be deleted manually."
+msgstr "No es poden eliminar manualment impostos desactivats a Àgora."
+
+msgid "Open Cash Drawer"
+msgstr "Obre el calaix"
+
+msgid "Order"
+msgstr "Ordre"
+
+msgid "Order in Agora"
+msgstr "Ordre a Àgora"
+
+msgid "PLU of product %(id)s is invalid."
+msgstr "El PLU de l'article %(id)s no és vàlid."
+
+msgid "POS Payment Methods"
+msgstr "Formes de pagament del POS"
+
+msgid "POS visibility of family %(id)s is invalid."
+msgstr "La visibilitat al TPV de la família %(id)s no és vàlida."
+
+msgid "Parent Family"
+msgstr "Família pare"
+
+msgid "Parent Family ID in Agora"
+msgstr "ID de la família pare a Àgora"
+
+msgid "Parent Family in Agora"
+msgstr "Família pare d'Àgora"
+
+msgid "Partial Mapping"
+msgstr "Mapping parcial"
+
+msgid "Payment Methods"
+msgstr "Formes de pagament"
+
+msgid "Payment Type"
+msgstr "Tipus de pagament"
+
+msgid "Payment methods can only be viewed for points of sale configured for Agora."
+msgstr "Només es poden consultar formes de pagament de punts de venda configurats com a Àgora."
+
+msgid "Pending Mapping"
+msgstr "Pendent de mapar"
+
+msgid "Point of Sale"
+msgstr "Punt de venda"
+
+msgid "Price of product %(id)s is invalid."
+msgstr "El preu de l'article %(id)s no és vàlid."
+
+msgid "Pricelist Mapping Pending"
+msgstr "Tarifa pendent de mapar"
+
+msgid "Pricelist of product %(id)s is invalid."
+msgstr "La llista de preus de l'article %(id)s no és vàlida."
+
+msgid "Pricelists"
+msgstr "Tarifes"
+
+msgid "Pricelists can only be viewed for points of sale configured for Agora."
+msgstr "Només es poden consultar tarifes de punts de venda configurats com a Àgora."
+
+msgid "Prices Include VAT"
+msgstr "Preus amb IVA inclòs"
+
+msgid "Prices Include VAT in Agora"
+msgstr "Preus amb IVA inclòs a Àgora"
+
+msgid "Prices by Pricelist"
+msgstr "Preus per tarifa"
+
+msgid "Priority"
+msgstr "Prioritat"
+
+msgid "Products"
+msgstr "Articles"
+
+msgid "Products can only be viewed for points of sale configured for Agora."
+msgstr "Només es poden consultar articles de punts de venda configurats com a Àgora."
+
+msgid "Products cannot be created for products archived in Agora."
+msgstr "No es poden crear productes per a articles donats de baixa a Àgora."
+
+msgid "Received Barcodes"
+msgstr "Codis de barres rebuts"
+
+msgid "Refund Voucher"
+msgstr "Val de devolució"
+
+msgid "Register Tip"
+msgstr "Registra propina"
+
+msgid "Required Customer Type ID"
+msgstr "ID del tipus de client requerit"
+
+msgid "Requires Customer"
+msgstr "Requereix client"
+
+msgid "Returns Change"
+msgstr "Retorna canvi"
+
+msgid "Select a journal of type %(type)s for this payment method."
+msgstr "Selecciona un diari de tipus %(type)s per a aquesta forma de pagament."
+
+msgid "Select the Agora point of sale to retrieve or update products and synchronize existing mappings."
+msgstr "Selecciona el punt de venda d'Àgora per consultar o actualitzar els articles i sincronitzar els mapatges existents."
+
+msgid "Sold as a Main Product in Agora"
+msgstr "Es ven com a article principal a Àgora"
+
+msgid "Sold by Weight in Agora"
+msgstr "Es ven al pes a Àgora"
+
+msgid "Status in Agora"
+msgstr "Estat a Àgora"
+
+msgid "Stock Controlled in Agora"
+msgstr "Controla l'estoc a Àgora"
+
+msgid "StockControlMode field of product %(id)s is invalid."
+msgstr "El camp StockControlMode de l'article %(id)s no és vàlid."
+
+msgid "StockControlMode in Agora"
+msgstr "StockControlMode a Àgora"
+
+msgid "Synchronization Complete"
+msgstr "Sincronització completada"
+
+msgid "Synchronization Completed with Warnings"
+msgstr "Sincronització finalitzada amb avisos"
+
+msgid "Synchronization Pending"
+msgstr "Sincronització pendent"
+
+msgid "Synchronization Warnings"
+msgstr "Avisos de sincronització"
+
+msgid "Synchronize"
+msgstr "Sincronitzar"
+
+msgid "Synchronize with Odoo"
+msgstr "Sincronitzar amb Odoo"
+
+msgid "Synchronized"
+msgstr "Sincronitzat"
+
+msgid "Taxes"
+msgstr "Impostos"
+
+msgid "Taxes can only be viewed for points of sale configured for Agora."
+msgstr "Només es poden consultar impostos de punts de venda configurats com a Àgora."
+
+msgid "Test Connection"
+msgstr "Provar connexió"
+
+msgid "The Agora family hierarchy contains a cycle at ID %(id)s."
+msgstr "La jerarquia de famílies d'Àgora conté un cicle a l'ID %(id)s."
+
+msgid "The Agora response does not contain a valid JSON document."
+msgstr "La resposta d'Àgora no conté un document JSON vàlid."
+
+msgid "The Agora response does not contain the 'Families' list."
+msgstr "La resposta d'Àgora no conté la llista de famílies 'Families'."
+
+msgid "The Agora response does not contain the 'PaymentMethods' list."
+msgstr "La resposta d'Àgora no conté la llista de formes de pagament 'PaymentMethods'."
+
+msgid "The Agora response does not contain the 'PriceLists' list."
+msgstr "La resposta d'Àgora no conté la llista de tarifes 'PriceLists'."
+
+msgid "The Agora response does not contain the 'Products' list."
+msgstr "La resposta d'Àgora no conté la llista d'articles 'Products'."
+
+msgid "The Agora response does not contain the 'Vats' list."
+msgstr "La resposta d'Àgora no conté la llista d'impostos 'Vats'."
+
+msgid "The Agora server did not respond within the time limit."
+msgstr "El servidor d'Àgora no ha respost dins del temps límit."
+
+msgid "The Agora server responded successfully and accepted the token."
+msgstr "El servidor d'Àgora ha respost correctament i ha acceptat el token."
+
+msgid "The Agora server returned HTTP status %(status)s."
+msgstr "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s."
+
+msgid "The ID of a family returned by Agora is invalid."
+msgstr "L'ID d'una família retornada per Àgora no és vàlid."
+
+msgid "The ID of a payment method returned by Agora is invalid."
+msgstr "L'ID d'una forma de pagament retornada per Àgora no és vàlid."
+
+msgid "The ID of a pricelist returned by Agora is invalid."
+msgstr "L'ID d'una tarifa retornada per Àgora no és vàlid."
+
+msgid "The ID of a product returned by Agora is invalid."
+msgstr "L'ID d'un article retornat per Àgora no és vàlid."
+
+msgid "The ID of a tax returned by Agora is invalid."
+msgstr "L'ID d'un impost retornat per Àgora no és vàlid."
+
+msgid "The Odoo payment method must be selected on the same POS."
+msgstr "La forma de pagament d'Odoo ha d'estar seleccionada al mateix POS."
+
+msgid "The Odoo payment method must belong to the POS company."
+msgstr "La forma de pagament d'Odoo ha de pertànyer a l'empresa del POS."
+
+msgid "The Odoo pricelist must be shared or belong to the POS company."
+msgstr "La tarifa d'Odoo ha de ser compartida o pertànyer a l'empresa del POS."
+
+msgid "The Odoo pricelist must use the same currency as the POS company."
+msgstr "La tarifa d'Odoo ha de tenir la mateixa moneda que l'empresa del POS."
+
+msgid "The Odoo product has more than one variant."
+msgstr "El producte d'Odoo té més d'una variant."
+
+msgid "The Odoo product must be shared or belong to the POS company."
+msgstr "El producte d'Odoo ha de ser compartit o pertànyer a l'empresa del POS."
+
+msgid "The VAT-included flag is retained to interpret product prices when they are imported."
+msgstr "L'indicador d'IVA inclòs es conserva per interpretar els preus dels articles quan s'importin."
+
+msgid "The VAT-included flag of pricelist %(id)s is invalid."
+msgstr "L'indicador d'IVA inclòs de la tarifa %(id)s no és vàlid."
+
+msgid "The archive date of family %(id)s is invalid."
+msgstr "La data de baixa de la família %(id)s no és vàlida."
+
+msgid "The archive date of pricelist %(id)s is invalid."
+msgstr "La data de baixa de la tarifa %(id)s no és vàlida."
+
+msgid "The archive date of product %(id)s is invalid."
+msgstr "La data de baixa de l'article %(id)s no és vàlida."
+
+msgid "The barcode was not synchronized because it is not unique for the base product."
+msgstr "No s'ha sincronitzat el codi de barres perquè no és únic per al producte base."
+
+msgid "The button text for family %(id)s is invalid."
+msgstr "El text del botó de la família %(id)s no és vàlid."
+
+msgid "The color of family %(id)s is invalid."
+msgstr "El color de la família %(id)s no és vàlid."
+
+msgid "The imported family must belong to the same Agora point of sale."
+msgstr "La família importada ha de pertànyer al mateix punt de venda d'Àgora."
+
+msgid "The imported tax must belong to the same Agora point of sale."
+msgstr "L'impost importat ha de pertànyer al mateix punt de venda d'Àgora."
+
+msgid "The journal must belong to the point of sale company."
+msgstr "El diari ha de pertànyer a l'empresa del punt de venda."
+
+msgid "The journal must have the same type as the payment method."
+msgstr "El diari ha de ser del mateix tipus que la forma de pagament."
+
+msgid "The name of family ID %(id)s returned by Agora is invalid."
+msgstr "El nom de la família amb ID %(id)s retornada per Àgora no és vàlid."
+
+msgid "The name of payment method ID %(id)s is invalid."
+msgstr "El nom de la forma de pagament amb ID %(id)s no és vàlid."
+
+msgid "The name of pricelist ID %(id)s returned by Agora is invalid."
+msgstr "El nom de la tarifa amb ID %(id)s retornada per Àgora no és vàlid."
+
+msgid "The name of product ID %(id)s returned by Agora is invalid."
+msgstr "El nom de l'article amb ID %(id)s retornat per Àgora no és vàlid."
+
+msgid "The name of tax ID %(id)s returned by Agora is invalid."
+msgstr "El nom de l'impost amb ID %(id)s retornat per Àgora no és vàlid."
+
+msgid "The order of family %(id)s returned by Agora is invalid."
+msgstr "L'ordre de la família %(id)s retornada per Àgora no és vàlid."
+
+msgid "The parent family must belong to the same Agora point of sale."
+msgstr "La família pare ha de pertànyer al mateix punt de venda d'Àgora."
+
+msgid "The parent family of family %(id)s is invalid."
+msgstr "La família pare de la família %(id)s no és vàlida."
+
+msgid "The product is archived in Agora and was not synchronized."
+msgstr "L'article està donat de baixa a Àgora i no s'ha sincronitzat."
+
+msgid "The product price has not yet been synchronized to pricelist %(name)s."
+msgstr "El preu de l'article encara no s'ha sincronitzat a la tarifa %(name)s."
+
+msgid "The same Agora URL and token cannot be assigned to more than one point of sale."
+msgstr "La mateixa URL i el mateix token d'Àgora no es poden assignar a més d'un punt de venda."
+
+msgid "The selected point of sale is not configured for Agora."
+msgstr "El punt de venda seleccionat no està configurat com a Àgora."
+
+msgid "The selected products were synchronized with Odoo successfully."
+msgstr "Els articles seleccionats s'han sincronitzat correctament amb Odoo."
+
+msgid "The status of tax ID %(id)s returned by Agora is invalid."
+msgstr "L'estat de l'impost amb ID %(id)s retornat per Àgora no és vàlid."
+
+msgid "These Odoo payment methods can be used in Agora mappings."
+msgstr "Aquestes formes d'Odoo es poden utilitzar en els mappings d'Àgora."
+
+msgid "This Agora connection is already assigned to another point of sale."
+msgstr "Aquesta connexió d'Àgora ja està assignada a un altre punt de venda."
+
+msgid "This Agora family already exists for this point of sale."
+msgstr "Aquesta família d'Àgora ja existeix per a aquest punt de venda."
+
+msgid "This Agora payment method already exists for this point of sale."
+msgstr "Aquesta forma de pagament d'Àgora ja existeix per a aquest punt de venda."
+
+msgid "This Agora pricelist already exists for this point of sale."
+msgstr "Aquesta tarifa d'Àgora ja existeix per a aquest punt de venda."
+
+msgid "This Agora product already exists for this point of sale."
+msgstr "Aquest article d'Àgora ja existeix per a aquest punt de venda."
+
+msgid "This Agora tax already exists for this point of sale."
+msgstr "Aquest impost d'Àgora ja existeix per a aquest punt de venda."
+
+msgid "This is Agora's fixed cash method. The API did not return it; it was added so it can be mapped. Attributes that were not imported are not shown."
+msgstr "És la forma d'efectiu fixa d'Àgora. L'API no l'ha retornada; s'ha afegit per poder-la mapar. No es mostren els atributs que no s'han importat."
+
+msgid "This payment method is already mapped."
+msgstr "Aquesta forma de pagament ja està mapejada."
+
+msgid "This point of sale is integrated with Agora."
+msgstr "Aquest punt de venda s'integra amb Àgora."
+
+msgid "This point of sale is managed by Agora and cannot be opened from Odoo."
+msgstr "Aquest punt de venda està gestionat per Àgora i no es pot obrir des d'Odoo."
+
+msgid "This product already has an imported price for this Agora pricelist."
+msgstr "Aquest article ja té un preu importat per a aquesta tarifa d'Àgora."
+
+msgid "This product cannot be created as a simple POS product."
+msgstr "Aquest article no es pot crear com a producte simple de venda al TPV."
+
+msgid "This product cannot be sold as a main product in Agora."
+msgstr "L'article no es pot vendre com a article principal a Àgora."
+
+msgid "Timed out while querying Agora families."
+msgstr "Temps d'espera esgotat en consultar les famílies d'Àgora."
+
+msgid "Timed out while querying Agora payment methods."
+msgstr "Temps d'espera esgotat en consultar les formes de pagament d'Àgora."
+
+msgid "Timed out while querying Agora pricelists."
+msgstr "Temps d'espera esgotat en consultar les tarifes d'Àgora."
+
+msgid "Timed out while querying Agora products."
+msgstr "Temps d'espera esgotat en consultar els articles d'Àgora."
+
+msgid "Timed out while querying Agora taxes."
+msgstr "Temps d'espera esgotat en consultar els impostos d'Àgora."
+
+msgid "Tip Included in Cash Count"
+msgstr "Propina inclosa a l'arqueig"
+
+msgid "Unable to Connect"
+msgstr "No s'ha pogut connectar"
+
+msgid "Unable to Validate Connection"
+msgstr "No s'ha pogut validar la connexió"
+
+msgid "Unavailable in POS"
+msgstr "No disponible al POS"
+
+msgid "Unique Base Barcode"
+msgstr "Codi de barres base únic"
+
+msgid "Update"
+msgstr "Actualitzar"
+
+msgid "Valid for Phone Orders"
+msgstr "Vàlida per a comandes telefòniques"
+
+msgid "Valid for Purchases"
+msgstr "Vàlida per a compres"
+
+msgid "Valid for Refunds"
+msgstr "Vàlida per a devolucions"
+
+msgid "Valid for Sales"
+msgstr "Vàlides per a vendes"
+
+msgid "View Mapping"
+msgstr "Veure mapping"
+
+msgid "Visible in Agora POS"
+msgstr "Visible al TPV d'Àgora"
+
+msgid "With Variants or Formats"
+msgstr "Amb variants o formats"
+

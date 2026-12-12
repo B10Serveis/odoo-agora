@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class PosAgoraPaymentMethod(models.Model):
     _name = "pos.agora.payment.method"
-    _description = "Forma de pagament importada d'Àgora"
+    _description = "Imported Agora Payment Method"
     _order = "pos_config_id, agora_id"
     _check_company_auto = True
     _rec_name = "name"
@@ -44,7 +44,7 @@ class PosAgoraPaymentMethod(models.Model):
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         index=True,
         ondelete="cascade",
@@ -53,77 +53,77 @@ class PosAgoraPaymentMethod(models.Model):
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
-        string="Empresa",
+        string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     agora_id = fields.Integer(
-        string="ID d'Àgora",
+        string="Agora ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
     is_default_cash = fields.Boolean(
-        string="Forma d'efectiu fixa d'Àgora",
+        string="Agora Fixed Cash Method",
         compute="_compute_is_default_cash",
     )
-    name = fields.Char(string="Nom a Àgora", required=True, readonly=True)
-    give_change = fields.Boolean(string="Retorna canvi", readonly=True)
-    include_in_balance = fields.Boolean(string="Inclosa a l'arqueig", readonly=True)
+    name = fields.Char(string="Name in Agora", required=True, readonly=True)
+    give_change = fields.Boolean(string="Returns Change", readonly=True)
+    include_in_balance = fields.Boolean(string="Included in Cash Count", readonly=True)
     include_tip_in_balance = fields.Boolean(
-        string="Propina inclosa a l'arqueig", readonly=True
+        string="Tip Included in Cash Count", readonly=True
     )
-    open_cash_drawer = fields.Boolean(string="Obre el calaix", readonly=True)
-    register_tip = fields.Boolean(string="Registra propina", readonly=True)
-    allow_overpaid = fields.Boolean(string="Permet pagar de més", readonly=True)
+    open_cash_drawer = fields.Boolean(string="Open Cash Drawer", readonly=True)
+    register_tip = fields.Boolean(string="Register Tip", readonly=True)
+    allow_overpaid = fields.Boolean(string="Allows Overpayment", readonly=True)
     allow_extra_information = fields.Boolean(
-        string="Permet informació addicional", readonly=True
+        string="Allows Additional Information", readonly=True
     )
-    is_valid_for_sale = fields.Boolean(string="Vàlida per a vendes", readonly=True)
+    is_valid_for_sale = fields.Boolean(string="Valid for Sales", readonly=True)
     is_valid_for_purchase = fields.Boolean(
-        string="Vàlida per a compres", readonly=True
+        string="Valid for Purchases", readonly=True
     )
     is_valid_for_phone_order = fields.Boolean(
-        string="Vàlida per a comandes telefòniques", readonly=True
+        string="Valid for Phone Orders", readonly=True
     )
     extract_tip_from_cashdrawer = fields.Boolean(
-        string="Descompta la propina del calaix", readonly=True
+        string="Deduct Tip from Cash Drawer", readonly=True
     )
-    priority = fields.Integer(string="Prioritat", readonly=True, group_operator=False)
-    require_customer = fields.Boolean(string="Requereix client", readonly=True)
+    priority = fields.Integer(string="Priority", readonly=True, group_operator=False)
+    require_customer = fields.Boolean(string="Requires Customer", readonly=True)
     required_customer_type_id = fields.Integer(
-        string="ID del tipus de client requerit", readonly=True, group_operator=False
+        string="Required Customer Type ID", readonly=True, group_operator=False
     )
     is_valid_for_refund = fields.Boolean(
-        string="Vàlida per a devolucions", readonly=True
+        string="Valid for Refunds", readonly=True
     )
-    is_refund_voucher = fields.Boolean(string="Val de devolució", readonly=True)
-    button_text = fields.Char(string="Text del botó a Àgora", readonly=True)
-    color = fields.Char(string="Color a Àgora", readonly=True)
+    is_refund_voucher = fields.Boolean(string="Refund Voucher", readonly=True)
+    button_text = fields.Char(string="Button Text in Agora", readonly=True)
+    color = fields.Char(string="Color in Agora", readonly=True)
     max_allowed_payment = fields.Float(
-        string="Import màxim", digits=(16, 6), readonly=True, group_operator=False
+        string="Maximum Amount", digits=(16, 6), readonly=True, group_operator=False
     )
     is_synthetic = fields.Boolean(
-        string="Afegida pel mòdul perquè Àgora no l'ha retornat",
+        string="Added by the module because Agora did not return it",
         readonly=True,
         default=False,
     )
     present_in_last_import = fields.Boolean(
-        string="Disponible a l'última importació",
+        string="Available in the Last Import",
         default=True,
         readonly=True,
         help=(
-            "La forma d'efectiu fixa d'Àgora es conserva com a disponible encara que "
-            "l'API no la retorni, perquè es pugui mapar amb Odoo."
+            "Agora's fixed cash method remains available even if the API does not "
+            "return it, so it can be mapped to Odoo."
         ),
     )
     last_imported_at = fields.Datetime(
-        string="Última importació", readonly=True, copy=False
+        string="Last Import", readonly=True, copy=False
     )
     odoo_payment_method_id = fields.Many2one(
         "pos.payment.method",
-        string="Forma de pagament d'Odoo",
+        string="Odoo Payment Method",
         check_company=True,
         ondelete="set null",
         domain=(
@@ -133,12 +133,12 @@ class PosAgoraPaymentMethod(models.Model):
     )
     mapping_status = fields.Selection(
         [
-            ("unmapped", "Pendent de mapar"),
-            ("mapped", "Mapejada"),
-            ("invalid", "No disponible al POS"),
-            ("missing", "No retornada a l'última importació"),
+            ("unmapped", _("Pending Mapping")),
+            ("mapped", _("Mapped")),
+            ("invalid", _("Unavailable in POS")),
+            ("missing", _("Not Returned in the Last Import")),
         ],
-        string="Estat del mapping",
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
@@ -147,18 +147,17 @@ class PosAgoraPaymentMethod(models.Model):
         (
             "pos_agora_payment_method_id_unique",
             "unique(pos_config_id, agora_id)",
-            "Aquesta forma de pagament d'Àgora ja existeix per a aquest punt de venda.",
+            _("This Agora payment method already exists for this point of sale."),
         ),
         (
             "pos_agora_payment_method_id_positive",
             "check(agora_id > 0)",
-            "L'ID d'una forma de pagament d'Àgora ha de ser més gran que zero.",
+            _("An Agora payment method ID must be greater than zero."),
         ),
         (
             "pos_agora_payment_method_odoo_unique",
             "unique(pos_config_id, odoo_payment_method_id)",
-            "Una forma de pagament d'Odoo només es pot assignar a una forma d'Àgora "
-            "del mateix POS.",
+            _("An Odoo payment method can only be assigned to one Agora method on the same POS."),
         ),
     ]
 
@@ -194,23 +193,22 @@ class PosAgoraPaymentMethod(models.Model):
         for record in self:
             if record.pos_config_id and not record.pos_config_id.is_agora:
                 raise ValidationError(_(
-                    "Les formes de pagament d'Àgora han de pertànyer a un POS configurat "
-                    "com a Àgora."
+                    "Agora payment methods must belong to a POS configured for Agora."
                 ))
             target = record.odoo_payment_method_id
             if not target:
                 continue
             if target.company_id != record.company_id:
                 raise ValidationError(_(
-                    "La forma de pagament d'Odoo ha de pertànyer a l'empresa del POS."
+                    "The Odoo payment method must belong to the POS company."
                 ))
             if target not in record.pos_config_id.payment_method_ids:
                 raise ValidationError(_(
-                    "La forma de pagament d'Odoo ha d'estar seleccionada al mateix POS."
+                    "The Odoo payment method must be selected on the same POS."
                 ))
             if not target.active:
                 raise ValidationError(_(
-                    "No es poden mapar formes de pagament d'Odoo arxivades."
+                    "Archived Odoo payment methods cannot be mapped."
                 ))
 
     def write(self, values):
@@ -218,22 +216,19 @@ class PosAgoraPaymentMethod(models.Model):
             self._AGORA_DATA_FIELDS.intersection(values)
             and not self.env.context.get("_agora_payment_method_import")
         ):
-            raise AccessError(_(
-                "Les dades importades d'Àgora només es poden modificar actualitzant "
-                "la importació."
-            ))
+            raise AccessError(_("Imported Agora data can only be changed by updating the import."))
         return super().write(values)
 
     def unlink(self):
         if not self.env.context.get("_agora_payment_method_import"):
             if any(record.odoo_payment_method_id for record in self):
                 raise UserError(_(
-                    "No es pot eliminar una forma de pagament d'Àgora que està mapejada."
+                    "An Agora payment method that is mapped cannot be deleted."
                 ))
             if any(record.present_in_last_import for record in self):
                 raise UserError(_(
-                    "Només es poden eliminar formes d'Àgora que no hagin estat retornades "
-                    "a l'última importació i que no estiguin mapejades."
+                    "Only Agora methods absent from the last import and not mapped "
+                    "can be deleted."
                 ))
         return super().unlink()
 
@@ -245,15 +240,12 @@ class PosAgoraPaymentMethod(models.Model):
             self.env.user.has_group("base.group_system")
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
-            raise AccessError(_(
-                "Només els responsables del punt de venda poden importar formes de pagament "
-                "d'Àgora."
-            ))
+            raise AccessError(_("Only point of sale managers can import Agora payment methods."))
         pos_config.check_access_rights("read")
         pos_config.check_access_rule("read")
         if not pos_config.sudo().is_agora:
             raise UserError(_(
-                "El punt de venda seleccionat no està configurat com a Àgora."
+                "The selected point of sale is not configured for Agora."
             ))
 
         pos_config = pos_config.sudo()
@@ -262,11 +254,11 @@ class PosAgoraPaymentMethod(models.Model):
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_(
-                "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
             ))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora a la configuració del POS."
+                "Enter the Agora API token in the POS settings."
             ))
 
         endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
@@ -280,22 +272,22 @@ class PosAgoraPaymentMethod(models.Model):
             )
         except requests.exceptions.Timeout as error:
             raise UserError(_(
-                "Temps d'espera esgotat en consultar les formes de pagament d'Àgora."
+                "Timed out while querying Agora payment methods."
             )) from error
         except requests.exceptions.RequestException as error:
             raise UserError(_(
-                "No s'ha pogut consultar l'API d'Àgora per importar les formes de pagament."
+                "Could not query the Agora API to import payment methods."
             )) from error
 
         if response.status_code != 200:
             if response.status_code in (401, 403):
                 message = _(
-                    "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                    "Agora rejected the API token (HTTP %(status)s).",
                     status=response.status_code,
                 )
             else:
                 message = _(
-                    "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                    "The Agora server returned HTTP status %(status)s.",
                     status=response.status_code,
                 )
             raise UserError(message)
@@ -304,15 +296,12 @@ class PosAgoraPaymentMethod(models.Model):
             payload = response.json()
         except ValueError as error:
             raise UserError(_(
-                "La resposta d'Àgora no conté un document JSON vàlid."
+                "The Agora response does not contain a valid JSON document."
             )) from error
 
         rows = payload.get("PaymentMethods") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
-            raise UserError(_(
-                "La resposta d'Àgora no conté la llista de formes de pagament "
-                "'PaymentMethods'."
-            ))
+            raise UserError(_("The Agora response does not contain the 'PaymentMethods' list."))
 
         normalized_rows = []
         seen_ids = set()
@@ -320,7 +309,7 @@ class PosAgoraPaymentMethod(models.Model):
             values = self._normalize_agora_payment_method(row)
             if values["agora_id"] in seen_ids:
                 raise UserError(_(
-                    "Àgora ha retornat més d'una vegada la forma de pagament amb ID %(id)s.",
+                    "Agora returned payment method ID %(id)s more than once.",
                     id=values["agora_id"],
                 ))
             seen_ids.add(values["agora_id"])
@@ -331,7 +320,7 @@ class PosAgoraPaymentMethod(models.Model):
         if 1 not in seen_ids:
             default_cash = self._normalize_agora_payment_method({
                 "Id": 1,
-                "Name": _("Efectiu"),
+                "Name": _("Cash"),
             })
             default_cash["is_synthetic"] = True
             normalized_rows.append(default_cash)
@@ -382,17 +371,17 @@ class PosAgoraPaymentMethod(models.Model):
     def _normalize_agora_payment_method(self, row):
         if not isinstance(row, dict):
             raise UserError(_(
-                "Àgora ha retornat una forma de pagament amb un format incorrecte."
+                "Agora returned a payment method with an invalid format."
             ))
         agora_id = row.get("Id")
         if isinstance(agora_id, bool) or not isinstance(agora_id, int) or agora_id <= 0:
             raise UserError(_(
-                "L'ID d'una forma de pagament retornada per Àgora no és vàlid."
+                "The ID of a payment method returned by Agora is invalid."
             ))
         name = row.get("Name")
         if not isinstance(name, str) or not name.strip():
             raise UserError(_(
-                "El nom de la forma de pagament amb ID %(id)s no és vàlid.",
+                "The name of payment method ID %(id)s is invalid.",
                 id=agora_id,
             ))
 
@@ -448,7 +437,7 @@ class PosAgoraPaymentMethod(models.Model):
         if isinstance(value, str) and value.strip().lower() in ("true", "false"):
             return value.strip().lower() == "true"
         raise UserError(_(
-            "El camp %(field)s de la forma de pagament %(id)s no és vàlid.",
+            "Field %(field)s of payment method %(id)s is invalid.",
             field=field_name,
             id=agora_id,
         ))
@@ -459,7 +448,7 @@ class PosAgoraPaymentMethod(models.Model):
             return False
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise UserError(_(
-                "El camp %(field)s de la forma de pagament %(id)s no és vàlid.",
+                "Field %(field)s of payment method %(id)s is invalid.",
                 field=field_name,
                 id=agora_id,
             ))
@@ -471,7 +460,7 @@ class PosAgoraPaymentMethod(models.Model):
             return False
         if not isinstance(value, str):
             raise UserError(_(
-                "El camp %(field)s de la forma de pagament %(id)s no és vàlid.",
+                "Field %(field)s of payment method %(id)s is invalid.",
                 field=field_name,
                 id=agora_id,
             ))
@@ -483,19 +472,19 @@ class PosAgoraPaymentMethod(models.Model):
             return 0.0
         if isinstance(value, bool):
             raise UserError(_(
-                "L'import màxim de la forma de pagament %(id)s no és vàlid.",
+                "Maximum amount of payment method %(id)s is invalid.",
                 id=agora_id,
             ))
         try:
             amount = float(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
-                "L'import màxim de la forma de pagament %(id)s no és vàlid.",
+                "Maximum amount of payment method %(id)s is invalid.",
                 id=agora_id,
             )) from error
         if not math.isfinite(amount) or amount < 0:
             raise UserError(_(
-                "L'import màxim de la forma de pagament %(id)s no és vàlid.",
+                "Maximum amount of payment method %(id)s is invalid.",
                 id=agora_id,
             ))
         return amount
@@ -505,14 +494,14 @@ class PosAgoraPaymentMethod(models.Model):
         self._check_manager_access()
         if not self.present_in_last_import:
             raise UserError(_(
-                "No es pot crear una forma d'Odoo per a una forma d'Àgora que no s'ha "
-                "retornat a l'última importació."
+                "An Odoo payment method cannot be created for an Agora method "
+                "not returned in the last import."
             ))
         if self.odoo_payment_method_id:
-            raise UserError(_("Aquesta forma de pagament ja està mapejada."))
+            raise UserError(_("This payment method is already mapped."))
         return {
             "type": "ir.actions.act_window",
-            "name": _("Crear forma de pagament d'Odoo"),
+            "name": _("Create Odoo Payment Method"),
             "res_model": "pos.agora.payment.method.create.wizard",
             "view_mode": "form",
             "target": "new",
@@ -529,7 +518,4 @@ class PosAgoraPaymentMethod(models.Model):
             self.env.user.has_group("base.group_system")
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
-            raise AccessError(_(
-                "Només els responsables del punt de venda poden gestionar formes de pagament "
-                "d'Àgora."
-            ))
+            raise AccessError(_("Only point of sale managers can manage Agora payment methods."))

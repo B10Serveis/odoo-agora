@@ -14,19 +14,19 @@
                         <div class="o_setting_right_pane">
                             <label for="is_agora"/>
                             <div class="text-muted">
-                                Aquest punt de venda s'integra amb Àgora.
+                        This point of sale is integrated with Agora.
                             </div>
                         </div>
                     </div>
                 </div>
-                <group string="Integració Àgora"
+                <group string="Agora Integration"
                        groups="base.group_system"
                        attrs="{'invisible': [('is_agora', '=', False)]}">
                     <field name="agora_api_url" placeholder="https://..."/>
                     <field name="agora_api_token" password="True"/>
                     <button name="action_test_agora_connection"
                             type="object"
-                            string="Provar connexió"
+                            string="Test Connection"
                             icon="fa-plug"
                             class="btn-secondary"/>
                 </group>

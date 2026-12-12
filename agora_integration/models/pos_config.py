@@ -11,13 +11,13 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class PosConfig(models.Model):
     _inherit = "pos.config"
 
-    is_agora = fields.Boolean(string="Punt de venda Àgora")
+    is_agora = fields.Boolean(string="Agora Point of Sale")
     agora_api_url = fields.Char(
-        string="URL de l'API d'Àgora",
+        string="Agora API URL",
         groups="base.group_system",
     )
     agora_api_token = fields.Char(
-        string="Token de l'API d'Àgora",
+        string="Agora API Token",
         groups="base.group_system",
     )
     agora_connection_key = fields.Char(
@@ -32,7 +32,7 @@ class PosConfig(models.Model):
         (
             "agora_connection_key_unique",
             "unique(agora_connection_key)",
-            "Aquesta connexió d'Àgora ja està assignada a un altre punt de venda.",
+            _("This Agora connection is already assigned to another point of sale."),
         ),
     ]
 
@@ -40,7 +40,7 @@ class PosConfig(models.Model):
         self.ensure_one()
         if self.is_agora:
             raise UserError(_(
-                "Aquest punt de venda està gestionat per Àgora i no es pot obrir des d'Odoo."
+                "This point of sale is managed by Agora and cannot be opened from Odoo."
             ))
         return super().open_ui()
 
@@ -83,27 +83,27 @@ class PosConfig(models.Model):
             )
             if self.env.cr.fetchone():
                 raise ValidationError(_(
-                    "La mateixa URL i el mateix token d'Àgora no es poden assignar "
-                    "a més d'un punt de venda."
+                    "The same Agora URL and token cannot be assigned to more than one "
+                    "point of sale."
                 ))
 
     def action_test_agora_connection(self):
         self.ensure_one()
         if not self.env.user.has_group("base.group_system"):
             raise AccessError(_(
-                "Només els administradors poden provar la connexió d'Àgora."
+                "Only administrators can test the Agora connection."
             ))
         if not self.is_agora:
-            raise UserError(_("Activa la integració Àgora abans de provar la connexió."))
+            raise UserError(_("Enable the Agora integration before testing the connection."))
 
         base_url = (self.agora_api_url or "").strip()
         token = (self.agora_api_token or "").strip()
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
-            raise UserError(_("Indica una URL vàlida amb el protocol HTTP o HTTPS."))
+            raise UserError(_("Enter a valid URL using the HTTP or HTTPS protocol."))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora abans de provar la connexió."
+                "Enter the Agora API token before testing the connection."
             ))
 
         # The guide has no health endpoint; this light master-data request checks
@@ -119,41 +119,41 @@ class PosConfig(models.Model):
             )
         except requests.exceptions.Timeout:
             return self._agora_connection_notification(
-                _("Temps d'espera esgotat"),
-                _("El servidor d'Àgora no ha respost dins del temps límit."),
+                _("Connection Timed Out"),
+                _("The Agora server did not respond within the time limit."),
                 "warning",
             )
         except requests.exceptions.ConnectionError:
             return self._agora_connection_notification(
-                _("No s'ha pogut connectar"),
-                _("No s'ha pogut establir connexió amb el servidor d'Àgora."),
+                _("Unable to Connect"),
+                _("Could not establish a connection to the Agora server."),
                 "danger",
             )
         except requests.exceptions.RequestException:
             return self._agora_connection_notification(
-                _("Error de connexió"),
-                _("S'ha produït un error en consultar l'API d'Àgora."),
+                _("Connection Error"),
+                _("An error occurred while querying the Agora API."),
                 "danger",
             )
 
         if response.status_code == 200:
             return self._agora_connection_notification(
-                _("Connexió correcta"),
-                _("El servidor d'Àgora ha respost correctament i ha acceptat el token."),
+                _("Connection Successful"),
+                _("The Agora server responded successfully and accepted the token."),
                 "success",
             )
         if response.status_code in (401, 403):
             message = _(
-                "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                "Agora rejected the API token (HTTP %(status)s).",
                 status=response.status_code,
             )
         else:
             message = _(
-                "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                "The Agora server returned HTTP status %(status)s.",
                 status=response.status_code,
             )
         return self._agora_connection_notification(
-            _("No s'ha pogut validar la connexió"), message, "danger"
+            _("Unable to Validate Connection"), message, "danger"
         )
 
     @api.model

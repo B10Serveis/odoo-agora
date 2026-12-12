@@ -58,7 +58,7 @@ class TestAgoraPosConfig(TransactionCase):
     def test_credentials_are_only_shown_for_enabled_agora_pos(self):
         view = self.env.ref("agora_integration.pos_config_view_form_agora")
         arch = etree.fromstring(view.arch_db.encode())
-        agora_group = arch.xpath("//group[@string='Integració Àgora']")[0]
+        agora_group = arch.xpath("//group[@string='Agora Integration']")[0]
         self.assertEqual(agora_group.get("groups"), "base.group_system")
         self.assertEqual(
             ast.literal_eval(agora_group.get("attrs"))["invisible"],

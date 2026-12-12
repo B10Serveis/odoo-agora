@@ -4,11 +4,11 @@ from odoo.exceptions import UserError
 
 class PosAgoraPricelistImportWizard(models.TransientModel):
     _name = "pos.agora.pricelist.import.wizard"
-    _description = "Importar tarifes d'Àgora"
+    _description = "Import Agora Pricelists"
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         domain=[("is_agora", "=", True)],
     )
@@ -18,7 +18,7 @@ class PosAgoraPricelistImportWizard(models.TransientModel):
         for wizard in self:
             if wizard.pos_config_id and not wizard.pos_config_id.is_agora:
                 raise UserError(_(
-                    "Només es poden consultar tarifes de punts de venda configurats com a Àgora."
+                    "Pricelists can only be viewed for points of sale configured for Agora."
                 ))
 
     def action_view_pricelists(self):

@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="pos_agora_tax_company_rule" model="ir.rule">
-        <field name="name">Impostos d'Àgora per empresa activa</field>
+        <field name="name">Agora Taxes by Active Company</field>
         <field name="model_id" ref="model_pos_agora_tax"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_family_company_rule" model="ir.rule">
-        <field name="name">Famílies d'Àgora per empresa activa</field>
+        <field name="name">Agora Families by Active Company</field>
         <field name="model_id" ref="model_pos_agora_family"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_pricelist_company_rule" model="ir.rule">
-        <field name="name">Tarifes d'Àgora per empresa activa</field>
+        <field name="name">Agora Pricelists by Active Company</field>
         <field name="model_id" ref="model_pos_agora_pricelist"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_payment_method_company_rule" model="ir.rule">
-        <field name="name">Formes de pagament d'Àgora per empresa activa</field>
+        <field name="name">Agora Payment Methods by Active Company</field>
         <field name="model_id" ref="model_pos_agora_payment_method"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_product_company_rule" model="ir.rule">
-        <field name="name">Articles d'Àgora per empresa activa</field>
+        <field name="name">Agora Products by Active Company</field>
         <field name="model_id" ref="model_pos_agora_product"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_product_price_company_rule" model="ir.rule">
-        <field name="name">Preus d'articles d'Àgora per empresa activa</field>
+        <field name="name">Agora Product Prices by Active Company</field>
         <field name="model_id" ref="model_pos_agora_product_price"/>
         <field name="domain_force">[('agora_product_id.company_id', 'in', company_ids)]</field>
     </record>

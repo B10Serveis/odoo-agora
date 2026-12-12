@@ -4,7 +4,7 @@
         <field name="name">pos.agora.payment.method.tree</field>
         <field name="model">pos.agora.payment.method</field>
         <field name="arch" type="xml">
-            <tree string="Formes de pagament d'Àgora"
+            <tree string="Agora Payment Methods"
                   create="false"
                   editable="bottom"
                   decoration-muted="not present_in_last_import"
@@ -14,8 +14,8 @@
                 <field name="is_default_cash" invisible="1"/>
                 <field name="is_synthetic" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="ID Àgora" readonly="1"/>
-                <field name="name" string="Forma d'Àgora" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="name" string="Agora Method" readonly="1"/>
                 <field name="give_change" optional="hide" readonly="1"/>
                 <field name="include_in_balance" optional="hide" readonly="1"/>
                 <field name="is_valid_for_sale" optional="hide" readonly="1"/>
@@ -25,7 +25,7 @@
                        domain="[('config_ids', 'in', [pos_config_id]), ('company_id', '=', company_id), ('active', '=', True)]"/>
                 <field name="mapping_status"/>
                 <button name="action_open_create_odoo_payment_method" type="object"
-                        string="Crear forma Odoo" icon="fa-plus"
+                        string="Create Odoo Method" icon="fa-plus"
                         attrs="{'invisible': ['|', ('odoo_payment_method_id', '!=', False), ('present_in_last_import', '=', False)]}"/>
                 <field name="last_imported_at" optional="hide" readonly="1"/>
             </tree>
@@ -36,15 +36,15 @@
         <field name="name">pos.agora.payment.method.form</field>
         <field name="model">pos.agora.payment.method</field>
         <field name="arch" type="xml">
-            <form string="Forma de pagament d'Àgora">
+            <form string="Agora Payment Method">
                 <header>
                     <button name="action_open_create_odoo_payment_method" type="object"
-                            string="Crear forma de pagament d'Odoo" class="btn-primary"
+                            string="Create Odoo Payment Method" class="btn-primary"
                             attrs="{'invisible': ['|', ('odoo_payment_method_id', '!=', False), ('present_in_last_import', '=', False)]}"/>
                 </header>
                 <sheet>
                     <group>
-                        <group string="Dades d'Àgora">
+                        <group string="Agora Data">
                             <field name="company_id" invisible="1"/>
                             <field name="is_default_cash" readonly="1"/>
                             <field name="is_synthetic" invisible="1"/>
@@ -55,7 +55,7 @@
                             <field name="last_imported_at"/>
                             <div class="text-muted"
                                  attrs="{'invisible': [('is_synthetic', '=', False)]}">
-                                És la forma d'efectiu fixa d'Àgora. L'API no l'ha retornada; s'ha afegit per poder-la mapar. No es mostren atributs que no s'han importat.
+                                This is Agora's fixed cash method. The API did not return it; it was added so it can be mapped. Attributes that were not imported are not shown.
                             </div>
                             <group attrs="{'invisible': [('is_synthetic', '=', True)]}">
                                 <field name="give_change"/>
@@ -79,7 +79,7 @@
                                 <field name="max_allowed_payment"/>
                             </group>
                         </group>
-                        <group string="Mapping amb Odoo">
+                        <group string="Odoo Mapping">
                             <field name="odoo_payment_method_id"
                                    options="{'no_create': True}"
                                    domain="[('config_ids', 'in', [pos_config_id]), ('company_id', '=', company_id), ('active', '=', True)]"/>
@@ -87,8 +87,8 @@
                         </group>
                     </group>
                     <div class="text-muted">
-                        Cada forma d'Àgora s'ha de mapar amb una forma d'Odoo diferent dins del mateix POS.
-                        Una forma que no aparegui a l'última importació es conserva amb el mapping per revisar-la.
+                        Each Agora method must be mapped to a different Odoo method on the same POS.
+                        Methods missing from the latest import are kept with their mappings for review.
                     </div>
                 </sheet>
             </form>
@@ -99,23 +99,23 @@
         <field name="name">pos.agora.payment.method.search</field>
         <field name="model">pos.agora.payment.method</field>
         <field name="arch" type="xml">
-            <search string="Formes de pagament d'Àgora">
-                <field name="name" string="Forma d'Àgora"/>
+            <search string="Agora Payment Methods">
+                <field name="name" string="Agora Method"/>
                 <field name="agora_id"/>
                 <field name="pos_config_id"/>
                 <field name="odoo_payment_method_id"/>
-                <filter name="unmapped" string="Pendents de mapar"
+                <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
-                <filter name="invalid" string="No disponibles al POS"
+                <filter name="invalid" string="Unavailable in POS"
                         domain="[('mapping_status', '=', 'invalid')]"/>
-                <filter name="missing" string="No retornades a l'última importació"
+                <filter name="missing" string="Not Returned in the Last Import"
                         domain="[('mapping_status', '=', 'missing')]"/>
-                <filter name="valid_for_sale" string="Vàlides per a vendes"
+                <filter name="valid_for_sale" string="Valid for Sales"
                         domain="[('is_valid_for_sale', '=', True)]"/>
-                <group expand="0" string="Agrupa per">
-                    <filter name="group_by_pos_config" string="Punt de venda"
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
                             context="{'group_by': 'pos_config_id'}"/>
-                    <filter name="group_by_mapping_status" string="Estat del mapping"
+                    <filter name="group_by_mapping_status" string="Mapping Status"
                             context="{'group_by': 'mapping_status'}"/>
                 </group>
             </search>
@@ -123,7 +123,7 @@
     </record>
 
     <record id="action_pos_agora_payment_method" model="ir.actions.act_window">
-        <field name="name">Formes de pagament d'Àgora</field>
+        <field name="name">Agora Payment Methods</field>
         <field name="res_model">pos.agora.payment.method</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_payment_method_search"/>

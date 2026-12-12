@@ -4,30 +4,30 @@
         <field name="name">pos.agora.product.import.wizard.form</field>
         <field name="model">pos.agora.product.import.wizard</field>
         <field name="arch" type="xml">
-            <form string="Articles d'Àgora">
+            <form string="Agora Products">
                 <group>
                     <field name="pos_config_id"
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
                     <div class="text-muted">
-                        Selecciona el punt de venda Àgora per consultar o actualitzar els articles i sincronitzar els mapatges existents.
+                        Select the Agora point of sale to retrieve or update products and synchronize existing mappings.
                     </div>
                 </group>
                 <footer>
                     <button name="action_view_products" type="object"
-                            string="Veure mapping" class="btn-secondary"
+                            string="View Mapping" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_import_products" type="object"
-                            string="Importar / actualitzar" class="btn-primary"
+                            string="Import / Update" class="btn-primary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
-                    <button string="Tancar" class="btn-secondary" special="cancel"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_pos_agora_product_import_wizard" model="ir.actions.act_window">
-        <field name="name">Articles d'Àgora</field>
+        <field name="name">Agora Products</field>
         <field name="res_model">pos.agora.product.import.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_pos_agora_product_import_wizard_form"/>
@@ -35,7 +35,7 @@
     </record>
 
     <menuitem id="menu_pos_agora_products"
-              name="Articles"
+              name="Products"
               parent="agora_integration.menu_pos_agora_root"
               action="action_pos_agora_product_import_wizard"
               sequence="40"

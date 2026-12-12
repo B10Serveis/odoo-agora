@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class PosAgoraPricelist(models.Model):
     _name = "pos.agora.pricelist"
-    _description = "Tarifa importada d'Àgora"
+    _description = "Imported Agora Pricelist"
     _order = "pos_config_id, agora_id"
     _rec_name = "name"
 
@@ -24,7 +24,7 @@ class PosAgoraPricelist(models.Model):
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         index=True,
         ondelete="cascade",
@@ -33,54 +33,54 @@ class PosAgoraPricelist(models.Model):
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
-        string="Empresa",
+        string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     company_currency_id = fields.Many2one(
         related="pos_config_id.company_id.currency_id",
-        string="Moneda de l'empresa",
+        string="Company Currency",
         readonly=True,
     )
     agora_id = fields.Integer(
-        string="ID d'Àgora",
+        string="Agora ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
-    name = fields.Char(string="Nom de la tarifa d'Àgora", required=True, readonly=True)
+    name = fields.Char(string="Agora Pricelist Name", required=True, readonly=True)
     vat_included = fields.Boolean(
-        string="Preus amb IVA inclòs a Àgora",
+        string="Prices Include VAT in Agora",
         readonly=True,
         help=(
-            "Àgora indica si els preus d'aquesta tarifa inclouen l'IVA. "
-            "Es conserva per interpretar els preus quan s'importin els articles."
+            "Agora indicates whether this pricelist includes VAT. This is retained "
+            "to interpret prices when products are imported."
         ),
     )
-    deletion_date = fields.Datetime(string="Data de baixa a Àgora", readonly=True)
+    deletion_date = fields.Datetime(string="Archive Date in Agora", readonly=True)
     is_deleted = fields.Boolean(
-        string="De baixa a Àgora",
+        string="Archived in Agora",
         compute="_compute_is_deleted",
         store=True,
     )
     last_imported_at = fields.Datetime(
-        string="Última importació",
+        string="Last Import",
         readonly=True,
         copy=False,
     )
     odoo_pricelist_id = fields.Many2one(
         "product.pricelist",
-        string="Tarifa d'Odoo",
+        string="Odoo Pricelist",
         domain=(
             "[('currency_id', '=', company_currency_id), '|', "
             "('company_id', '=', False), ('company_id', '=', company_id)]"
         ),
-        help="Tarifa d'Odoo associada a aquesta tarifa d'Àgora.",
+        help="Odoo pricelist linked to this Agora pricelist.",
     )
     mapping_status = fields.Selection(
-        [("unmapped", "Pendent de mapar"), ("mapped", "Mapejada")],
-        string="Estat del mapping",
+        [("unmapped", _("Pending Mapping")), ("mapped", _("Mapped"))],
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
@@ -89,17 +89,17 @@ class PosAgoraPricelist(models.Model):
         (
             "pos_agora_pricelist_id_unique",
             "unique(pos_config_id, agora_id)",
-            "Aquesta tarifa d'Àgora ja existeix per a aquest punt de venda.",
+            _("This Agora pricelist already exists for this point of sale."),
         ),
         (
             "pos_agora_pricelist_id_positive",
             "check(agora_id > 0)",
-            "L'ID d'una tarifa d'Àgora ha de ser més gran que zero.",
+            _("An Agora pricelist ID must be greater than zero."),
         ),
         (
             "pos_agora_pricelist_mapping_unique",
             "unique(pos_config_id, odoo_pricelist_id)",
-            "Una tarifa d'Odoo no es pot assignar a dues tarifes d'Àgora del mateix POS.",
+            _("An Odoo pricelist cannot be assigned to two Agora pricelists on the same POS."),
         ),
     ]
 
@@ -121,11 +121,11 @@ class PosAgoraPricelist(models.Model):
                 continue
             if target.currency_id != record.company_currency_id:
                 raise ValidationError(_(
-                    "La tarifa d'Odoo ha de tenir la mateixa moneda que l'empresa del POS."
+                    "The Odoo pricelist must use the same currency as the POS company."
                 ))
             if target.company_id and target.company_id != record.company_id:
                 raise ValidationError(_(
-                    "La tarifa d'Odoo ha de ser compartida o pertànyer a l'empresa del POS."
+                    "The Odoo pricelist must be shared or belong to the POS company."
                 ))
 
     def write(self, values):
@@ -134,7 +134,7 @@ class PosAgoraPricelist(models.Model):
             and not self.env.context.get("_agora_pricelist_import")
         ):
             raise AccessError(_(
-                "Les dades importades d'Àgora només es poden modificar actualitzant la importació."
+                "Imported Agora data can only be changed by updating the import."
             ))
         return super().write(values)
 
@@ -145,7 +145,7 @@ class PosAgoraPricelist(models.Model):
             and not self.env.context.get("_agora_pricelist_import")
         ):
             raise UserError(_(
-                "Només es poden eliminar manualment tarifes d'Àgora sense mapping amb Odoo."
+                "Only Agora pricelists without an Odoo mapping can be deleted manually."
             ))
         price_lines = self.env["pos.agora.product.price"].sudo().search([
             ("pricelist_id", "in", self.ids),
@@ -166,13 +166,13 @@ class PosAgoraPricelist(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden importar tarifes d'Àgora."
+                "Only point of sale managers can import Agora pricelists."
             ))
         pos_config.check_access_rights("read")
         pos_config.check_access_rule("read")
         if not pos_config.sudo().is_agora:
             raise UserError(_(
-                "El punt de venda seleccionat no està configurat com a Àgora."
+                "The selected point of sale is not configured for Agora."
             ))
 
         pos_config = pos_config.sudo()
@@ -181,11 +181,11 @@ class PosAgoraPricelist(models.Model):
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_(
-                "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
             ))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora a la configuració del POS."
+                "Enter the Agora API token in the POS settings."
             ))
 
         endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
@@ -199,22 +199,22 @@ class PosAgoraPricelist(models.Model):
             )
         except requests.exceptions.Timeout as error:
             raise UserError(_(
-                "Temps d'espera esgotat en consultar les tarifes d'Àgora."
+                "Timed out while querying Agora pricelists."
             )) from error
         except requests.exceptions.RequestException as error:
             raise UserError(_(
-                "No s'ha pogut consultar l'API d'Àgora per importar les tarifes."
+                "Could not query the Agora API to import pricelists."
             )) from error
 
         if response.status_code != 200:
             if response.status_code in (401, 403):
                 message = _(
-                    "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                    "Agora rejected the API token (HTTP %(status)s).",
                     status=response.status_code,
                 )
             else:
                 message = _(
-                    "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                    "The Agora server returned HTTP status %(status)s.",
                     status=response.status_code,
                 )
             raise UserError(message)
@@ -223,13 +223,13 @@ class PosAgoraPricelist(models.Model):
             payload = response.json()
         except ValueError as error:
             raise UserError(_(
-                "La resposta d'Àgora no conté un document JSON vàlid."
+                "The Agora response does not contain a valid JSON document."
             )) from error
 
         rows = payload.get("PriceLists") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
             raise UserError(_(
-                "La resposta d'Àgora no conté la llista de tarifes 'PriceLists'."
+                "The Agora response does not contain the 'PriceLists' list."
             ))
 
         normalized_rows = []
@@ -238,7 +238,7 @@ class PosAgoraPricelist(models.Model):
             values = self._normalize_agora_pricelist(row)
             if values["agora_id"] in seen_ids:
                 raise UserError(_(
-                    "Àgora ha retornat més d'una vegada la tarifa amb ID %(id)s.",
+                    "Agora returned pricelist ID %(id)s more than once.",
                     id=values["agora_id"],
                 ))
             seen_ids.add(values["agora_id"])
@@ -285,15 +285,15 @@ class PosAgoraPricelist(models.Model):
     @api.model
     def _normalize_agora_pricelist(self, row):
         if not isinstance(row, dict):
-            raise UserError(_("Àgora ha retornat una tarifa amb un format incorrecte."))
+            raise UserError(_("Agora returned a pricelist with an invalid format."))
 
         agora_id = row.get("Id")
         if isinstance(agora_id, bool) or not isinstance(agora_id, int) or agora_id <= 0:
-            raise UserError(_("L'ID d'una tarifa retornada per Àgora no és vàlid."))
+            raise UserError(_("The ID of a pricelist returned by Agora is invalid."))
         name = row.get("Name")
         if not isinstance(name, str) or not name.strip():
             raise UserError(_(
-                "El nom de la tarifa amb ID %(id)s retornada per Àgora no és vàlid.",
+                "The name of pricelist ID %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
         vat_included = self._normalize_vat_included(row.get("VatIncluded"), agora_id)
@@ -314,7 +314,7 @@ class PosAgoraPricelist(models.Model):
         if isinstance(value, str) and value.strip().lower() in ("true", "false"):
             return value.strip().lower() == "true"
         raise UserError(_(
-            "L'indicador d'IVA inclòs de la tarifa %(id)s no és vàlid.", id=agora_id
+            "The VAT-included flag of pricelist %(id)s is invalid.", id=agora_id
         ))
 
     @api.model
@@ -323,7 +323,7 @@ class PosAgoraPricelist(models.Model):
             return parse_agora_datetime(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
-                "La data de baixa de la tarifa %(id)s no és vàlida.", id=agora_id
+                "The archive date of pricelist %(id)s is invalid.", id=agora_id
             )) from error
 
     def action_create_odoo_pricelist(self):
@@ -333,7 +333,7 @@ class PosAgoraPricelist(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden crear tarifes d'Odoo."
+                "Only point of sale managers can create Odoo pricelists."
             ))
         if self.odoo_pricelist_id:
             pricelist = self.odoo_pricelist_id
@@ -346,7 +346,7 @@ class PosAgoraPricelist(models.Model):
             self.write({"odoo_pricelist_id": pricelist.id})
         return {
             "type": "ir.actions.act_window",
-            "name": _("Tarifa d'Odoo"),
+            "name": _("Odoo Pricelist"),
             "res_model": "product.pricelist",
             "res_id": pricelist.id,
             "view_mode": "form",

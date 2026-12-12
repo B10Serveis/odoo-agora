@@ -4,34 +4,34 @@
         <field name="name">pos.agora.family.import.wizard.form</field>
         <field name="model">pos.agora.family.import.wizard</field>
         <field name="arch" type="xml">
-            <form string="Famílies d'Àgora">
+            <form string="Agora Families">
                 <group>
                     <field name="pos_config_id"
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
                     <div class="text-muted">
-                        Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar.
-                        Actualitzar conserva els mappings existents i elimina les famílies que ja no són al catàleg d'Àgora.
+                        Import deletes this POS's local records and mappings before reloading them.
+                        Update keeps existing mappings and removes families no longer in the Agora catalog.
                     </div>
                 </group>
                 <footer>
                     <button name="action_view_families" type="object"
-                            string="Veure mapping" class="btn-secondary"
+                            string="View Mapping" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_import_families" type="object"
-                            string="Importar" class="btn-secondary"
+                            string="Import" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_update_families" type="object"
-                            string="Actualitzar" class="btn-primary"
+                            string="Update" class="btn-primary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
-                    <button string="Tancar" class="btn-secondary" special="cancel"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_pos_agora_family_import_wizard" model="ir.actions.act_window">
-        <field name="name">Famílies d'Àgora</field>
+        <field name="name">Agora Families</field>
         <field name="res_model">pos.agora.family.import.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_pos_agora_family_import_wizard_form"/>
@@ -39,7 +39,7 @@
     </record>
 
     <menuitem id="menu_pos_agora_families"
-              name="Famílies"
+              name="Families"
               parent="agora_integration.menu_pos_agora_root"
               action="action_pos_agora_family_import_wizard"
               sequence="20"

@@ -1,24 +1,21 @@
-Versió 16.0.1.0.0
+Version 16.0.1.0.0
 
-* Importar formes de pagament
-* Importació de tiquets
-* Importació de tancaments de caixa
-* Polir aspectes visuals (logo, ajudes pantalla, ..)
-* Documentació (readme, roadmap, ...)
-* Traducció (Català, Castellà)
-* Ressolució de múltiples terminals
-* Fitxers de test
+* Ticket import
+* Cash register closing import
+* UI polish (logo, on-screen help, etc.)
+* Support for multiple terminals
+* Test files
 
-Versió 16.0.2.0.0
+Version 16.0.2.0.0
 
-* Gestió de talles, formats, afegits, etc... als articles
-* Exportació d'articles
-* Impotació de clients contactes
-* Importació de factures
-* Exportació de clients
+* Manage product sizes, formats, add-ons, etc.
+* Product export
+* Import customers and contacts
+* Invoice import
+* Customer export
 
-Versió 16.0.3.0.0
+Version 16.0.3.0.0
 
-* Integració amb ACMS
-* Integració amb B10-PMS
-* Gestió de estocs
+* ACMS integration
+* B10-PMS integration
+* Inventory management

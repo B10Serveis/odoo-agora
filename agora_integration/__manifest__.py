@@ -1,6 +1,6 @@
 {
-    "name": "Integració amb Àgora",
-    "summary": "Configuració de la integració Àgora per punt de venda",
+    "name": "Agora POS Integration",
+    "summary": "Configure the Agora integration for a point of sale",
     "version": "16.0.0.3.15",
     "category": "Sales/Point of Sale",
     "author": "Batista10",

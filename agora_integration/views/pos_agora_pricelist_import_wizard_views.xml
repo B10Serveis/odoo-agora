@@ -4,34 +4,34 @@
         <field name="name">pos.agora.pricelist.import.wizard.form</field>
         <field name="model">pos.agora.pricelist.import.wizard</field>
         <field name="arch" type="xml">
-            <form string="Tarifes d'Àgora">
+            <form string="Agora Pricelists">
                 <group>
                     <field name="pos_config_id"
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
                     <div class="text-muted">
-                        Importar esborra els registres i els mappings locals d'aquest POS abans de tornar-los a carregar.
-                        Actualitzar conserva els mappings existents, crea les tarifes noves i elimina les que ja no són a Àgora.
+                        Import deletes this POS's local records and mappings before reloading them.
+                        Update keeps existing mappings, creates new pricelists, and removes those no longer in Agora.
                     </div>
                 </group>
                 <footer>
                     <button name="action_view_pricelists" type="object"
-                            string="Veure mapping" class="btn-secondary"
+                            string="View Mapping" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_import_pricelists" type="object"
-                            string="Importar" class="btn-secondary"
+                            string="Import" class="btn-secondary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
                     <button name="action_update_pricelists" type="object"
-                            string="Actualitzar" class="btn-primary"
+                            string="Update" class="btn-primary"
                             attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
-                    <button string="Tancar" class="btn-secondary" special="cancel"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_pos_agora_pricelist_import_wizard" model="ir.actions.act_window">
-        <field name="name">Tarifes d'Àgora</field>
+        <field name="name">Agora Pricelists</field>
         <field name="res_model">pos.agora.pricelist.import.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_pos_agora_pricelist_import_wizard_form"/>
@@ -39,7 +39,7 @@
     </record>
 
     <menuitem id="menu_pos_agora_pricelists"
-              name="Tarifes"
+              name="Pricelists"
               parent="agora_integration.menu_pos_agora_root"
               action="action_pos_agora_pricelist_import_wizard"
               sequence="30"

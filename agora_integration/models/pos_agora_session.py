@@ -6,5 +6,5 @@ class PosSession(models.Model):
 
     is_agora_config = fields.Boolean(
         related="config_id.is_agora",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
     )

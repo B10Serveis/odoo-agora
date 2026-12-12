@@ -4,11 +4,11 @@ from odoo.exceptions import UserError
 
 class PosAgoraPaymentMethodImportWizard(models.TransientModel):
     _name = "pos.agora.payment.method.import.wizard"
-    _description = "Importar formes de pagament d'Àgora"
+    _description = "Import Agora Payment Methods"
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         domain=[("is_agora", "=", True)],
     )
@@ -18,8 +18,8 @@ class PosAgoraPaymentMethodImportWizard(models.TransientModel):
         for wizard in self:
             if wizard.pos_config_id and not wizard.pos_config_id.is_agora:
                 raise UserError(_(
-                    "Només es poden consultar formes de pagament de punts de venda "
-                    "configurats com a Àgora."
+                    "Payment methods can only be viewed for points of sale "
+                    "configured for Agora."
                 ))
 
     def action_view_payment_methods(self):

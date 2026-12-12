@@ -13,13 +13,13 @@
             </xpath>
             <xpath expr="//div[@id='pos_interface_section']/parent::div" position="after">
                 <div attrs="{'invisible': ['|', ('pos_config_id', '=', False), ('pos_config_is_agora', '=', False)]}">
-                    <h2>Àgora</h2>
+                    <h2>Agora</h2>
                     <div class="row mt16 o_settings_container" id="pos_agora_payment_methods_section">
                         <div class="col-12 col-lg-6 o_setting_box" id="pos_agora_payment_methods">
                             <div class="o_setting_right_pane">
-                                <span class="o_form_label">Formes de pagament del POS</span>
+                                <span class="o_form_label">POS Payment Methods</span>
                                 <div class="text-muted">
-                                    Aquestes formes d'Odoo es poden utilitzar en els mappings d'Àgora.
+                                    These Odoo payment methods can be used in Agora mappings.
                                 </div>
                                 <div class="content-group mt16">
                                     <field name="pos_payment_method_ids" colspan="4" nolabel="1"
@@ -30,7 +30,7 @@
                                 <div>
                                     <button name="%(point_of_sale.action_payment_methods_tree)d"
                                             icon="fa-arrow-right" type="action"
-                                            string="Configurar formes de pagament d'Odoo"
+                                            string="Configure Odoo Payment Methods"
                                             class="btn-link"/>
                                 </div>
                             </div>

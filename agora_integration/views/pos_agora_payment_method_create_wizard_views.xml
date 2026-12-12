@@ -4,7 +4,7 @@
         <field name="name">pos.agora.payment.method.create.wizard.form</field>
         <field name="model">pos.agora.payment.method.create.wizard</field>
         <field name="arch" type="xml">
-            <form string="Crear forma de pagament d'Odoo">
+            <form string="Create Odoo Payment Method">
                 <group>
                     <field name="agora_payment_method_id"/>
                     <field name="pos_config_id"/>
@@ -16,13 +16,13 @@
                            attrs="{'invisible': [('method_type', '=', 'pay_later')], 'required': [('method_type', 'in', ['cash', 'bank'])]}"
                            options="{'no_create': True}"/>
                     <div class="text-muted">
-                        Àgora no indica el tipus de diari d'Odoo. Tria el tipus correcte; per a efectiu i banc cal seleccionar un diari de la mateixa empresa.
+                        Agora does not specify the Odoo journal type. Choose the correct type; cash and bank methods require a journal from the same company.
                     </div>
                 </group>
                 <footer>
                     <button name="action_create_payment_method" type="object"
-                            string="Crear i mapar" class="btn-primary"/>
-                    <button string="Cancel·lar" class="btn-secondary" special="cancel"/>
+                            string="Create and Map" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>

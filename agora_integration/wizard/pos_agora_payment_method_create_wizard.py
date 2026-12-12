@@ -4,37 +4,37 @@ from odoo.exceptions import UserError, ValidationError
 
 class PosAgoraPaymentMethodCreateWizard(models.TransientModel):
     _name = "pos.agora.payment.method.create.wizard"
-    _description = "Crear forma de pagament d'Odoo per a Àgora"
+    _description = "Create Odoo Payment Method for Agora"
 
     agora_payment_method_id = fields.Many2one(
         "pos.agora.payment.method",
-        string="Forma de pagament d'Àgora",
+        string="Agora Payment Method",
         required=True,
         readonly=True,
     )
     pos_config_id = fields.Many2one(
         related="agora_payment_method_id.pos_config_id",
-        string="Punt de venda",
+        string="Point of Sale",
         readonly=True,
     )
     company_id = fields.Many2one(
         related="agora_payment_method_id.company_id",
-        string="Empresa",
+        string="Company",
         readonly=True,
     )
-    name = fields.Char(string="Nom a Odoo", required=True)
+    name = fields.Char(string="Name in Odoo", required=True)
     method_type = fields.Selection(
         [
-            ("cash", "Efectiu"),
-            ("bank", "Banc o targeta"),
-            ("pay_later", "Compte de client"),
+            ("cash", _("Cash")),
+            ("bank", _("Bank or Card")),
+            ("pay_later", _("Customer Account")),
         ],
-        string="Tipus de pagament",
+        string="Payment Type",
         required=True,
     )
     journal_id = fields.Many2one(
         "account.journal",
-        string="Diari",
+        string="Journal",
         domain="[('company_id', '=', company_id), ('type', '=', method_type)]",
     )
 
@@ -49,20 +49,20 @@ class PosAgoraPaymentMethodCreateWizard(models.TransientModel):
             if wizard.method_type in ("cash", "bank"):
                 if not wizard.journal_id:
                     raise ValidationError(_(
-                        "Selecciona un diari de tipus %(type)s per a aquesta forma de pagament.",
+                        "Select a journal of type %(type)s for this payment method.",
                         type=("caixa" if wizard.method_type == "cash" else "banc"),
                     ))
                 if wizard.journal_id.type != wizard.method_type:
                     raise ValidationError(_(
-                        "El diari ha de ser del mateix tipus que la forma de pagament."
+                        "The journal must have the same type as the payment method."
                     ))
                 if wizard.journal_id.company_id != wizard.company_id:
                     raise ValidationError(_(
-                        "El diari ha de pertànyer a l'empresa del punt de venda."
+                        "The journal must belong to the point of sale company."
                     ))
             elif wizard.journal_id:
                 raise ValidationError(_(
-                    "Les formes de pagament de tipus compte de client no poden tenir diari."
+                    "Customer account payment methods cannot have a journal."
                 ))
 
     def action_create_payment_method(self):
@@ -71,17 +71,17 @@ class PosAgoraPaymentMethodCreateWizard(models.TransientModel):
         source._check_manager_access()
         if not source.present_in_last_import:
             raise UserError(_(
-                "No es pot crear una forma d'Odoo per a una forma d'Àgora que no s'ha "
-                "retornat a l'última importació."
+                "An Odoo payment method cannot be created for an Agora method "
+                "not returned in the last import."
             ))
         if source.odoo_payment_method_id:
-            raise UserError(_("Aquesta forma de pagament ja està mapejada."))
+            raise UserError(_("This payment method is already mapped."))
         if source.pos_config_id.has_active_session:
             raise UserError(_(
-                "Tanca la sessió del punt de venda abans d'afegir-hi formes de pagament."
+                "Close the point of sale session before adding payment methods."
             ))
         if not self.name or not self.name.strip():
-            raise UserError(_("Indica un nom per a la forma de pagament d'Odoo."))
+            raise UserError(_("Enter a name for the Odoo payment method."))
 
         method = self.env["pos.payment.method"].create({
             "name": self.name.strip(),
@@ -92,7 +92,7 @@ class PosAgoraPaymentMethodCreateWizard(models.TransientModel):
         source.write({"odoo_payment_method_id": method.id})
         return {
             "type": "ir.actions.act_window",
-            "name": _("Forma de pagament d'Odoo"),
+            "name": _("Odoo Payment Method"),
             "res_model": "pos.payment.method",
             "res_id": method.id,
             "view_mode": "form",

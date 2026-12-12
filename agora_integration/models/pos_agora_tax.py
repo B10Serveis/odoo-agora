@@ -10,7 +10,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 
 class PosAgoraTax(models.Model):
     _name = "pos.agora.tax"
-    _description = "Impost importat d'Àgora"
+    _description = "Imported Agora Tax"
     _order = "pos_config_id, agora_id"
     _check_company_auto = True
     _rec_name = "name"
@@ -27,7 +27,7 @@ class PosAgoraTax(models.Model):
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         index=True,
         ondelete="cascade",
@@ -35,58 +35,58 @@ class PosAgoraTax(models.Model):
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
-        string="Empresa",
+        string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     agora_id = fields.Integer(
-        string="ID d'Àgora",
+        string="Agora ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
-    name = fields.Char(string="Nom a Àgora", required=True, readonly=True)
+    name = fields.Char(string="Name in Agora", required=True, readonly=True)
     vat_rate = fields.Float(
-        string="IVA d'Àgora",
+        string="Agora VAT",
         digits=(16, 6),
         required=True,
         readonly=True,
         group_operator=False,
     )
     surcharge_rate = fields.Float(
-        string="Recàrrec d'equivalència d'Àgora",
+        string="Agora Equivalence Surcharge",
         digits=(16, 6),
         required=True,
         readonly=True,
         group_operator=False,
     )
-    enabled = fields.Boolean(string="Actiu a Àgora", readonly=True)
+    enabled = fields.Boolean(string="Active in Agora", readonly=True)
     last_imported_at = fields.Datetime(
-        string="Última importació",
+        string="Last Import",
         readonly=True,
         copy=False,
     )
     odoo_tax_id = fields.Many2one(
         "account.tax",
-        string="Impost d'IVA d'Odoo",
+        string="Odoo VAT Tax",
         check_company=True,
         domain="[('company_id', '=', company_id), ('type_tax_use', '=', 'sale')]",
     )
     odoo_surcharge_tax_id = fields.Many2one(
         "account.tax",
-        string="Impost de recàrrec d'Odoo",
+        string="Odoo Surcharge Tax",
         check_company=True,
         domain="[('company_id', '=', company_id), ('type_tax_use', '=', 'sale')]",
     )
     mapping_status = fields.Selection(
         [
-            ("unmapped", "Pendent de mapar"),
-            ("partial", "Mapping parcial"),
-            ("mapped", "Mapeig correcte"),
-            ("rate_mismatch", "Tipus impositiu diferent"),
+            ("unmapped", _("Pending Mapping")),
+            ("partial", _("Partial Mapping")),
+            ("mapped", _("Mapped Correctly")),
+            ("rate_mismatch", _("Different Tax Rate")),
         ],
-        string="Estat del mapping",
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
@@ -95,12 +95,12 @@ class PosAgoraTax(models.Model):
         (
             "pos_agora_tax_id_unique",
             "unique(pos_config_id, agora_id)",
-            "Aquest impost d'Àgora ja existeix per a aquest punt de venda.",
+            _("This Agora tax already exists for this point of sale."),
         ),
         (
             "pos_agora_tax_id_range",
             "check(agora_id >= 1 and agora_id <= 10)",
-            "L'ID d'un impost d'Àgora ha d'estar entre 1 i 10.",
+            _("An Agora tax ID must be between 1 and 10."),
         ),
     ]
 
@@ -153,7 +153,7 @@ class PosAgoraTax(models.Model):
             for tax in (record.odoo_tax_id, record.odoo_surcharge_tax_id):
                 if tax and tax.type_tax_use != "sale":
                     raise ValidationError(_(
-                        "Només es poden mapar impostos d'Odoo d'ús en vendes."
+                        "Only Odoo taxes for sales can be mapped."
                     ))
 
     def write(self, values):
@@ -162,7 +162,7 @@ class PosAgoraTax(models.Model):
             and not self.env.context.get("_agora_tax_import")
         ):
             raise AccessError(_(
-                "Les dades importades d'Àgora només es poden modificar actualitzant la importació."
+                "Imported Agora data can only be changed by updating the import."
             ))
         return super().write(values)
 
@@ -172,7 +172,7 @@ class PosAgoraTax(models.Model):
             and not self.env.context.get("_agora_tax_import")
         ):
             raise UserError(_(
-                "Només es poden eliminar manualment impostos desactivats a Àgora."
+                "Only taxes disabled in Agora can be deleted manually."
             ))
         return super().unlink()
 
@@ -185,13 +185,13 @@ class PosAgoraTax(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden importar impostos d'Àgora."
+                "Only point of sale managers can import Agora taxes."
             ))
         pos_config.check_access_rights("read")
         pos_config.check_access_rule("read")
         if not pos_config.sudo().is_agora:
             raise UserError(_(
-                "El punt de venda seleccionat no està configurat com a Àgora."
+                "The selected point of sale is not configured for Agora."
             ))
 
         # POS managers may run the import without being able to read the stored
@@ -202,11 +202,11 @@ class PosAgoraTax(models.Model):
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_(
-                "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
             ))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora a la configuració del POS."
+                "Enter the Agora API token in the POS settings."
             ))
 
         endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
@@ -220,22 +220,22 @@ class PosAgoraTax(models.Model):
             )
         except requests.exceptions.Timeout as error:
             raise UserError(_(
-                "Temps d'espera esgotat en consultar els impostos d'Àgora."
+                "Timed out while querying Agora taxes."
             )) from error
         except requests.exceptions.RequestException as error:
             raise UserError(_(
-                "No s'ha pogut consultar l'API d'Àgora per importar els impostos."
+                "Could not query the Agora API to import taxes."
             )) from error
 
         if response.status_code != 200:
             if response.status_code in (401, 403):
                 message = _(
-                    "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                    "Agora rejected the API token (HTTP %(status)s).",
                     status=response.status_code,
                 )
             else:
                 message = _(
-                    "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                    "The Agora server returned HTTP status %(status)s.",
                     status=response.status_code,
                 )
             raise UserError(message)
@@ -244,13 +244,13 @@ class PosAgoraTax(models.Model):
             payload = response.json()
         except (ValueError, requests.exceptions.JSONDecodeError) as error:
             raise UserError(_(
-                "La resposta d'Àgora no conté un document JSON vàlid."
+                "The Agora response does not contain a valid JSON document."
             )) from error
 
         vat_rows = payload.get("Vats") if isinstance(payload, dict) else None
         if not isinstance(vat_rows, list):
             raise UserError(_(
-                "La resposta d'Àgora no conté la llista d'impostos 'Vats'."
+                "The Agora response does not contain the 'Vats' list."
             ))
 
         normalized_rows = []
@@ -297,19 +297,19 @@ class PosAgoraTax(models.Model):
     @api.model
     def _normalize_agora_vat(self, row, seen_ids):
         if not isinstance(row, dict):
-            raise UserError(_("Àgora ha retornat un impost amb un format incorrecte."))
+            raise UserError(_("Agora returned a tax with an invalid format."))
 
         agora_id = row.get("Id")
         if isinstance(agora_id, bool) or not isinstance(agora_id, int):
-            raise UserError(_("L'ID d'un impost retornat per Àgora no és vàlid."))
+            raise UserError(_("The ID of a tax returned by Agora is invalid."))
         if not 1 <= agora_id <= 10:
             raise UserError(_(
-                "L'ID %(id)s retornat per Àgora és fora del rang permès (1–10).",
+                "ID %(id)s returned by Agora is outside the allowed range (1–10).",
                 id=agora_id,
             ))
         if agora_id in seen_ids:
             raise UserError(_(
-                "Àgora ha retornat més d'una vegada l'impost amb ID %(id)s.",
+                "Agora returned tax ID %(id)s more than once.",
                 id=agora_id,
             ))
         seen_ids.add(agora_id)
@@ -317,7 +317,7 @@ class PosAgoraTax(models.Model):
         name = row.get("Name")
         if not isinstance(name, str) or not name.strip():
             raise UserError(_(
-                "El nom de l'impost amb ID %(id)s retornat per Àgora no és vàlid.",
+                "The name of tax ID %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
 
@@ -328,7 +328,7 @@ class PosAgoraTax(models.Model):
         enabled = row.get("Enabled", True)
         if not isinstance(enabled, bool):
             raise UserError(_(
-                "L'estat de l'impost amb ID %(id)s retornat per Àgora no és vàlid.",
+                "The status of tax ID %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
         return {
@@ -343,14 +343,14 @@ class PosAgoraTax(models.Model):
     def _normalize_rate(self, value, field_name, agora_id):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise UserError(_(
-                "El camp %(field)s de l'impost %(id)s retornat per Àgora no és vàlid.",
+                "Field %(field)s of tax %(id)s returned by Agora is invalid.",
                 field=field_name,
                 id=agora_id,
             ))
         rate = float(value)
         if not math.isfinite(rate) or rate < 0:
             raise UserError(_(
-                "El camp %(field)s de l'impost %(id)s retornat per Àgora no és vàlid.",
+                "Field %(field)s of tax %(id)s returned by Agora is invalid.",
                 field=field_name,
                 id=agora_id,
             ))

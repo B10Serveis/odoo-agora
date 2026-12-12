@@ -4,7 +4,7 @@
         <field name="name">pos.agora.pricelist.tree</field>
         <field name="model">pos.agora.pricelist</field>
         <field name="arch" type="xml">
-            <tree string="Tarifes d'Àgora"
+            <tree string="Agora Pricelists"
                   create="false"
                   editable="bottom"
                   decoration-muted="is_deleted"
@@ -13,14 +13,14 @@
                 <field name="company_currency_id" invisible="1"/>
                 <field name="is_deleted" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="ID Àgora" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1"/>
                 <field name="name" readonly="1"/>
                 <field name="vat_included" readonly="1"/>
                 <field name="deletion_date" optional="hide" readonly="1"/>
                 <field name="odoo_pricelist_id" options="{'no_create': True}"/>
                 <field name="mapping_status"/>
                 <button name="action_create_odoo_pricelist" type="object"
-                        string="Crear tarifa Odoo" icon="fa-plus"
+                        string="Create Odoo Pricelist" icon="fa-plus"
                         attrs="{'invisible': [('odoo_pricelist_id', '!=', False)]}"/>
                 <field name="last_imported_at" optional="hide" readonly="1"/>
             </tree>
@@ -31,15 +31,15 @@
         <field name="name">pos.agora.pricelist.form</field>
         <field name="model">pos.agora.pricelist</field>
         <field name="arch" type="xml">
-            <form string="Tarifa d'Àgora">
+            <form string="Agora Pricelist">
                 <header>
                     <button name="action_create_odoo_pricelist" type="object"
-                            string="Crear tarifa d'Odoo" class="btn-primary"
+                            string="Create Odoo Pricelist" class="btn-primary"
                             attrs="{'invisible': [('odoo_pricelist_id', '!=', False)]}"/>
                 </header>
                 <sheet>
                     <group>
-                        <group string="Dades d'Àgora">
+                        <group string="Agora Data">
                             <field name="company_id" invisible="1"/>
                             <field name="company_currency_id" invisible="1"/>
                             <field name="pos_config_id"/>
@@ -49,13 +49,13 @@
                             <field name="deletion_date"/>
                             <field name="last_imported_at"/>
                         </group>
-                        <group string="Mapping amb Odoo">
+                        <group string="Odoo Mapping">
                             <field name="odoo_pricelist_id" options="{'no_create': True}"/>
                             <field name="mapping_status" readonly="1"/>
                         </group>
                     </group>
                     <div class="text-muted">
-                        L'indicador d'IVA inclòs es conserva per interpretar els preus dels articles quan s'importin.
+                        The VAT-included flag is retained to interpret product prices when they are imported.
                     </div>
                 </sheet>
             </form>
@@ -66,21 +66,21 @@
         <field name="name">pos.agora.pricelist.search</field>
         <field name="model">pos.agora.pricelist</field>
         <field name="arch" type="xml">
-            <search string="Tarifes d'Àgora">
-                <field name="name" string="Tarifa d'Àgora"/>
+            <search string="Agora Pricelists">
+                <field name="name" string="Agora Pricelist"/>
                 <field name="agora_id"/>
                 <field name="pos_config_id"/>
                 <field name="odoo_pricelist_id"/>
-                <filter name="unmapped" string="Pendents de mapar"
+                <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
-                <filter name="deleted" string="Donades de baixa a Àgora"
+                <filter name="deleted" string="Archived in Agora"
                         domain="[('is_deleted', '=', True)]"/>
-                <filter name="vat_included" string="Preus amb IVA inclòs"
+                <filter name="vat_included" string="Prices Include VAT"
                         domain="[('vat_included', '=', True)]"/>
-                <group expand="0" string="Agrupa per">
-                    <filter name="group_by_pos_config" string="Punt de venda"
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
                             context="{'group_by': 'pos_config_id'}"/>
-                    <filter name="group_by_mapping_status" string="Estat del mapping"
+                    <filter name="group_by_mapping_status" string="Mapping Status"
                             context="{'group_by': 'mapping_status'}"/>
                 </group>
             </search>
@@ -88,7 +88,7 @@
     </record>
 
     <record id="action_pos_agora_pricelist" model="ir.actions.act_window">
-        <field name="name">Tarifes d'Àgora</field>
+        <field name="name">Agora Pricelists</field>
         <field name="res_model">pos.agora.pricelist</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_pricelist_search"/>

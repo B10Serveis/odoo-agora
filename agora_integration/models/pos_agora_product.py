@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class PosAgoraProduct(models.Model):
     _name = "pos.agora.product"
-    _description = "Article importat d'Àgora"
+    _description = "Imported Agora Product"
     _order = "pos_config_id, agora_id"
     _rec_name = "name"
 
@@ -43,7 +43,7 @@ class PosAgoraProduct(models.Model):
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         index=True,
         ondelete="cascade",
@@ -52,130 +52,130 @@ class PosAgoraProduct(models.Model):
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
-        string="Empresa",
+        string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     agora_id = fields.Integer(
-        string="ID d'Àgora",
+        string="Agora ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
-    name = fields.Char(string="Nom a Àgora", required=True, readonly=True)
-    plu = fields.Char(string="PLU d'Àgora", readonly=True)
-    barcode = fields.Char(string="Codi de barres d'Àgora", readonly=True)
+    name = fields.Char(string="Name in Agora", required=True, readonly=True)
+    plu = fields.Char(string="Agora PLU", readonly=True)
+    barcode = fields.Char(string="Agora Barcode", readonly=True)
     barcode_resolution = fields.Selection(
         [
-            ("none", "Sense codi de barres base"),
-            ("unique", "Codi de barres base únic"),
-            ("ambiguous", "Més d'un codi de barres base"),
-            ("variant", "Codis associats a talles o colors"),
+            ("none", _("No Base Barcode")),
+            ("unique", _("Unique Base Barcode")),
+            ("ambiguous", _("More than One Base Barcode")),
+            ("variant", _("Barcodes Associated with Sizes or Colors")),
         ],
-        string="Estat dels codis de barres",
+        string="Barcode Status",
         readonly=True,
     )
-    barcode_values_json = fields.Text(string="Codis de barres rebuts", readonly=True)
+    barcode_values_json = fields.Text(string="Received Barcodes", readonly=True)
     agora_family_id = fields.Integer(
-        string="ID de família a Àgora",
+        string="Agora Family ID",
         readonly=True,
         group_operator=False,
     )
     family_id = fields.Many2one(
         "pos.agora.family",
-        string="Família importada d'Àgora",
+        string="Imported Agora Family",
         readonly=True,
         ondelete="set null",
         domain="[('pos_config_id', '=', pos_config_id)]",
     )
     agora_tax_id = fields.Integer(
-        string="ID d'impost a Àgora",
+        string="Agora Tax ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
     tax_id = fields.Many2one(
         "pos.agora.tax",
-        string="Impost importat d'Àgora",
+        string="Imported Agora Tax",
         readonly=True,
         ondelete="set null",
         domain="[('pos_config_id', '=', pos_config_id)]",
     )
     base_sale_format_id = fields.Integer(
-        string="ID del format base a Àgora",
+        string="Agora Base Format ID",
         readonly=True,
         group_operator=False,
     )
-    is_menu = fields.Boolean(string="És un menú a Àgora", readonly=True)
+    is_menu = fields.Boolean(string="Is a Menu in Agora", readonly=True)
     saleable_as_main = fields.Boolean(
-        string="Es ven com a article principal a Àgora",
+        string="Sold as a Main Product in Agora",
         readonly=True,
         default=True,
     )
     is_sold_by_weight = fields.Boolean(
-        string="Es ven al pes a Àgora",
+        string="Sold by Weight in Agora",
         readonly=True,
     )
     stock_control_mode = fields.Integer(
-        string="StockControlMode a Àgora",
+        string="StockControlMode in Agora",
         readonly=True,
     )
     stock_control_mode_known = fields.Boolean(
-        string="Mode de control d'estoc importat",
+        string="Imported Stock Control Mode",
         readonly=True,
         default=False,
     )
     stock_controlled = fields.Boolean(
-        string="Controla l'estoc a Àgora",
+        string="Stock Controlled in Agora",
         compute="_compute_stock_controlled",
         store=True,
     )
     has_sizes_or_colors = fields.Boolean(
-        string="Té talles o colors a Àgora",
+        string="Has Sizes or Colors in Agora",
         readonly=True,
     )
     has_additional_formats = fields.Boolean(
-        string="Té formats addicionals a Àgora",
+        string="Has Additional Formats in Agora",
         readonly=True,
     )
-    deletion_date = fields.Datetime(string="Data de baixa a Àgora", readonly=True)
+    deletion_date = fields.Datetime(string="Archive Date in Agora", readonly=True)
     is_deleted = fields.Boolean(
-        string="De baixa a Àgora",
+        string="Archived in Agora",
         compute="_compute_is_deleted",
         store=True,
     )
     last_imported_at = fields.Datetime(
-        string="Última importació",
+        string="Last Import",
         readonly=True,
         copy=False,
     )
     price_ids = fields.One2many(
         "pos.agora.product.price",
         "agora_product_id",
-        string="Preus d'Àgora",
+        string="Agora Prices",
         readonly=True,
     )
     product_id = fields.Many2one(
         "product.product",
-        string="Producte d'Odoo",
+        string="Odoo Product",
         ondelete="set null",
         domain="[('product_tmpl_id.company_id', 'in', [False, company_id]) ]",
-        help="Un producte d'Odoo només es pot vincular a un article importat d'Àgora.",
+        help="An Odoo product can only be linked to one imported Agora product.",
     )
     mapping_status = fields.Selection(
         [
-            ("unmapped", "Pendent de mapar"),
-            ("pending", "Sincronització pendent"),
-            ("mapped", "Sincronitzat"),
-            ("deleted", "Donat de baixa a Àgora"),
+            ("unmapped", _("Pending Mapping")),
+            ("pending", _("Synchronization Pending")),
+            ("mapped", _("Synchronized")),
+            ("deleted", _("Archived in Agora")),
         ],
-        string="Estat del mapping",
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
     sync_warnings = fields.Text(
-        string="Avisos de sincronització",
+        string="Synchronization Warnings",
         compute="_compute_mapping_status",
         store=True,
     )
@@ -184,17 +184,17 @@ class PosAgoraProduct(models.Model):
         (
             "pos_agora_product_id_unique",
             "unique(pos_config_id, agora_id)",
-            "Aquest article d'Àgora ja existeix per a aquest punt de venda.",
+            _("This Agora product already exists for this point of sale."),
         ),
         (
             "pos_agora_product_id_positive",
             "check(agora_id > 0)",
-            "L'ID d'un article d'Àgora ha de ser més gran que zero.",
+            _("An Agora product ID must be greater than zero."),
         ),
         (
             "pos_agora_product_odoo_unique",
             "unique(product_id)",
-            "Un producte d'Odoo no es pot vincular a més d'un article d'Àgora.",
+            _("An Odoo product cannot be linked to more than one Agora product."),
         ),
     ]
 
@@ -253,34 +253,36 @@ class PosAgoraProduct(models.Model):
         if not self.product_id:
             return warnings
         if self.product_id.product_tmpl_id.product_variant_count != 1:
-            warnings.append(_("El producte d'Odoo té més d'una variant."))
+            warnings.append(_("The Odoo product has more than one variant."))
         if not self.tax_id or self.tax_id.mapping_status != "mapped":
-            warnings.append(_("Cal mapar l'impost d'Àgora amb un impost d'Odoo."))
+            warnings.append(_("Map the Agora tax to an Odoo tax."))
         if self.agora_family_id and (
             not self.family_id or not self.family_id.pos_category_id
         ):
-            warnings.append(_("Cal mapar la família d'Àgora amb una categoria de TPV."))
+            warnings.append(_("Map the Agora family to a POS category."))
         if self.barcode_resolution in ("ambiguous", "variant"):
             warnings.append(_(
-                "No s'ha sincronitzat el codi de barres perquè no és únic per al producte base."
+                "The barcode was not synchronized because it is not unique for the base product."
             ))
         if self.has_sizes_or_colors:
-            warnings.append(_("Àgora informa de talles o colors, que no es gestionen en aquesta versió."))
+            warnings.append(_(
+                "Agora reports sizes or colors, which are not supported in this version."
+            ))
         if self.has_additional_formats:
-            warnings.append(_("Els formats addicionals d'Àgora no es gestionen en aquesta versió."))
+            warnings.append(_("Agora additional formats are not supported in this version."))
         if self.is_menu:
-            warnings.append(_("Els menús d'Àgora no es gestionen en aquesta versió."))
+            warnings.append(_("Agora menus are not supported in this version."))
         if not self.saleable_as_main:
-            warnings.append(_("L'article no es pot vendre com a article principal a Àgora."))
+            warnings.append(_("This product cannot be sold as a main product in Agora."))
         for price in self.price_ids:
             if price.price_is_manual:
                 warnings.append(_(
-                    "La tarifa d'Àgora %(id)s demana introduir el preu a la venda.",
+                    "Agora pricelist %(id)s requires entering the price at the point of sale.",
                     id=price.agora_pricelist_id,
                 ))
             elif not price.pricelist_id or not price.pricelist_id.odoo_pricelist_id:
                 warnings.append(_(
-                    "Cal mapar la tarifa d'Àgora %(id)s amb una tarifa d'Odoo.",
+                    "Map Agora pricelist %(id)s to an Odoo pricelist.",
                     id=price.agora_pricelist_id,
                 ))
             elif (
@@ -290,7 +292,7 @@ class PosAgoraProduct(models.Model):
                 or price.odoo_pricelist_item_id.product_id != self.product_id
             ):
                 warnings.append(_(
-                    "El preu de l'article encara no s'ha sincronitzat a la tarifa %(name)s.",
+                    "The product price has not yet been synchronized to pricelist %(name)s.",
                     name=price.pricelist_id.name,
                 ))
         return warnings
@@ -300,21 +302,21 @@ class PosAgoraProduct(models.Model):
         for record in self:
             if record.family_id and record.family_id.pos_config_id != record.pos_config_id:
                 raise ValidationError(_(
-                    "La família importada ha de pertànyer al mateix punt de venda d'Àgora."
+                    "The imported family must belong to the same Agora point of sale."
                 ))
             if record.tax_id and record.tax_id.pos_config_id != record.pos_config_id:
                 raise ValidationError(_(
-                    "L'impost importat ha de pertànyer al mateix punt de venda d'Àgora."
+                    "The imported tax must belong to the same Agora point of sale."
                 ))
             if record.product_id:
                 template = record.product_id.product_tmpl_id
                 if template.product_variant_count != 1:
                     raise ValidationError(_(
-                        "Només es poden mapar productes d'Odoo amb una única variant."
+                        "Only Odoo products with a single variant can be mapped."
                     ))
                 if template.company_id and template.company_id != record.company_id:
                     raise ValidationError(_(
-                        "El producte d'Odoo ha de ser compartit o pertànyer a l'empresa del POS."
+                        "The Odoo product must be shared or belong to the POS company."
                     ))
 
     def write(self, values):
@@ -323,7 +325,7 @@ class PosAgoraProduct(models.Model):
             and not self.env.context.get("_agora_product_import")
         ):
             raise AccessError(_(
-                "Les dades importades d'Àgora només es poden modificar actualitzant la importació."
+                "Imported Agora data can only be changed by updating the import."
             ))
         result = super().write(values)
         if "product_id" in values and not self.env.context.get("_agora_product_sync"):
@@ -331,10 +333,10 @@ class PosAgoraProduct(models.Model):
         return result
 
     def unlink(self):
-        """Allow removing only imported articles that are not mapped to Odoo."""
+        """Allow deleting only imported products without an Odoo mapping."""
         if any(product.product_id for product in self):
             raise UserError(_(
-                "Només es poden eliminar manualment articles d'Àgora sense mapping amb Odoo."
+                "Only Agora products without an Odoo mapping can be deleted manually."
             ))
 
         # Price rules are generated by this integration. Remove any leftovers
@@ -354,13 +356,13 @@ class PosAgoraProduct(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden importar articles d'Àgora."
+                "Only point of sale managers can import Agora products."
             ))
         pos_config.check_access_rights("read")
         pos_config.check_access_rule("read")
         if not pos_config.sudo().is_agora:
             raise UserError(_(
-                "El punt de venda seleccionat no està configurat com a Àgora."
+                "The selected point of sale is not configured for Agora."
             ))
 
         pos_config = pos_config.sudo()
@@ -369,11 +371,11 @@ class PosAgoraProduct(models.Model):
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_(
-                "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
             ))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora a la configuració del POS."
+                "Enter the Agora API token in the POS settings."
             ))
 
         endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
@@ -387,22 +389,22 @@ class PosAgoraProduct(models.Model):
             )
         except requests.exceptions.Timeout as error:
             raise UserError(_(
-                "Temps d'espera esgotat en consultar els articles d'Àgora."
+                "Timed out while querying Agora products."
             )) from error
         except requests.exceptions.RequestException as error:
             raise UserError(_(
-                "No s'ha pogut consultar l'API d'Àgora per importar els articles."
+                "Could not query the Agora API to import products."
             )) from error
 
         if response.status_code != 200:
             if response.status_code in (401, 403):
                 message = _(
-                    "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                    "Agora rejected the API token (HTTP %(status)s).",
                     status=response.status_code,
                 )
             else:
                 message = _(
-                    "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                    "The Agora server returned HTTP status %(status)s.",
                     status=response.status_code,
                 )
             raise UserError(message)
@@ -411,13 +413,13 @@ class PosAgoraProduct(models.Model):
             payload = response.json()
         except ValueError as error:
             raise UserError(_(
-                "La resposta d'Àgora no conté un document JSON vàlid."
+                "The Agora response does not contain a valid JSON document."
             )) from error
 
         rows = payload.get("Products") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
             raise UserError(_(
-                "La resposta d'Àgora no conté la llista d'articles 'Products'."
+                "The Agora response does not contain the 'Products' list."
             ))
 
         normalized_rows = []
@@ -426,7 +428,7 @@ class PosAgoraProduct(models.Model):
             values, prices = self._normalize_agora_product(row)
             if values["agora_id"] in seen_ids:
                 raise UserError(_(
-                    "Àgora ha retornat més d'una vegada l'article amb ID %(id)s.",
+                    "Agora returned product ID %(id)s more than once.",
                     id=values["agora_id"],
                 ))
             seen_ids.add(values["agora_id"])
@@ -514,15 +516,15 @@ class PosAgoraProduct(models.Model):
     @api.model
     def _normalize_agora_product(self, row):
         if not isinstance(row, dict):
-            raise UserError(_("Àgora ha retornat un article amb un format incorrecte."))
+            raise UserError(_("Agora returned a product with an invalid format."))
 
         agora_id = row.get("Id")
         if isinstance(agora_id, bool) or not isinstance(agora_id, int) or agora_id <= 0:
-            raise UserError(_("L'ID d'un article retornat per Àgora no és vàlid."))
+            raise UserError(_("The ID of a product returned by Agora is invalid."))
         name = row.get("Name")
         if not isinstance(name, str) or not name.strip():
             raise UserError(_(
-                "El nom de l'article amb ID %(id)s retornat per Àgora no és vàlid.",
+                "The name of product ID %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
         agora_tax_id = self._normalize_source_id(row.get("VatId"), "VatId", agora_id, required=True)
@@ -539,7 +541,7 @@ class PosAgoraProduct(models.Model):
         elif isinstance(plu, (str, int)) and not isinstance(plu, bool):
             plu = str(plu).strip() or False
         else:
-            raise UserError(_("El PLU de l'article %(id)s no és vàlid.", id=agora_id))
+            raise UserError(_("PLU of product %(id)s is invalid.", id=agora_id))
 
         barcode, barcode_resolution, barcode_values = self._normalize_barcodes(row, agora_id)
         has_sizes_or_colors = bool(row.get("Sizes") or row.get("Colors"))
@@ -567,14 +569,14 @@ class PosAgoraProduct(models.Model):
             raw_prices = []
         if not isinstance(raw_prices, list):
             raise UserError(_(
-                "La llista de preus de l'article %(id)s no és vàlida.", id=agora_id
+                "Pricelist of product %(id)s is invalid.", id=agora_id
             ))
         prices = []
         seen_price_ids = set()
         for raw_price in raw_prices:
             if not isinstance(raw_price, dict):
                 raise UserError(_(
-                    "Àgora ha retornat un preu incorrecte per a l'article %(id)s.",
+                    "Agora returned an invalid price for product %(id)s.",
                     id=agora_id,
                 ))
             source_pricelist_id = self._normalize_source_id(
@@ -582,10 +584,8 @@ class PosAgoraProduct(models.Model):
             )
             if source_pricelist_id in seen_price_ids:
                 raise UserError(_(
-                    "Àgora ha retornat més d'un preu per a la tarifa %(price_list)s "
-                    "de l'article %(product)s.",
-                    price_list=source_pricelist_id,
-                    product=agora_id,
+                    "Agora returned more than one price for pricelist %(price_list)s "
+                    "of product %(product)s."
                 ))
             seen_price_ids.add(source_pricelist_id)
             main_price = self._normalize_price(raw_price.get("MainPrice"), agora_id)
@@ -625,7 +625,7 @@ class PosAgoraProduct(models.Model):
             return False
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise UserError(_(
-                "El camp %(field)s de l'article %(id)s no és vàlid.",
+                "Field %(field)s of product %(id)s is invalid.",
                 field=field_name,
                 id=product_id,
             ))
@@ -640,7 +640,7 @@ class PosAgoraProduct(models.Model):
         if isinstance(value, str) and value.strip().lower() in ("true", "false"):
             return value.strip().lower() == "true"
         raise UserError(_(
-            "El camp %(field)s de l'article %(id)s no és vàlid.",
+            "Field %(field)s of product %(id)s is invalid.",
             field=field_name,
             id=product_id,
         ))
@@ -671,7 +671,7 @@ class PosAgoraProduct(models.Model):
                 return int(numeric_value)
 
         raise UserError(_(
-            "El camp StockControlMode de l'article %(id)s no és vàlid.",
+            "StockControlMode field of product %(id)s is invalid.",
             id=product_id,
         ))
 
@@ -680,7 +680,7 @@ class PosAgoraProduct(models.Model):
         raw_barcodes = row.get("Barcodes") or []
         if not isinstance(raw_barcodes, list):
             raise UserError(_(
-                "La llista de codis de barres de l'article %(id)s no és vàlida.",
+                "Barcode list of product %(id)s is invalid.",
                 id=product_id,
             ))
         values = []
@@ -689,7 +689,7 @@ class PosAgoraProduct(models.Model):
         if primary not in (None, ""):
             if not isinstance(primary, str):
                 raise UserError(_(
-                    "El codi de barres de l'article %(id)s no és vàlid.", id=product_id
+                    "Barcode of product %(id)s is invalid.", id=product_id
                 ))
             primary = primary.strip()
             if primary:
@@ -699,7 +699,7 @@ class PosAgoraProduct(models.Model):
         for raw_barcode in raw_barcodes:
             if not isinstance(raw_barcode, dict):
                 raise UserError(_(
-                    "Àgora ha retornat un codi de barres incorrecte per a l'article %(id)s.",
+                    "Agora returned an invalid barcode for product %(id)s.",
                     id=product_id,
                 ))
             value = raw_barcode.get("Value", raw_barcode.get("BarcodeValue"))
@@ -707,7 +707,7 @@ class PosAgoraProduct(models.Model):
                 continue
             if not isinstance(value, str):
                 raise UserError(_(
-                    "Un codi de barres de l'article %(id)s no és vàlid.", id=product_id
+                    "A barcode of product %(id)s is invalid.", id=product_id
                 ))
             value = value.strip()
             if not value:
@@ -740,17 +740,17 @@ class PosAgoraProduct(models.Model):
             return False
         if isinstance(value, bool):
             raise UserError(_(
-                "El preu de l'article %(id)s no és vàlid.", id=product_id
+                "Price of product %(id)s is invalid.", id=product_id
             ))
         try:
             price = float(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
-                "El preu de l'article %(id)s no és vàlid.", id=product_id
+                "Price of product %(id)s is invalid.", id=product_id
             )) from error
         if not math.isfinite(price) or price < 0:
             raise UserError(_(
-                "El preu de l'article %(id)s no és vàlid.", id=product_id
+                "Price of product %(id)s is invalid.", id=product_id
             ))
         return price
 
@@ -760,7 +760,7 @@ class PosAgoraProduct(models.Model):
             return parse_agora_datetime(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
-                "La data de baixa de l'article %(id)s no és vàlida.", id=product_id
+                "The archive date of product %(id)s is invalid.", id=product_id
             )) from error
 
     def _sync_to_odoo(self):
@@ -845,21 +845,21 @@ class PosAgoraProduct(models.Model):
             product = self.product_id
         else:
             if self.is_deleted:
-                raise UserError(_("No es poden crear productes per a articles donats de baixa a Àgora."))
+                raise UserError(_("Products cannot be created for products archived in Agora."))
             if self.is_menu or not self.saleable_as_main:
                 raise UserError(_(
-                    "Aquest article no es pot crear com a producte simple de venda al TPV."
+                    "This product cannot be created as a simple POS product."
                 ))
             if not self.tax_id or self.tax_id.mapping_status != "mapped":
                 raise UserError(_(
-                    "Abans de crear el producte, completa el mapping de l'impost d'Àgora "
-                    "amb els impostos d'Odoo i comprova'n els tipus impositius."
+                    "Before creating the product, map the Agora tax to an Odoo tax "
+                    "and check the tax rates."
                 ))
             if self.agora_family_id and (
                 not self.family_id or not self.family_id.pos_category_id
             ):
                 raise UserError(_(
-                    "Abans de crear el producte, mapeja la família d'Àgora amb una categoria de TPV."
+                    "Before creating the product, map the Agora family to a POS category."
                 ))
 
             template_values = {
@@ -888,7 +888,7 @@ class PosAgoraProduct(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": _("Producte d'Odoo"),
+            "name": _("Odoo Product"),
             "res_model": "product.product",
             "res_id": product.id,
             "view_mode": "form",
@@ -898,7 +898,7 @@ class PosAgoraProduct(models.Model):
     def action_sync_to_odoo(self):
         self._check_manager_access()
         if any(not record.product_id for record in self):
-            raise UserError(_("Mapeja primer els articles amb un producte d'Odoo."))
+            raise UserError(_("Map the products to Odoo products first."))
         self._sync_to_odoo()
 
         pending = []
@@ -906,7 +906,7 @@ class PosAgoraProduct(models.Model):
             warnings = record._get_sync_warnings()
             if record.is_deleted:
                 warnings.append(_(
-                    "L'article està donat de baixa a Àgora i no s'ha sincronitzat."
+                    "The product is archived in Agora and was not synchronized."
                 ))
             if warnings:
                 pending.append(_(
@@ -916,13 +916,13 @@ class PosAgoraProduct(models.Model):
                 ))
 
         if pending:
-            title = _("Sincronització finalitzada amb avisos")
+            title = _("Synchronization Completed with Warnings")
             message = "\n".join(pending)
             notification_type = "warning"
             sticky = True
         else:
-            title = _("Sincronització completada")
-            message = _("Els articles seleccionats s'han sincronitzat correctament amb Odoo.")
+            title = _("Synchronization Complete")
+            message = _("The selected products were synchronized with Odoo successfully.")
             notification_type = "success"
             sticky = False
         return {
@@ -942,13 +942,13 @@ class PosAgoraProduct(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden sincronitzar articles d'Àgora."
+                "Only point of sale managers can synchronize Agora products."
             ))
 
 
 class PosAgoraProductPrice(models.Model):
     _name = "pos.agora.product.price"
-    _description = "Preu importat d'un article d'Àgora"
+    _description = "Imported Agora Product Price"
     _order = "agora_pricelist_id"
 
     _AGORA_DATA_FIELDS = {
@@ -962,7 +962,7 @@ class PosAgoraProductPrice(models.Model):
 
     agora_product_id = fields.Many2one(
         "pos.agora.product",
-        string="Article importat d'Àgora",
+        string="Imported Agora Product",
         required=True,
         index=True,
         ondelete="cascade",
@@ -975,53 +975,53 @@ class PosAgoraProductPrice(models.Model):
         index=True,
     )
     agora_pricelist_id = fields.Integer(
-        string="ID de tarifa a Àgora",
+        string="Agora Pricelist ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
     pricelist_id = fields.Many2one(
         "pos.agora.pricelist",
-        string="Tarifa importada d'Àgora",
+        string="Imported Agora Pricelist",
         readonly=True,
         ondelete="set null",
         domain="[('pos_config_id', '=', pos_config_id)]",
     )
     odoo_pricelist_id = fields.Many2one(
         related="pricelist_id.odoo_pricelist_id",
-        string="Tarifa d'Odoo",
+        string="Odoo Pricelist",
         readonly=True,
     )
     main_price = fields.Float(
-        string="Preu principal a Àgora",
+        string="Main Price in Agora",
         digits=(16, 6),
         readonly=True,
         group_operator=False,
     )
     price_is_manual = fields.Boolean(
-        string="Preu manual a Àgora",
+        string="Manual Price in Agora",
         readonly=True,
     )
     odoo_pricelist_item_id = fields.Many2one(
         "product.pricelist.item",
-        string="Regla de preu d'Odoo",
+        string="Odoo Pricelist Rule",
         readonly=True,
         ondelete="set null",
         copy=False,
     )
     mapping_status = fields.Selection(
         [
-            ("manual", "Preu manual a Àgora"),
-            ("unmapped", "Tarifa pendent de mapar"),
-            ("pending", "Sincronització pendent"),
-            ("mapped", "Mapejat"),
+            ("manual", _("Manual Price in Agora")),
+            ("unmapped", _("Pricelist Mapping Pending")),
+            ("pending", _("Synchronization Pending")),
+            ("mapped", _("Mapped")),
         ],
-        string="Estat del mapping",
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
     last_imported_at = fields.Datetime(
-        string="Última importació",
+        string="Last Import",
         readonly=True,
         copy=False,
     )
@@ -1030,17 +1030,17 @@ class PosAgoraProductPrice(models.Model):
         (
             "pos_agora_product_price_unique",
             "unique(agora_product_id, agora_pricelist_id)",
-            "Aquest article ja té un preu importat per a aquesta tarifa d'Àgora.",
+            _("This product already has an imported price for this Agora pricelist."),
         ),
         (
             "pos_agora_product_price_id_positive",
             "check(agora_pricelist_id > 0)",
-            "L'ID de tarifa d'Àgora ha de ser més gran que zero.",
+            _("An Agora pricelist ID must be greater than zero."),
         ),
         (
             "pos_agora_product_price_item_unique",
             "unique(odoo_pricelist_item_id)",
-            "Una regla de preu d'Odoo no es pot compartir entre preus importats.",
+            _("An Odoo pricelist rule cannot be shared between imported prices."),
         ),
     ]
 
@@ -1075,7 +1075,7 @@ class PosAgoraProductPrice(models.Model):
             and not self.env.context.get("_agora_product_price_import")
         ):
             raise AccessError(_(
-                "Els preus importats d'Àgora només es poden modificar actualitzant la importació."
+                "Imported Agora prices can only be changed by updating the import."
             ))
         return super().write(values)
 
@@ -1104,7 +1104,7 @@ class PosAgoraProductPrice(models.Model):
             high *= 2
         else:
             raise UserError(_(
-                "No s'ha pogut convertir el preu de l'article %(product)s a la tarifa %(pricelist)s.",
+                "Could not convert the price of product %(product)s to pricelist %(pricelist)s.",
                 product=self.agora_product_id.name,
                 pricelist=self.pricelist_id.name,
             ))

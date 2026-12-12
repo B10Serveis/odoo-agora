@@ -4,17 +4,17 @@
         <field name="name">pos.agora.tax.tree</field>
         <field name="model">pos.agora.tax</field>
         <field name="arch" type="xml">
-            <tree string="Impostos d'Àgora"
+            <tree string="Agora Taxes"
                   create="false"
                   editable="bottom"
                   decoration-muted="not enabled"
                   decoration-warning="mapping_status != 'mapped'">
                 <field name="company_id" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="ID Àgora" readonly="1"/>
-                <field name="name" string="Impost d'Àgora" readonly="1"/>
-                <field name="vat_rate" string="IVA Àgora" widget="percentage" readonly="1"/>
-                <field name="surcharge_rate" string="Recàrrec Àgora" widget="percentage" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="name" string="Agora Tax" readonly="1"/>
+                <field name="vat_rate" string="Agora VAT" widget="percentage" readonly="1"/>
+                <field name="surcharge_rate" string="Agora Surcharge" widget="percentage" readonly="1"/>
                 <field name="enabled" readonly="1"/>
                 <field name="odoo_tax_id" options="{'no_create': True}"/>
                 <field name="odoo_surcharge_tax_id" options="{'no_create': True}"/>
@@ -28,10 +28,10 @@
         <field name="name">pos.agora.tax.form</field>
         <field name="model">pos.agora.tax</field>
         <field name="arch" type="xml">
-            <form string="Impost d'Àgora">
+            <form string="Agora Tax">
                 <sheet>
                     <group>
-                        <group string="Dades d'Àgora">
+                        <group string="Agora Data">
                             <field name="pos_config_id" readonly="1"/>
                             <field name="agora_id"/>
                             <field name="name"/>
@@ -40,7 +40,7 @@
                             <field name="enabled"/>
                             <field name="last_imported_at"/>
                         </group>
-                        <group string="Mapping amb Odoo">
+                        <group string="Odoo Mapping">
                             <field name="company_id" invisible="1"/>
                             <field name="odoo_tax_id" options="{'no_create': True}"/>
                             <field name="odoo_surcharge_tax_id" options="{'no_create': True}"/>
@@ -56,23 +56,23 @@
         <field name="name">pos.agora.tax.search</field>
         <field name="model">pos.agora.tax</field>
         <field name="arch" type="xml">
-            <search string="Impostos d'Àgora">
-                <field name="name" string="Impost d'Àgora"/>
+            <search string="Agora Taxes">
+                <field name="name" string="Agora Tax"/>
                 <field name="agora_id"/>
                 <field name="pos_config_id"/>
                 <field name="odoo_tax_id"/>
-                <filter name="unmapped" string="Pendents de mapar"
+                <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
-                <filter name="partial" string="Mapping parcial"
+                <filter name="partial" string="Partial Mapping"
                         domain="[('mapping_status', '=', 'partial')]"/>
-                <filter name="rate_mismatch" string="Tipus impositiu diferent"
+                <filter name="rate_mismatch" string="Different Tax Rate"
                         domain="[('mapping_status', '=', 'rate_mismatch')]"/>
-                <filter name="disabled" string="Desactivats a Àgora"
+                <filter name="disabled" string="Disabled in Agora"
                         domain="[('enabled', '=', False)]"/>
-                <group expand="0" string="Agrupa per">
-                    <filter name="group_by_pos_config" string="Punt de venda"
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
                             context="{'group_by': 'pos_config_id'}"/>
-                    <filter name="group_by_enabled" string="Estat a Àgora"
+                    <filter name="group_by_enabled" string="Status in Agora"
                             context="{'group_by': 'enabled'}"/>
                 </group>
             </search>
@@ -80,7 +80,7 @@
     </record>
 
     <record id="action_pos_agora_tax" model="ir.actions.act_window">
-        <field name="name">Impostos d'Àgora</field>
+        <field name="name">Agora Taxes</field>
         <field name="res_model">pos.agora.tax</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_tax_search"/>

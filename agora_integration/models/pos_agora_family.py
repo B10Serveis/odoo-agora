@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class PosAgoraFamily(models.Model):
     _name = "pos.agora.family"
-    _description = "Família importada d'Àgora"
+    _description = "Imported Agora Family"
     _order = "pos_config_id, agora_order_is_set desc, agora_order, agora_id"
     _parent_name = "parent_family_id"
     _rec_name = "name"
@@ -31,7 +31,7 @@ class PosAgoraFamily(models.Model):
 
     pos_config_id = fields.Many2one(
         "pos.config",
-        string="Punt de venda Àgora",
+        string="Agora Point of Sale",
         required=True,
         index=True,
         ondelete="cascade",
@@ -40,58 +40,58 @@ class PosAgoraFamily(models.Model):
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
-        string="Empresa",
+        string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     agora_id = fields.Integer(
-        string="ID d'Àgora",
+        string="Agora ID",
         required=True,
         readonly=True,
         group_operator=False,
     )
-    name = fields.Char(string="Nom de la família", required=True, readonly=True)
-    button_text = fields.Char(string="Text del botó a Àgora", readonly=True)
-    color = fields.Char(string="Color a Àgora", readonly=True)
+    name = fields.Char(string="Family Name", required=True, readonly=True)
+    button_text = fields.Char(string="Button Text in Agora", readonly=True)
+    color = fields.Char(string="Color in Agora", readonly=True)
     agora_order = fields.Integer(
-        string="Ordre a Àgora",
+        string="Order in Agora",
         readonly=True,
         group_operator=False,
     )
     agora_order_is_set = fields.Boolean(readonly=True)
-    show_in_pos = fields.Boolean(string="Visible al TPV d'Àgora", readonly=True)
-    deletion_date = fields.Datetime(string="Data de baixa a Àgora", readonly=True)
+    show_in_pos = fields.Boolean(string="Visible in Agora POS", readonly=True)
+    deletion_date = fields.Datetime(string="Archive Date in Agora", readonly=True)
     parent_agora_id = fields.Integer(
-        string="ID de la família pare a Àgora",
+        string="Parent Family ID in Agora",
         readonly=True,
         group_operator=False,
     )
     parent_family_id = fields.Many2one(
         "pos.agora.family",
-        string="Família pare d'Àgora",
+        string="Parent Family in Agora",
         readonly=True,
         ondelete="cascade",
         domain="[('pos_config_id', '=', pos_config_id)]",
     )
     last_imported_at = fields.Datetime(
-        string="Última importació",
+        string="Last Import",
         readonly=True,
         copy=False,
     )
     pos_category_id = fields.Many2one(
         "pos.category",
-        string="Categoria de TPV d'Odoo",
-        help="Categoria d'Odoo associada a aquesta família d'Àgora.",
+        string="Odoo POS Category",
+        help="Odoo category linked to this Agora family.",
     )
     is_deleted = fields.Boolean(
-        string="De baixa a Àgora",
+        string="Archived in Agora",
         compute="_compute_is_deleted",
         store=True,
     )
     mapping_status = fields.Selection(
-        [("unmapped", "Pendent de mapar"), ("mapped", "Mapejada")],
-        string="Estat del mapping",
+        [("unmapped", _("Pending Mapping")), ("mapped", _("Mapped"))],
+        string="Mapping Status",
         compute="_compute_mapping_status",
         store=True,
     )
@@ -100,12 +100,12 @@ class PosAgoraFamily(models.Model):
         (
             "pos_agora_family_id_unique",
             "unique(pos_config_id, agora_id)",
-            "Aquesta família d'Àgora ja existeix per a aquest punt de venda.",
+            _("This Agora family already exists for this point of sale."),
         ),
         (
             "pos_agora_family_id_positive",
             "check(agora_id > 0)",
-            "L'ID d'una família d'Àgora ha de ser més gran que zero.",
+            _("An Agora family ID must be greater than zero."),
         ),
     ]
 
@@ -127,10 +127,10 @@ class PosAgoraFamily(models.Model):
                 and family.parent_family_id.pos_config_id != family.pos_config_id
             ):
                 raise ValidationError(_(
-                    "La família pare ha de pertànyer al mateix punt de venda d'Àgora."
+                    "The parent family must belong to the same Agora point of sale."
                 ))
         if not self._check_recursion():
-            raise ValidationError(_("Les famílies d'Àgora no poden formar una jerarquia circular."))
+            raise ValidationError(_("Agora families cannot form a circular hierarchy."))
 
     def write(self, values):
         if (
@@ -138,7 +138,7 @@ class PosAgoraFamily(models.Model):
             and not self.env.context.get("_agora_family_import")
         ):
             raise AccessError(_(
-                "Les dades importades d'Àgora només es poden modificar actualitzant la importació."
+                "Imported Agora data can only be changed by updating the import."
             ))
         return super().write(values)
 
@@ -146,20 +146,20 @@ class PosAgoraFamily(models.Model):
         if not self.env.context.get("_agora_family_import"):
             if any(family.pos_category_id for family in self):
                 raise UserError(_(
-                    "Només es poden eliminar manualment famílies d'Àgora sense mapping amb Odoo."
+                    "Only Agora families without an Odoo mapping can be deleted manually."
                 ))
             if any(family.show_in_pos and not family.is_deleted for family in self):
                 raise UserError(_(
-                    "Només es poden eliminar manualment famílies inactives a Àgora "
-                    "(donades de baixa o no visibles al TPV)."
+                    "Only families inactive in Agora (archived or hidden in the POS) "
+                    "can be deleted manually."
                 ))
 
         children = self.search([("parent_family_id", "in", self.ids)])
         remaining_children = children - self
         if remaining_children:
             raise UserError(_(
-                "No es pot eliminar una família que encara té subfamílies importades. "
-                "Elimina primer les subfamílies que també estiguin donades de baixa i sense mapping."
+                "A family with imported subfamilies cannot be deleted. First delete its "
+                "subfamilies that are also archived and unmapped."
             ))
         return super().unlink()
 
@@ -172,13 +172,13 @@ class PosAgoraFamily(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden importar famílies d'Àgora."
+                "Only point of sale managers can import Agora families."
             ))
         pos_config.check_access_rights("read")
         pos_config.check_access_rule("read")
         if not pos_config.sudo().is_agora:
             raise UserError(_(
-                "El punt de venda seleccionat no està configurat com a Àgora."
+                "The selected point of sale is not configured for Agora."
             ))
 
         pos_config = pos_config.sudo()
@@ -187,11 +187,11 @@ class PosAgoraFamily(models.Model):
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_(
-                "Indica una URL vàlida amb el protocol HTTP o HTTPS a la configuració del POS."
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
             ))
         if not token:
             raise UserError(_(
-                "Indica el token de l'API d'Àgora a la configuració del POS."
+                "Enter the Agora API token in the POS settings."
             ))
 
         endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
@@ -205,22 +205,22 @@ class PosAgoraFamily(models.Model):
             )
         except requests.exceptions.Timeout as error:
             raise UserError(_(
-                "Temps d'espera esgotat en consultar les famílies d'Àgora."
+                "Timed out while querying Agora families."
             )) from error
         except requests.exceptions.RequestException as error:
             raise UserError(_(
-                "No s'ha pogut consultar l'API d'Àgora per importar les famílies."
+                "Could not query the Agora API to import families."
             )) from error
 
         if response.status_code != 200:
             if response.status_code in (401, 403):
                 message = _(
-                    "Àgora ha rebutjat el token de l'API (HTTP %(status)s).",
+                    "Agora rejected the API token (HTTP %(status)s).",
                     status=response.status_code,
                 )
             else:
                 message = _(
-                    "El servidor d'Àgora ha respost amb l'estat HTTP %(status)s.",
+                    "The Agora server returned HTTP status %(status)s.",
                     status=response.status_code,
                 )
             raise UserError(message)
@@ -229,13 +229,13 @@ class PosAgoraFamily(models.Model):
             payload = response.json()
         except ValueError as error:
             raise UserError(_(
-                "La resposta d'Àgora no conté un document JSON vàlid."
+                "The Agora response does not contain a valid JSON document."
             )) from error
 
         family_rows = payload.get("Families") if isinstance(payload, dict) else None
         if not isinstance(family_rows, list):
             raise UserError(_(
-                "La resposta d'Àgora no conté la llista de famílies 'Families'."
+                "The Agora response does not contain the 'Families' list."
             ))
 
         normalized_rows = []
@@ -244,7 +244,7 @@ class PosAgoraFamily(models.Model):
             values = self._normalize_agora_family(row)
             if values["agora_id"] in seen_ids:
                 raise UserError(_(
-                    "Àgora ha retornat més d'una vegada la família amb ID %(id)s.",
+                    "Agora returned family ID %(id)s more than once.",
                     id=values["agora_id"],
                 ))
             seen_ids.add(values["agora_id"])
@@ -289,7 +289,7 @@ class PosAgoraFamily(models.Model):
             parent = family_by_id.get(parent_id) if parent_id else False
             if parent_id and not parent:
                 raise UserError(_(
-                    "No s'ha trobat la família pare %(id)s de la família %(family)s.",
+                    "Could not find parent family %(id)s of family %(family)s.",
                     id=parent_id,
                     family=family.name,
                 ))
@@ -314,15 +314,15 @@ class PosAgoraFamily(models.Model):
     @api.model
     def _normalize_agora_family(self, row):
         if not isinstance(row, dict):
-            raise UserError(_("Àgora ha retornat una família amb un format incorrecte."))
+            raise UserError(_("Agora returned a family with an invalid format."))
 
         agora_id = row.get("Id")
         if isinstance(agora_id, bool) or not isinstance(agora_id, int) or agora_id <= 0:
-            raise UserError(_("L'ID d'una família retornada per Àgora no és vàlid."))
+            raise UserError(_("The ID of a family returned by Agora is invalid."))
         name = row.get("Name")
         if not isinstance(name, str) or not name.strip():
             raise UserError(_(
-                "El nom de la família amb ID %(id)s retornada per Àgora no és vàlid.",
+                "The name of family ID %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
 
@@ -330,17 +330,17 @@ class PosAgoraFamily(models.Model):
         color = row.get("Color")
         if button_text is not None and not isinstance(button_text, str):
             raise UserError(_(
-                "El text del botó de la família %(id)s no és vàlid.", id=agora_id
+                "The button text for family %(id)s is invalid.", id=agora_id
             ))
         if color is not None and not isinstance(color, str):
             raise UserError(_(
-                "El color de la família %(id)s no és vàlid.", id=agora_id
+                "The color of family %(id)s is invalid.", id=agora_id
             ))
 
         parent_id = self._normalize_optional_id(row.get("ParentFamilyId"), agora_id)
         if parent_id == agora_id:
             raise UserError(_(
-                "La família %(id)s no pot ser pare de si mateixa.", id=agora_id
+                "Family %(id)s cannot be its own parent.", id=agora_id
             ))
         order_value = row.get("Order")
         if order_value is None:
@@ -348,7 +348,7 @@ class PosAgoraFamily(models.Model):
             order_value = 0
         elif isinstance(order_value, bool) or not isinstance(order_value, int):
             raise UserError(_(
-                "L'ordre de la família %(id)s retornada per Àgora no és vàlid.",
+                "The order of family %(id)s returned by Agora is invalid.",
                 id=agora_id,
             ))
         else:
@@ -373,7 +373,7 @@ class PosAgoraFamily(models.Model):
             return False
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise UserError(_(
-                "La família pare de la família %(id)s no és vàlida.", id=agora_id
+                "The parent family of family %(id)s is invalid.", id=agora_id
             ))
         return value
 
@@ -388,7 +388,7 @@ class PosAgoraFamily(models.Model):
         if isinstance(value, str) and value.strip().lower() in ("true", "false"):
             return value.strip().lower() == "true"
         raise UserError(_(
-            "La visibilitat al TPV de la família %(id)s no és vàlida.", id=agora_id
+            "POS visibility of family %(id)s is invalid.", id=agora_id
         ))
 
     @api.model
@@ -397,7 +397,7 @@ class PosAgoraFamily(models.Model):
             return parse_agora_datetime(value)
         except (TypeError, ValueError) as error:
             raise UserError(_(
-                "La data de baixa de la família %(id)s no és vàlida.", id=agora_id
+                "The archive date of family %(id)s is invalid.", id=agora_id
             )) from error
 
     @api.model
@@ -405,7 +405,7 @@ class PosAgoraFamily(models.Model):
         for family_id, parent_id in parents_by_id.items():
             if parent_id and parent_id not in parents_by_id:
                 raise UserError(_(
-                    "No s'ha trobat la família pare %(id)s de la família %(family)s.",
+                    "Could not find parent family %(id)s of family %(family)s.",
                     id=parent_id,
                     family=family_id,
                 ))
@@ -414,7 +414,7 @@ class PosAgoraFamily(models.Model):
             while current_id:
                 if current_id in ancestors:
                     raise UserError(_(
-                        "La jerarquia de famílies d'Àgora conté un cicle a l'ID %(id)s.",
+                        "The Agora family hierarchy contains a cycle at ID %(id)s.",
                         id=current_id,
                     ))
                 ancestors.add(current_id)
@@ -442,12 +442,12 @@ class PosAgoraFamily(models.Model):
             or self.env.user.has_group("point_of_sale.group_pos_manager")
         ):
             raise AccessError(_(
-                "Només els responsables del punt de venda poden crear categories d'Odoo."
+                "Only point of sale managers can create Odoo categories."
             ))
         category = self._ensure_pos_category()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Categoria de TPV d'Odoo"),
+            "name": _("Odoo POS Category"),
             "res_model": "pos.category",
             "res_id": category.id,
             "view_mode": "form",
