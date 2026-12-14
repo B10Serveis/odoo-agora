@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: agora_integration 16.0\n"
@@ -10,1029 +11,3142 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "A barcode of product %(id)s is invalid."
 msgstr "Un código de barras del producto %(id)s no es válido."
 
-msgid "A family with imported subfamilies cannot be deleted. First delete its subfamilies that are also archived and unmapped."
-msgstr "No se puede eliminar una familia que aún tiene subfamilias importadas. Elimina primero las subfamilias que también estén dadas de baja y sin asignar."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+msgid ""
+"A family with imported subfamilies cannot be deleted. First delete its "
+"subfamilies that are also archived and unmapped."
+msgstr ""
+"No se puede eliminar una familia que aún tiene subfamilias importadas. "
+"Elimina primero las subfamilias que también estén dadas de baja y sin "
+"asignar."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__enabled:0
 msgid "Active in Agora"
 msgstr "Activo en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_synthetic:0
 msgid "Added by the module because Agora did not return it"
 msgstr "Añadido por el módulo porque Ágora no lo devolvió"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_root:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.res_config_settings_view_form_agora:0
 msgid "Agora"
 msgstr "Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_config__agora_api_token:0
 msgid "Agora API Token"
 msgstr "Token de la API de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_config__agora_api_url:0
 msgid "Agora API URL"
 msgstr "URL de la API de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__barcode:0
 msgid "Agora Barcode"
 msgstr "Código de barras de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__base_sale_format_id:0
 msgid "Agora Base Format ID"
 msgstr "ID de formato base de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__source_payload:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__source_payload:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_form:0
 msgid "Agora Data"
 msgstr "Datos de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__surcharge_rate:0
 msgid "Agora Equivalence Surcharge"
 msgstr "Recargo de equivalencia de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_family:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_family_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_tree:0
 msgid "Agora Families"
 msgstr "Familias de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Families by Active Company"
 msgstr "Familias de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Agora Family"
 msgstr "Familia de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__agora_family_id:0
 msgid "Agora Family ID"
 msgstr "ID de familia de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_default_cash:0
 msgid "Agora Fixed Cash Method"
 msgstr "Método de efectivo fijo de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__agora_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__agora_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__agora_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__agora_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__agora_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_tree:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_tree:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_tree:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_tree:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_tree:0
 msgid "Agora ID"
 msgstr "ID de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.pos_config_view_form_agora:0
 msgid "Agora Integration"
 msgstr "Integración con Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_tree:0
 msgid "Agora Method"
 msgstr "Método de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__plu:0
 msgid "Agora PLU"
 msgstr "PLU de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora POS Integration"
 msgstr "Integración con Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_balance__payment_method_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__agora_payment_method_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_form:0
 msgid "Agora Payment Method"
 msgstr "Método de pago de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_payment_method:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_payment_method_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_tree:0
 msgid "Agora Payment Methods"
 msgstr "Métodos de pago de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Payment Methods by Active Company"
 msgstr "Métodos de pago de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax_import_wizard__pos_config_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_config__is_agora:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_session__is_agora_config:0
 msgid "Agora Point of Sale"
 msgstr "Punto de venta de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
 msgid "Agora Pricelist"
 msgstr "Tarifa de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__agora_pricelist_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
 msgid "Agora Pricelist ID"
 msgstr "ID de tarifa de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__name:0
 msgid "Agora Pricelist Name"
 msgstr "Nombre de tarifa de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_pricelist:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_pricelist_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_tree:0
 msgid "Agora Pricelists"
 msgstr "Tarifas de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Pricelists by Active Company"
 msgstr "Tarifas de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__price_ids:0
 msgid "Agora Prices"
 msgstr "Precios de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Agora Product"
 msgstr "Producto de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Product Prices by Active Company"
 msgstr "Precios de productos de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_product:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_product_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_tree:0
 msgid "Agora Products"
 msgstr "Productos de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Products by Active Company"
 msgstr "Productos de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_tree:0
 msgid "Agora Surcharge"
 msgstr "Recargo de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_tree:0
 msgid "Agora Tax"
 msgstr "Impuesto de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__agora_tax_id:0
 msgid "Agora Tax ID"
 msgstr "ID de impuesto de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_tax:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_tax_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_tree:0
 msgid "Agora Taxes"
 msgstr "Impuestos de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora Taxes by Active Company"
 msgstr "Impuestos de Ágora por empresa activa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__vat_rate:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_tree:0
 msgid "Agora VAT"
 msgstr "IVA de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora additional formats are not supported in this version."
 msgstr "Los formatos adicionales de Ágora no se gestionan en esta versión."
 
-msgid "Agora does not specify the Odoo journal type. Choose the correct type; cash and bank methods require a journal from the same company."
-msgstr "Ágora no indica el tipo de diario de Odoo. Elige el tipo correcto; los métodos de efectivo y banco requieren un diario de la misma empresa."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_create_wizard_form:0
+msgid ""
+"Agora does not specify the Odoo journal type. Choose the correct type; cash "
+"and bank methods require a journal from the same company."
+msgstr ""
+"Ágora no indica el tipo de diario de Odoo. Elige el tipo correcto; los "
+"métodos de efectivo y banco requieren un diario de la misma empresa."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Agora families cannot form a circular hierarchy."
 msgstr "Las familias de Ágora no pueden formar una jerarquía circular."
 
-msgid "Agora indicates whether this pricelist includes VAT. This is retained to interpret prices when products are imported."
-msgstr "Ágora indica si esta tarifa incluye IVA. Se conserva para interpretar los precios al importar productos."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,help:agora_integration.field_pos_agora_pricelist__vat_included:0
+msgid ""
+"Agora indicates whether this pricelist includes VAT. This is retained to "
+"interpret prices when products are imported."
+msgstr ""
+"Ágora indica si esta tarifa incluye IVA. Se conserva para interpretar los "
+"precios al importar productos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora menus are not supported in this version."
 msgstr "Los menús de Ágora no se gestionan en esta versión."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Agora payment methods must belong to a POS configured for Agora."
-msgstr "Los métodos de pago de Ágora deben pertenecer a un TPV configurado para Ágora."
+msgstr ""
+"Los métodos de pago de Ágora deben pertenecer a un TPV configurado para "
+"Ágora."
 
-msgid "Agora pricelist %(id)s requires entering the price at the point of sale."
-msgstr "La tarifa de Ágora %(id)s requiere introducir el precio en el punto de venta."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"Agora pricelist %(id)s requires entering the price at the point of sale."
+msgstr ""
+"La tarifa de Ágora %(id)s requiere introducir el precio en el punto de "
+"venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Agora rejected the API token (HTTP %(status)s)."
 msgstr "Ágora rechazó el token de la API (HTTP %(status)s)."
 
-msgid "Agora reports sizes or colors, which are not supported in this version."
-msgstr "Ágora informa de tallas o colores, que no se gestionan en esta versión."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"Agora reports sizes or colors, which are not supported in this version."
+msgstr ""
+"Ágora informa de tallas o colores, que no se gestionan en esta versión."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Agora returned a family with an invalid format."
 msgstr "Ágora devolvió una familia con un formato no válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Agora returned a payment method with an invalid format."
 msgstr "Ágora devolvió un método de pago con un formato no válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Agora returned a pricelist with an invalid format."
 msgstr "Ágora devolvió una tarifa con un formato no válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora returned a product with an invalid format."
 msgstr "Ágora devolvió un producto con un formato no válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Agora returned a tax with an invalid format."
 msgstr "Ágora devolvió un impuesto con un formato no válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora returned an invalid barcode for product %(id)s."
 msgstr "Ágora devolvió un código de barras no válido para el producto %(id)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora returned an invalid price for product %(id)s."
 msgstr "Ágora devolvió un precio no válido para el producto %(id)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Agora returned family ID %(id)s more than once."
 msgstr "Ágora devolvió la familia con ID %(id)s más de una vez."
 
-msgid "Agora returned more than one price for pricelist %(price_list)s of product %(product)s."
-msgstr "Ágora devolvió más de un precio para la tarifa %(price_list)s del producto %(product)s."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"Agora returned more than one price for pricelist %(price_list)s of product "
+"%(product)s."
+msgstr ""
+"Ágora devolvió más de un precio para la tarifa %(price_list)s del producto "
+"%(product)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Agora returned payment method ID %(id)s more than once."
 msgstr "Ágora devolvió el método de pago con ID %(id)s más de una vez."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Agora returned pricelist ID %(id)s more than once."
 msgstr "Ágora devolvió la tarifa con ID %(id)s más de una vez."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Agora returned product ID %(id)s more than once."
 msgstr "Ágora devolvió el producto con ID %(id)s más de una vez."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Agora returned tax ID %(id)s more than once."
 msgstr "Ágora devolvió el impuesto con ID %(id)s más de una vez."
 
-msgid "Agora's fixed cash method remains available even if the API does not return it, so it can be mapped to Odoo."
-msgstr "El método de efectivo fijo de Ágora permanece disponible aunque la API no lo devuelva, para que se pueda asignar a Odoo."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,help:agora_integration.field_pos_agora_payment_method__present_in_last_import:0
+msgid ""
+"Agora's fixed cash method remains available even if the API does not return "
+"it, so it can be mapped to Odoo."
+msgstr ""
+"El método de efectivo fijo de Ágora permanece disponible aunque la API no lo"
+" devuelva, para que se pueda asignar a Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__allow_extra_information:0
 msgid "Allows Additional Information"
 msgstr "Permite información adicional"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__allow_overpaid:0
 msgid "Allows Overpayment"
 msgstr "Permite pagar de más"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "An Agora family ID must be greater than zero."
 msgstr "El ID de una familia de Ágora debe ser mayor que cero."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "An Agora payment method ID must be greater than zero."
 msgstr "El ID de un método de pago de Ágora debe ser mayor que cero."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "An Agora payment method that is mapped cannot be deleted."
 msgstr "No se puede eliminar un método de pago de Ágora que esté asignado."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "An Agora pricelist ID must be greater than zero."
 msgstr "El ID de una tarifa de Ágora debe ser mayor que cero."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "An Agora product ID must be greater than zero."
 msgstr "El ID de un producto de Ágora debe ser mayor que cero."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "An Agora tax ID must be between 1 and 10."
 msgstr "El ID de un impuesto de Ágora debe estar entre 1 y 10."
 
-msgid "An Odoo payment method can only be assigned to one Agora method on the same POS."
-msgstr "Un método de pago de Odoo solo se puede asignar a un método de Ágora en el mismo TPV."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+msgid ""
+"An Odoo payment method can only be assigned to one Agora method on the same "
+"POS."
+msgstr ""
+"Un método de pago de Odoo solo se puede asignar a un método de Ágora en el "
+"mismo TPV."
 
-msgid "An Odoo payment method cannot be created for an Agora method not returned in the last import."
-msgstr "No se puede crear un método de pago de Odoo para un método de Ágora que no se haya devuelto en la última importación."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
+msgid ""
+"An Odoo payment method cannot be created for an Agora method not returned in"
+" the last import."
+msgstr ""
+"No se puede crear un método de pago de Odoo para un método de Ágora que no "
+"se haya devuelto en la última importación."
 
-msgid "An Odoo pricelist cannot be assigned to two Agora pricelists on the same POS."
-msgstr "Una tarifa de Odoo no se puede asignar a dos tarifas de Ágora en el mismo TPV."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+msgid ""
+"An Odoo pricelist cannot be assigned to two Agora pricelists on the same "
+"POS."
+msgstr ""
+"Una tarifa de Odoo no se puede asignar a dos tarifas de Ágora en el mismo "
+"TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "An Odoo pricelist rule cannot be shared between imported prices."
-msgstr "Una regla de tarifa de Odoo no se puede compartir entre precios importados."
+msgstr ""
+"Una regla de tarifa de Odoo no se puede compartir entre precios importados."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,help:agora_integration.field_pos_agora_product__product_id:0
 msgid "An Odoo product can only be linked to one imported Agora product."
-msgstr "Un producto de Odoo solo se puede vincular a un producto importado de Ágora."
+msgstr ""
+"Un producto de Odoo solo se puede vincular a un producto importado de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "An Odoo product cannot be linked to more than one Agora product."
-msgstr "Un producto de Odoo no se puede vincular a más de un producto de Ágora."
+msgstr ""
+"Un producto de Odoo no se puede vincular a más de un producto de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "An error occurred while querying the Agora API."
 msgstr "Se produjo un error al consultar la API de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__deletion_date:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__deletion_date:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__deletion_date:0
 msgid "Archive Date in Agora"
 msgstr "Fecha de baja en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Archived Odoo payment methods cannot be mapped."
 msgstr "No se pueden asignar métodos de pago archivados de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__is_deleted:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__is_deleted:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__is_deleted:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Archived in Agora"
 msgstr "Dado de baja en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__present_in_last_import:0
 msgid "Available in the Last Import"
 msgstr "Disponible en la última importación"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Bank or Card"
 msgstr "Banco o tarjeta"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__barcode_resolution:0
 msgid "Barcode Status"
 msgstr "Estado de los códigos de barras"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Barcode list of product %(id)s is invalid."
 msgstr "La lista de códigos de barras del producto %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Barcode of product %(id)s is invalid."
 msgstr "El código de barras del producto %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Barcodes Associated with Sizes or Colors"
 msgstr "Códigos asociados a tallas o colores"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Barcodes to Review"
 msgstr "Códigos de barras pendientes de revisar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Before creating the product, map the Agora family to a POS category."
-msgstr "Antes de crear el producto, asigna la familia de Ágora a una categoría del TPV."
+msgstr ""
+"Antes de crear el producto, asigna la familia de Ágora a una categoría del "
+"TPV."
 
-msgid "Before creating the product, map the Agora tax to an Odoo tax and check the tax rates."
-msgstr "Antes de crear el producto, asigna el impuesto de Ágora a uno de Odoo y comprueba los tipos impositivos."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"Before creating the product, map the Agora tax to an Odoo tax and check the "
+"tax rates."
+msgstr ""
+"Antes de crear el producto, asigna el impuesto de Ágora a uno de Odoo y "
+"comprueba los tipos impositivos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__button_text:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__button_text:0
 msgid "Button Text in Agora"
 msgstr "Texto del botón en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_create_wizard_form:0
 msgid "Cancel"
 msgstr "Cancelar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Cash"
 msgstr "Efectivo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_import_wizard_form:0
 msgid "Close"
 msgstr "Cerrar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Close the point of sale session before adding payment methods."
 msgstr "Cierra la sesión del punto de venta antes de añadir métodos de pago."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__color:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__color:0
 msgid "Color in Agora"
 msgstr "Color en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__company_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__company_id:0
 msgid "Company"
 msgstr "Empresa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__company_currency_id:0
 msgid "Company Currency"
 msgstr "Moneda de la empresa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.res_config_settings_view_form_agora:0
 msgid "Configure Odoo Payment Methods"
 msgstr "Configurar métodos de pago de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Configure the Agora integration for a point of sale"
 msgstr "Configurar la integración de Ágora para un punto de venta"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Connection Error"
 msgstr "Error de conexión"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Connection Successful"
 msgstr "Conexión correcta"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Connection Timed Out"
 msgstr "Tiempo de espera agotado"
 
-msgid "Could not convert the price of product %(product)s to pricelist %(pricelist)s."
-msgstr "No se pudo convertir el precio del producto %(product)s a la tarifa %(pricelist)s."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"Could not convert the price of product %(product)s to pricelist "
+"%(pricelist)s."
+msgstr ""
+"No se pudo convertir el precio del producto %(product)s a la tarifa "
+"%(pricelist)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Could not establish a connection to the Agora server."
 msgstr "No se pudo establecer conexión con el servidor de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Could not find parent family %(id)s of family %(family)s."
 msgstr "No se encontró la familia superior %(id)s de la familia %(family)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Could not query the Agora API to import families."
 msgstr "No se pudo consultar la API de Ágora para importar familias."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Could not query the Agora API to import payment methods."
 msgstr "No se pudo consultar la API de Ágora para importar métodos de pago."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Could not query the Agora API to import pricelists."
 msgstr "No se pudo consultar la API de Ágora para importar tarifas."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Could not query the Agora API to import products."
 msgstr "No se pudo consultar la API de Ágora para importar productos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Could not query the Agora API to import taxes."
 msgstr "No se pudo consultar la API de Ágora para importar impuestos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_tree:0
 msgid "Create Category"
 msgstr "Crear categoría"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_form:0
 msgid "Create Odoo Category"
 msgstr "Crear categoría de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_tree:0
 msgid "Create Odoo Method"
 msgstr "Crear método de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_create_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_form:0
 msgid "Create Odoo Payment Method"
 msgstr "Crear método de pago de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Create Odoo Payment Method for Agora"
 msgstr "Crear método de pago de Odoo para Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_tree:0
 msgid "Create Odoo Pricelist"
 msgstr "Crear tarifa de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_tree:0
 msgid "Create Odoo Product"
 msgstr "Crear producto de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_create_wizard_form:0
 msgid "Create and Map"
 msgstr "Crear y mapear"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Customer Account"
 msgstr "Cuenta de cliente"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Customer account payment methods cannot have a journal."
 msgstr "Los métodos de pago de tipo cuenta de cliente no pueden tener diario."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__extract_tip_from_cashdrawer:0
 msgid "Deduct Tip from Cash Drawer"
 msgstr "Descontar la propina del cajón"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
 msgid "Different Tax Rate"
 msgstr "Tipo impositivo diferente"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
 msgid "Disabled in Agora"
 msgstr "Desactivados en Ágora"
 
-msgid "Each Agora method must be mapped to a different Odoo method on the same POS. Methods missing from the latest import are kept with their mappings for review."
-msgstr "Cada método de Ágora debe asignarse a un método de Odoo distinto en el mismo TPV. Los métodos que no aparezcan en la última importación se conservan con sus asignaciones para revisarlos."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"Each Agora method must be mapped to a different Odoo method on the same POS."
+" Methods missing from the latest import are kept with their mappings for "
+"review."
+msgstr ""
+"Cada método de Ágora debe asignarse a un método de Odoo distinto en el mismo"
+" TPV. Los métodos que no aparezcan en la última importación se conservan con"
+" sus asignaciones para revisarlos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Enable the Agora integration before testing the connection."
 msgstr "Activa la integración con Ágora antes de probar la conexión."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Enter a name for the Odoo payment method."
 msgstr "Introduce un nombre para el método de pago de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Enter a valid HTTP or HTTPS URL in the POS settings."
-msgstr "Introduce una URL válida con el protocolo HTTP o HTTPS en los ajustes del TPV."
+msgstr ""
+"Introduce una URL válida con el protocolo HTTP o HTTPS en los ajustes del "
+"TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Enter a valid URL using the HTTP or HTTPS protocol."
 msgstr "Introduce una URL válida con el protocolo HTTP o HTTPS."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Enter the Agora API token before testing the connection."
 msgstr "Introduce el token de la API de Ágora antes de probar la conexión."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Enter the Agora API token in the POS settings."
 msgstr "Introduce el token de la API de Ágora en los ajustes del TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_families:0
 msgid "Families"
 msgstr "Familias"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_family_import_wizard.py:0
 msgid "Families can only be viewed for points of sale configured for Agora."
-msgstr "Solo se pueden consultar familias de puntos de venta configurados para Ágora."
+msgstr ""
+"Solo se pueden consultar familias de puntos de venta configurados para "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Family %(id)s cannot be its own parent."
 msgstr "La familia %(id)s no puede ser su propia familia superior."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__name:0
 msgid "Family Name"
 msgstr "Nombre de la familia"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Field %(field)s of payment method %(id)s is invalid."
 msgstr "El campo %(field)s del método de pago %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Field %(field)s of product %(id)s is invalid."
 msgstr "El campo %(field)s del producto %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Field %(field)s of tax %(id)s returned by Agora is invalid."
-msgstr "El campo %(field)s del impuesto %(id)s devuelto por Ágora no es válido."
+msgstr ""
+"El campo %(field)s del impuesto %(id)s devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
 msgid "Group By"
 msgstr "Agrupar por"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__has_additional_formats:0
 msgid "Has Additional Formats in Agora"
 msgstr "Tiene formatos adicionales en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__has_sizes_or_colors:0
 msgid "Has Sizes or Colors in Agora"
 msgstr "Tiene tallas o colores en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "ID %(id)s returned by Agora is outside the allowed range (1–10)."
-msgstr "El ID %(id)s devuelto por Ágora está fuera del rango permitido (1–10)."
+msgstr ""
+"El ID %(id)s devuelto por Ágora está fuera del rango permitido (1–10)."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_import_wizard_form:0
 msgid "Import"
 msgstr "Importar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_import_wizard_form:0
 msgid "Import / Update"
 msgstr "Importar / actualizar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Import Agora Families"
 msgstr "Importar familias de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Import Agora Payment Methods"
 msgstr "Importar métodos de pago de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Import Agora Pricelists"
 msgstr "Importar tarifas de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Import Agora Products"
 msgstr "Importar productos de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Import Agora Taxes"
 msgstr "Importar impuestos de Ágora"
 
-msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings and marks methods no longer returned by Agora for review."
-msgstr "Importar elimina los registros y las asignaciones locales de este TPV antes de volver a cargarlos. Actualizar conserva las asignaciones y marca para revisar los métodos que Ágora ya no devuelve."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"Import deletes this POS's local records and mappings before reloading them. "
+"Update keeps existing mappings and marks methods no longer returned by Agora"
+" for review."
+msgstr ""
+"Importar elimina los registros y las asignaciones locales de este TPV antes "
+"de volver a cargarlos. Actualizar conserva las asignaciones y marca para "
+"revisar los métodos que Ágora ya no devuelve."
 
-msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings and removes families no longer in the Agora catalog."
-msgstr "Importar elimina los registros y las asignaciones locales de este TPV antes de volver a cargarlos. Actualizar conserva las asignaciones existentes y elimina las familias que ya no están en el catálogo de Ágora."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"Import deletes this POS's local records and mappings before reloading them. "
+"Update keeps existing mappings and removes families no longer in the Agora "
+"catalog."
+msgstr ""
+"Importar elimina los registros y las asignaciones locales de este TPV antes "
+"de volver a cargarlos. Actualizar conserva las asignaciones existentes y "
+"elimina las familias que ya no están en el catálogo de Ágora."
 
-msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings, creates new pricelists, and removes those no longer in Agora."
-msgstr "Importar elimina los registros y las asignaciones locales de este TPV antes de volver a cargarlos. Actualizar conserva las asignaciones existentes, crea las tarifas nuevas y elimina las que ya no están en Ágora."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"Import deletes this POS's local records and mappings before reloading them. "
+"Update keeps existing mappings, creates new pricelists, and removes those no"
+" longer in Agora."
+msgstr ""
+"Importar elimina los registros y las asignaciones locales de este TPV antes "
+"de volver a cargarlos. Actualizar conserva las asignaciones existentes, crea"
+" las tarifas nuevas y elimina las que ya no están en Ágora."
 
-msgid "Import deletes this POS's local records and mappings before reloading them. Update keeps existing mappings, updates tax statuses, and removes taxes no longer in the Agora catalog."
-msgstr "Importar elimina los registros y las asignaciones locales de este TPV antes de volver a cargarlos. Actualizar conserva las asignaciones existentes, actualiza el estado de los impuestos y elimina los que ya no están en el catálogo de Ágora."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"Import deletes this POS's local records and mappings before reloading them. "
+"Update keeps existing mappings, updates tax statuses, and removes taxes no "
+"longer in the Agora catalog."
+msgstr ""
+"Importar elimina los registros y las asignaciones locales de este TPV antes "
+"de volver a cargarlos. Actualizar conserva las asignaciones existentes, "
+"actualiza el estado de los impuestos y elimina los que ya no están en el "
+"catálogo de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__family_id:0
 msgid "Imported Agora Family"
 msgstr "Familia importada de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Imported Agora Payment Method"
 msgstr "Método de pago importado de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__pricelist_id:0
 msgid "Imported Agora Pricelist"
 msgstr "Tarifa importada de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__agora_product_id:0
 msgid "Imported Agora Product"
 msgstr "Producto importado de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Imported Agora Product Price"
 msgstr "Precio importado de un producto de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__tax_id:0
 msgid "Imported Agora Tax"
 msgstr "Impuesto importado de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Imported Agora data can only be changed by updating the import."
-msgstr "Los datos importados de Ágora solo se pueden modificar actualizando la importación."
+msgstr ""
+"Los datos importados de Ágora solo se pueden modificar actualizando la "
+"importación."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Imported Agora prices can only be changed by updating the import."
-msgstr "Los precios importados de Ágora solo se pueden modificar actualizando la importación."
+msgstr ""
+"Los precios importados de Ágora solo se pueden modificar actualizando la "
+"importación."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__stock_control_mode_known:0
 msgid "Imported Stock Control Mode"
 msgstr "Modo de control de stock importado"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__include_in_balance:0
 msgid "Included in Cash Count"
 msgstr "Incluido en el arqueo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__is_menu:0
 msgid "Is a Menu in Agora"
 msgstr "Es un menú en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__journal_id:0
 msgid "Journal"
 msgstr "Diario"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__last_imported_at:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__last_imported_at:0
 msgid "Last Import"
 msgstr "Última importación"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__main_price:0
 msgid "Main Price in Agora"
 msgstr "Precio principal en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__price_is_manual:0
 msgid "Manual Price in Agora"
 msgstr "Precio manual en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Map Agora pricelist %(id)s to an Odoo pricelist."
 msgstr "Asigna la tarifa de Ágora %(id)s a una tarifa de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Map the Agora family to a POS category."
 msgstr "Asigna la familia de Ágora a una categoría del TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Map the Agora tax to an Odoo tax."
 msgstr "Asigna el impuesto de Ágora a uno de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Map the products to Odoo products first."
 msgstr "Asigna primero los productos a productos de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Mapped"
 msgstr "Asignado"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Mapped Correctly"
 msgstr "Asignado correctamente"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__mapping_status:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__mapping_status:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__mapping_status:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__mapping_status:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__mapping_status:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__mapping_status:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Mapping Status"
 msgstr "Estado del mapeo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__max_allowed_payment:0
 msgid "Maximum Amount"
 msgstr "Importe máximo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Maximum amount of payment method %(id)s is invalid."
 msgstr "El importe máximo del método de pago %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "More than One Base Barcode"
 msgstr "Más de un código de barras base"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__name:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__name:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__name:0
 msgid "Name in Agora"
 msgstr "Nombre en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__name:0
 msgid "Name in Odoo"
 msgstr "Nombre en Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "No Base Barcode"
 msgstr "Sin código de barras base"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
 msgid "Not Returned in the Last Import"
 msgstr "No devuelto en la última importación"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
 msgid "Not Visible in Agora POS"
 msgstr "No visible en el TPV de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_form:0
 msgid "Odoo Mapping"
 msgstr "Mapeo con Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__pos_category_id:0
 msgid "Odoo POS Category"
 msgstr "Categoría de TPV de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__odoo_payment_method_id:0
 msgid "Odoo Payment Method"
 msgstr "Método de pago de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__odoo_pricelist_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__odoo_pricelist_id:0
 msgid "Odoo Pricelist"
 msgstr "Tarifa de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product_price__odoo_pricelist_item_id:0
 msgid "Odoo Pricelist Rule"
 msgstr "Regla de precio de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__product_id:0
 msgid "Odoo Product"
 msgstr "Producto de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__odoo_surcharge_tax_id:0
 msgid "Odoo Surcharge Tax"
 msgstr "Impuesto de recargo de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_tax__odoo_tax_id:0
 msgid "Odoo VAT Tax"
 msgstr "Impuesto de IVA de Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,help:agora_integration.field_pos_agora_family__pos_category_id:0
 msgid "Odoo category linked to this Agora family."
 msgstr "Categoría de Odoo vinculada a esta familia de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,help:agora_integration.field_pos_agora_pricelist__odoo_pricelist_id:0
 msgid "Odoo pricelist linked to this Agora pricelist."
 msgstr "Tarifa de Odoo vinculada a esta tarifa de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Only Agora families without an Odoo mapping can be deleted manually."
-msgstr "Solo se pueden eliminar manualmente familias de Ágora sin asignación a Odoo."
+msgstr ""
+"Solo se pueden eliminar manualmente familias de Ágora sin asignación a Odoo."
 
-msgid "Only Agora methods absent from the last import and not mapped can be deleted."
-msgstr "Solo se pueden eliminar métodos de Ágora que no se hayan devuelto en la última importación y que no estén asignados."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+msgid ""
+"Only Agora methods absent from the last import and not mapped can be "
+"deleted."
+msgstr ""
+"Solo se pueden eliminar métodos de Ágora que no se hayan devuelto en la "
+"última importación y que no estén asignados."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Only Agora pricelists without an Odoo mapping can be deleted manually."
-msgstr "Solo se pueden eliminar manualmente tarifas de Ágora sin asignación a Odoo."
+msgstr ""
+"Solo se pueden eliminar manualmente tarifas de Ágora sin asignación a Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Only Agora products without an Odoo mapping can be deleted manually."
-msgstr "Solo se pueden eliminar manualmente productos de Ágora sin asignación a Odoo."
+msgstr ""
+"Solo se pueden eliminar manualmente productos de Ágora sin asignación a "
+"Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Only Odoo products with a single variant can be mapped."
 msgstr "Solo se pueden asignar productos de Odoo con una única variante."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Only Odoo taxes for sales can be mapped."
 msgstr "Solo se pueden asignar impuestos de Odoo para ventas."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Only administrators can test the Agora connection."
 msgstr "Solo los administradores pueden probar la conexión con Ágora."
 
-msgid "Only families inactive in Agora (archived or hidden in the POS) can be deleted manually."
-msgstr "Solo se pueden eliminar manualmente las familias inactivas en Ágora (dadas de baja u ocultas en el TPV)."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+msgid ""
+"Only families inactive in Agora (archived or hidden in the POS) can be "
+"deleted manually."
+msgstr ""
+"Solo se pueden eliminar manualmente las familias inactivas en Ágora (dadas "
+"de baja u ocultas en el TPV)."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Only point of sale managers can create Odoo categories."
-msgstr "Solo los responsables del punto de venta pueden crear categorías de Odoo."
+msgstr ""
+"Solo los responsables del punto de venta pueden crear categorías de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Only point of sale managers can create Odoo pricelists."
-msgstr "Solo los responsables del punto de venta pueden crear tarifas de Odoo."
+msgstr ""
+"Solo los responsables del punto de venta pueden crear tarifas de Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Only point of sale managers can import Agora families."
-msgstr "Solo los responsables del punto de venta pueden importar familias de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden importar familias de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Only point of sale managers can import Agora payment methods."
-msgstr "Solo los responsables del punto de venta pueden importar métodos de pago de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden importar métodos de pago de "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Only point of sale managers can import Agora pricelists."
-msgstr "Solo los responsables del punto de venta pueden importar tarifas de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden importar tarifas de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Only point of sale managers can import Agora products."
-msgstr "Solo los responsables del punto de venta pueden importar productos de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden importar productos de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Only point of sale managers can import Agora taxes."
-msgstr "Solo los responsables del punto de venta pueden importar impuestos de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden importar impuestos de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Only point of sale managers can manage Agora payment methods."
-msgstr "Solo los responsables del punto de venta pueden gestionar métodos de pago de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden gestionar métodos de pago de"
+" Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Only point of sale managers can synchronize Agora products."
-msgstr "Solo los responsables del punto de venta pueden sincronizar productos de Ágora."
+msgstr ""
+"Solo los responsables del punto de venta pueden sincronizar productos de "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Only taxes disabled in Agora can be deleted manually."
 msgstr "Solo se pueden eliminar manualmente impuestos desactivados en Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__open_cash_drawer:0
 msgid "Open Cash Drawer"
 msgstr "Abrir el cajón"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_tree:0
 msgid "Order"
 msgstr "Orden"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__agora_order:0
 msgid "Order in Agora"
 msgstr "Orden en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "PLU of product %(id)s is invalid."
 msgstr "El PLU del producto %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.res_config_settings_view_form_agora:0
 msgid "POS Payment Methods"
 msgstr "Métodos de pago del TPV"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "POS visibility of family %(id)s is invalid."
 msgstr "La visibilidad en el TPV de la familia %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_tree:0
 msgid "Parent Family"
 msgstr "Familia superior"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__parent_agora_id:0
 msgid "Parent Family ID in Agora"
 msgstr "ID de la familia superior en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__parent_family_id:0
 msgid "Parent Family in Agora"
 msgstr "Familia superior en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
 msgid "Partial Mapping"
 msgstr "Mapeo parcial"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_payment_methods:0
 msgid "Payment Methods"
 msgstr "Métodos de pago"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__method_type:0
 msgid "Payment Type"
 msgstr "Tipo de pago"
 
-msgid "Payment methods can only be viewed for points of sale configured for Agora."
-msgstr "Solo se pueden consultar métodos de pago de puntos de venta configurados para Ágora."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_import_wizard.py:0
+msgid ""
+"Payment methods can only be viewed for points of sale configured for Agora."
+msgstr ""
+"Solo se pueden consultar métodos de pago de puntos de venta configurados "
+"para Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
 msgid "Pending Mapping"
 msgstr "Pendiente de mapear"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method_create_wizard__pos_config_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
 msgid "Point of Sale"
 msgstr "Punto de venta"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Price of product %(id)s is invalid."
 msgstr "El precio del producto %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Pricelist Mapping Pending"
 msgstr "Tarifa pendiente de asignar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Pricelist of product %(id)s is invalid."
 msgstr "La tarifa del producto %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_pricelists:0
 msgid "Pricelists"
 msgstr "Tarifas"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_pricelist_import_wizard.py:0
 msgid "Pricelists can only be viewed for points of sale configured for Agora."
-msgstr "Solo se pueden consultar tarifas de puntos de venta configurados para Ágora."
+msgstr ""
+"Solo se pueden consultar tarifas de puntos de venta configurados para Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_search:0
 msgid "Prices Include VAT"
 msgstr "Precios con IVA incluido"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_pricelist__vat_included:0
 msgid "Prices Include VAT in Agora"
 msgstr "Precios con IVA incluido en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
 msgid "Prices by Pricelist"
 msgstr "Precios por tarifa"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__priority:0
 msgid "Priority"
 msgstr "Prioridad"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_products:0
 msgid "Products"
 msgstr "Productos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_product_import_wizard.py:0
 msgid "Products can only be viewed for points of sale configured for Agora."
-msgstr "Solo se pueden consultar productos de puntos de venta configurados para Ágora."
+msgstr ""
+"Solo se pueden consultar productos de puntos de venta configurados para "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Products cannot be created for products archived in Agora."
 msgstr "No se pueden crear productos para productos dados de baja en Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__barcode_values_json:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
 msgid "Received Barcodes"
 msgstr "Códigos de barras recibidos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_refund_voucher:0
 msgid "Refund Voucher"
 msgstr "Vale de devolución"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__register_tip:0
 msgid "Register Tip"
 msgstr "Registra propina"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__required_customer_type_id:0
 msgid "Required Customer Type ID"
 msgstr "ID del tipo de cliente requerido"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__require_customer:0
 msgid "Requires Customer"
 msgstr "Requiere cliente"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__give_change:0
 msgid "Returns Change"
 msgstr "Devuelve cambio"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "Select a journal of type %(type)s for this payment method."
 msgstr "Selecciona un diario de tipo %(type)s para este método de pago."
 
-msgid "Select the Agora point of sale to retrieve or update products and synchronize existing mappings."
-msgstr "Selecciona el punto de venta de Ágora para consultar o actualizar los productos y sincronizar las asignaciones existentes."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_import_wizard_form:0
+msgid ""
+"Select the Agora point of sale to retrieve or update products and "
+"synchronize existing mappings."
+msgstr ""
+"Selecciona el punto de venta de Ágora para consultar o actualizar los "
+"productos y sincronizar las asignaciones existentes."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__saleable_as_main:0
 msgid "Sold as a Main Product in Agora"
 msgstr "Se vende como producto principal en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__is_sold_by_weight:0
 msgid "Sold by Weight in Agora"
 msgstr "Se vende por peso en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_search:0
 msgid "Status in Agora"
 msgstr "Estado en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__stock_controlled:0
 msgid "Stock Controlled in Agora"
 msgstr "Controla el stock en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "StockControlMode field of product %(id)s is invalid."
 msgstr "El campo StockControlMode del producto %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__stock_control_mode:0
 msgid "StockControlMode in Agora"
 msgstr "StockControlMode en Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Synchronization Complete"
 msgstr "Sincronización completada"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Synchronization Completed with Warnings"
 msgstr "Sincronización completada con avisos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "Synchronization Pending"
 msgstr "Sincronización pendiente"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_product__sync_warnings:0
 msgid "Synchronization Warnings"
 msgstr "Avisos de sincronización"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_tree:0
 msgid "Synchronize"
 msgstr "Sincronizar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_form:0
 msgid "Synchronize with Odoo"
 msgstr "Sincronizar con Odoo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Synchronized"
 msgstr "Sincronizado"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_taxes:0
 msgid "Taxes"
 msgstr "Impuestos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_tax_import_wizard.py:0
 msgid "Taxes can only be viewed for points of sale configured for Agora."
-msgstr "Solo se pueden consultar impuestos de puntos de venta configurados para Ágora."
+msgstr ""
+"Solo se pueden consultar impuestos de puntos de venta configurados para "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.pos_config_view_form_agora:0
 msgid "Test Connection"
 msgstr "Probar conexión"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The Agora family hierarchy contains a cycle at ID %(id)s."
 msgstr "La jerarquía de familias de Ágora contiene un ciclo en el ID %(id)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The Agora response does not contain a valid JSON document."
 msgstr "La respuesta de Ágora no contiene un documento JSON válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The Agora response does not contain the 'Families' list."
 msgstr "La respuesta de Ágora no contiene la lista 'Families'."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "The Agora response does not contain the 'PaymentMethods' list."
 msgstr "La respuesta de Ágora no contiene la lista 'PaymentMethods'."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The Agora response does not contain the 'PriceLists' list."
 msgstr "La respuesta de Ágora no contiene la lista 'PriceLists'."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The Agora response does not contain the 'Products' list."
 msgstr "La respuesta de Ágora no contiene la lista 'Products'."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The Agora response does not contain the 'Vats' list."
 msgstr "La respuesta de Ágora no contiene la lista 'Vats'."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "The Agora server did not respond within the time limit."
 msgstr "El servidor de Ágora no respondió dentro del tiempo límite."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "The Agora server responded successfully and accepted the token."
-msgstr "El servidor de Ágora ha respondido correctamente y ha aceptado el token."
+msgstr ""
+"El servidor de Ágora ha respondido correctamente y ha aceptado el token."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "The Agora server returned HTTP status %(status)s."
 msgstr "El servidor de Ágora respondió con el estado HTTP %(status)s."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The ID of a family returned by Agora is invalid."
 msgstr "El ID de una familia devuelta por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "The ID of a payment method returned by Agora is invalid."
 msgstr "El ID de un método de pago devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The ID of a pricelist returned by Agora is invalid."
 msgstr "El ID de una tarifa devuelta por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The ID of a product returned by Agora is invalid."
 msgstr "El ID de un producto devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The ID of a tax returned by Agora is invalid."
 msgstr "El ID de un impuesto devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "The Odoo payment method must be selected on the same POS."
 msgstr "El método de pago de Odoo debe estar seleccionado en el mismo TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "The Odoo payment method must belong to the POS company."
 msgstr "El método de pago de Odoo debe pertenecer a la empresa del TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The Odoo pricelist must be shared or belong to the POS company."
-msgstr "La tarifa de Odoo debe ser compartida o pertenecer a la empresa del TPV."
+msgstr ""
+"La tarifa de Odoo debe ser compartida o pertenecer a la empresa del TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The Odoo pricelist must use the same currency as the POS company."
 msgstr "La tarifa de Odoo debe usar la misma moneda que la empresa del TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The Odoo product has more than one variant."
 msgstr "El producto de Odoo tiene más de una variante."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The Odoo product must be shared or belong to the POS company."
-msgstr "El producto de Odoo debe ser compartido o pertenecer a la empresa del TPV."
+msgstr ""
+"El producto de Odoo debe ser compartido o pertenecer a la empresa del TPV."
 
-msgid "The VAT-included flag is retained to interpret product prices when they are imported."
-msgstr "El indicador de IVA incluido se conserva para interpretar los precios de los productos al importarlos."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_form:0
+msgid ""
+"The VAT-included flag is retained to interpret product prices when they are "
+"imported."
+msgstr ""
+"El indicador de IVA incluido se conserva para interpretar los precios de los"
+" productos al importarlos."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The VAT-included flag of pricelist %(id)s is invalid."
 msgstr "El indicador de IVA incluido de la tarifa %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The archive date of family %(id)s is invalid."
 msgstr "La fecha de baja de la familia %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The archive date of pricelist %(id)s is invalid."
 msgstr "La fecha de baja de la tarifa %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The archive date of product %(id)s is invalid."
 msgstr "La fecha de baja del producto %(id)s no es válida."
 
-msgid "The barcode was not synchronized because it is not unique for the base product."
-msgstr "No se sincronizó el código de barras porque no es único para el producto base."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid ""
+"The barcode was not synchronized because it is not unique for the base "
+"product."
+msgstr ""
+"No se sincronizó el código de barras porque no es único para el producto "
+"base."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The button text for family %(id)s is invalid."
 msgstr "El texto del botón de la familia %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The color of family %(id)s is invalid."
 msgstr "El color de la familia %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The imported family must belong to the same Agora point of sale."
-msgstr "La familia importada debe pertenecer al mismo punto de venta de Ágora."
+msgstr ""
+"La familia importada debe pertenecer al mismo punto de venta de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The imported tax must belong to the same Agora point of sale."
-msgstr "El impuesto importado debe pertenecer al mismo punto de venta de Ágora."
+msgstr ""
+"El impuesto importado debe pertenecer al mismo punto de venta de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "The journal must belong to the point of sale company."
 msgstr "El diario debe pertenecer a la empresa del punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "The journal must have the same type as the payment method."
 msgstr "El diario debe ser del mismo tipo que el método de pago."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The name of family ID %(id)s returned by Agora is invalid."
-msgstr "El nombre de la familia con ID %(id)s devuelta por Ágora no es válido."
+msgstr ""
+"El nombre de la familia con ID %(id)s devuelta por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "The name of payment method ID %(id)s is invalid."
 msgstr "El nombre del método de pago con ID %(id)s no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "The name of pricelist ID %(id)s returned by Agora is invalid."
 msgstr "El nombre de la tarifa con ID %(id)s devuelta por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The name of product ID %(id)s returned by Agora is invalid."
 msgstr "El nombre del producto con ID %(id)s devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The name of tax ID %(id)s returned by Agora is invalid."
 msgstr "El nombre del impuesto con ID %(id)s devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The order of family %(id)s returned by Agora is invalid."
 msgstr "El orden de la familia %(id)s devuelta por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The parent family must belong to the same Agora point of sale."
 msgstr "La familia superior debe pertenecer al mismo punto de venta de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "The parent family of family %(id)s is invalid."
 msgstr "La familia superior de la familia %(id)s no es válida."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The product is archived in Agora and was not synchronized."
 msgstr "El producto está dado de baja en Ágora y no se sincronizó."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The product price has not yet been synchronized to pricelist %(name)s."
-msgstr "El precio del producto aún no se ha sincronizado con la tarifa %(name)s."
+msgstr ""
+"El precio del producto aún no se ha sincronizado con la tarifa %(name)s."
 
-msgid "The same Agora URL and token cannot be assigned to more than one point of sale."
-msgstr "No se puede asignar la misma URL y el mismo token de Ágora a más de un punto de venta."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
+msgid ""
+"The same Agora URL and token cannot be assigned to more than one point of "
+"sale."
+msgstr ""
+"No se puede asignar la misma URL y el mismo token de Ágora a más de un punto"
+" de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The selected point of sale is not configured for Agora."
 msgstr "El punto de venta seleccionado no está configurado para Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "The selected products were synchronized with Odoo successfully."
 msgstr "Los productos seleccionados se sincronizaron correctamente con Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "The status of tax ID %(id)s returned by Agora is invalid."
 msgstr "El estado del impuesto con ID %(id)s devuelto por Ágora no es válido."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.res_config_settings_view_form_agora:0
 msgid "These Odoo payment methods can be used in Agora mappings."
-msgstr "Estos métodos de pago de Odoo se pueden utilizar en las asignaciones de Ágora."
+msgstr ""
+"Estos métodos de pago de Odoo se pueden utilizar en las asignaciones de "
+"Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "This Agora connection is already assigned to another point of sale."
 msgstr "Esta conexión de Ágora ya está asignada a otro punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "This Agora family already exists for this point of sale."
 msgstr "Esta familia de Ágora ya existe para este punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "This Agora payment method already exists for this point of sale."
 msgstr "Este método de pago de Ágora ya existe para este punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "This Agora pricelist already exists for this point of sale."
 msgstr "Esta tarifa de Ágora ya existe para este punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "This Agora product already exists for this point of sale."
 msgstr "Este producto de Ágora ya existe para este punto de venta."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "This Agora tax already exists for this point of sale."
 msgstr "Este impuesto de Ágora ya existe para este punto de venta."
 
-msgid "This is Agora's fixed cash method. The API did not return it; it was added so it can be mapped. Attributes that were not imported are not shown."
-msgstr "Es el método de efectivo fijo de Ágora. La API no lo devolvió; se añadió para poder asignarlo. No se muestran los atributos que no se importaron."
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_form:0
+msgid ""
+"This is Agora's fixed cash method. The API did not return it; it was added "
+"so it can be mapped. Attributes that were not imported are not shown."
+msgstr ""
+"Es el método de efectivo fijo de Ágora. La API no lo devolvió; se añadió "
+"para poder asignarlo. No se muestran los atributos que no se importaron."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: code:addons/agora_integration/wizard/pos_agora_payment_method_create_wizard.py:0
 msgid "This payment method is already mapped."
 msgstr "Este método de pago ya está asignado."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.pos_config_view_form_agora:0
 msgid "This point of sale is integrated with Agora."
 msgstr "Este punto de venta se integra con Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "This point of sale is managed by Agora and cannot be opened from Odoo."
-msgstr "Este punto de venta está gestionado por Ágora y no se puede abrir desde Odoo."
+msgstr ""
+"Este punto de venta está gestionado por Ágora y no se puede abrir desde "
+"Odoo."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "This product already has an imported price for this Agora pricelist."
 msgstr "Este producto ya tiene un precio importado para esta tarifa de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "This product cannot be created as a simple POS product."
 msgstr "Este producto no se puede crear como un producto simple para el TPV."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "This product cannot be sold as a main product in Agora."
 msgstr "Este producto no se puede vender como producto principal en Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_family.py:0
 msgid "Timed out while querying Agora families."
 msgstr "Se agotó el tiempo de espera al consultar las familias de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
 msgid "Timed out while querying Agora payment methods."
-msgstr "Se agotó el tiempo de espera al consultar los métodos de pago de Ágora."
+msgstr ""
+"Se agotó el tiempo de espera al consultar los métodos de pago de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_pricelist.py:0
 msgid "Timed out while querying Agora pricelists."
 msgstr "Se agotó el tiempo de espera al consultar las tarifas de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Timed out while querying Agora products."
 msgstr "Se agotó el tiempo de espera al consultar los productos de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_tax.py:0
 msgid "Timed out while querying Agora taxes."
 msgstr "Se agotó el tiempo de espera al consultar los impuestos de Ágora."
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__include_tip_in_balance:0
 msgid "Tip Included in Cash Count"
 msgstr "Propina incluida en el arqueo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Unable to Connect"
 msgstr "No se pudo conectar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_config.py:0
 msgid "Unable to Validate Connection"
 msgstr "No se pudo validar la conexión"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_payment_method.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
 msgid "Unavailable in POS"
 msgstr "No disponible en el TPV"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/models/pos_agora_product.py:0
 msgid "Unique Base Barcode"
 msgstr "Código de barras base único"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_import_wizard_form:0
 msgid "Update"
 msgstr "Actualizar"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_valid_for_phone_order:0
 msgid "Valid for Phone Orders"
 msgstr "Válido para pedidos telefónicos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_valid_for_purchase:0
 msgid "Valid for Purchases"
 msgstr "Válido para compras"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_valid_for_refund:0
 msgid "Valid for Refunds"
 msgstr "Válido para devoluciones"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_payment_method__is_valid_for_sale:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_search:0
 msgid "Valid for Sales"
 msgstr "Válidos para ventas"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_family_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_payment_method_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_pricelist_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_import_wizard_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_tax_import_wizard_form:0
 msgid "View Mapping"
 msgstr "Ver mapeo"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_family__show_in_pos:0
 msgid "Visible in Agora POS"
 msgstr "Visible en el TPV de Ágora"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_product_search:0
 msgid "With Variants or Formats"
 msgstr "Con variantes o formatos"
 
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__actual_end_amount:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_balance__actual_end_amount:0
+msgid "Actual End Amount"
+msgstr "Importe real al cierre"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_session__agora_business_day:0
+msgid "Agora Business Day"
+msgstr "Día de negocio de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Agora Cash Count"
+msgstr "Arqueo de caja de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__agora_id:0
+msgid "Agora Closeout ID"
+msgstr "ID del cierre de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_closeout_import_wizard.py:0
+msgid "Agora Closeout Import"
+msgstr "Importación de cierres de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__closer_user_id:0
+msgid "Agora Closing User ID"
+msgstr "ID del usuario que cerró en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__total_amount:0
+msgid "Agora Gross Total"
+msgstr "Total bruto de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__document_reference:0
+msgid "Agora Invoice"
+msgstr "Factura de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__number:0
+msgid "Agora Number"
+msgstr "Número de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__opener_user_id:0
+msgid "Agora Opening User ID"
+msgstr "ID del usuario que abrió en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_balance__agora_payment_method_id:0
+msgid "Agora Payment Method ID"
+msgstr "ID del método de pago de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Agora POS Session"
+msgstr "Sesión del TPV de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_closeout:0
+#: model_terms:ir.actions.act_window,name:agora_integration.action_pos_agora_closeout_import_wizard:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_tree:0
+msgid "Agora POS Sessions"
+msgstr "Sesiones de TPV de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__serie:0
+msgid "Agora Series"
+msgstr "Serie de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__pos_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__pos_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Agora Terminal ID"
+msgstr "ID del terminal de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora VAT rate %(rate)s on this invoice does not match mapping %(id)s."
+msgstr ""
+"El tipo de IVA de Ágora %(rate)s de esta factura no coincide con el mapeo "
+"%(id)s."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__workplace_id:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__workplace_id:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Agora Workplace ID"
+msgstr "ID del local de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__business_day:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_import_wizard__business_day:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__business_day:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
+msgid "Business Day"
+msgstr "Día de negocio"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__close_datetime:0
+msgid "Closed At"
+msgstr "Fecha de cierre"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__document_type:0
+msgid "Document Type"
+msgstr "Tipo de documento"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__expected_end_amount:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_balance__expected_end_amount:0
+msgid "Expected End Amount"
+msgstr "Importe esperado al cierre"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
+msgid "Import Errors"
+msgstr "Errores de importación"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Import Simplified Invoices"
+msgstr "Importar facturas simplificadas"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__state:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
+msgid "Import Status"
+msgstr "Estado de importación"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_ticket_search:0
+msgid "Imported"
+msgstr "Importado"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_session__is_agora_import:0
+msgid "Imported from Agora"
+msgstr "Importado desde Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Imported with Errors"
+msgstr "Importado con errores"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_search:0
+msgid "Invoices Not Imported"
+msgstr "Facturas pendientes de importar"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__ticket_import_status:0
+msgid "Invoice Import Status"
+msgstr "Estado de importación de facturas"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__invoice_datetime:0
+msgid "Invoice Date"
+msgstr "Fecha de la factura"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__initial_amount:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout_balance__initial_amount:0
+msgid "Initial Amount"
+msgstr "Importe inicial"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__pos_session_id:0
+msgid "Odoo Import Session"
+msgstr "Sesión de importación de Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_ticket__pos_order_id:0
+msgid "Odoo POS Order"
+msgstr "Pedido del TPV de Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Odoo Session Needs Closing"
+msgstr "La sesión de Odoo debe cerrarse"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__open_datetime:0
+msgid "Opened At"
+msgstr "Fecha de apertura"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__balance_ids:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Payment Balances"
+msgstr "Saldos por método de pago"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__processing_warning:0
+msgid "Processing Warning"
+msgstr "Aviso de procesamiento"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Retry Odoo Session Closing"
+msgstr "Reintentar el cierre de la sesión de Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Simplified Invoice"
+msgstr "Factura simplificada"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model:ir.model.fields,field_description:agora_integration.field_pos_agora_closeout__ticket_ids:0
+#: model_terms:ir.ui.menu,name:agora_integration.menu_pos_agora_tickets:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+msgid "Simplified Invoices"
+msgstr "Facturas simplificadas"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Simplified Refund"
+msgstr "Devolución de factura simplificada"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "The Agora %(field)s value is invalid."
+msgstr "El valor %(field)s de Ágora no es válido."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"The invoice date does not identify a unique Agora closeout for this terminal"
+" and business day."
+msgstr ""
+"La fecha de factura no permite identificar un único cierre de Ágora para "
+"este terminal y día de negocio."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid ""
+"The invoice date matches more than one Agora closeout for this terminal and "
+"business day."
+msgstr ""
+"La fecha de factura coincide con más de un cierre de Ágora para este "
+"terminal y día de negocio."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "This invoice is already staged against another Agora closeout."
+msgstr "Esta factura ya está preparada para otro cierre de Ágora."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora Invoice Import"
+msgstr "Importación de facturas de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_tree:0
+msgid "Errors"
+msgstr "Errores"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_closeout_import_wizard.py:0
+msgid "Ignored %(count)s sessions without a close date."
+msgstr "Se han ignorado %(count)s sesiones sin fecha de cierre."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Imported %(count)s simplified invoices."
+msgstr "Se han importado %(count)s facturas simplificadas."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: code:addons/agora_integration/wizard/pos_agora_closeout_import_wizard.py:0
+msgid "Imported or updated %(count)s closed Agora sessions."
+msgstr "Se han importado o actualizado %(count)s sesiones cerradas de Ágora."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_form:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_tree:0
+msgid "Invoices"
+msgstr "Facturas"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Not Imported"
+msgstr "No importado"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Tax Total"
+msgstr "Total de impuestos"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "%(count)s invoices could not be imported; review their error messages."
+msgstr ""
+"No se han podido importar %(count)s facturas; revisa los mensajes de error."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+#: model_terms:ir.ui.view,arch_db:agora_integration.view_pos_agora_closeout_import_wizard_form:0
+msgid ""
+"Imports closed Agora sessions for this business day. Open sessions are "
+"ignored."
+msgstr ""
+"Importa las sesiones cerradas de Ágora de este día de negocio. Se ignoran "
+"las sesiones abiertas."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora returned invalid customer information for this invoice."
+msgstr "Ágora ha devuelto información de cliente no válida para esta factura."

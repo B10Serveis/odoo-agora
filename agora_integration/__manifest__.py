@@ -1,7 +1,7 @@
 {
     "name": "Agora POS Integration",
     "summary": "Configure the Agora integration for a point of sale",
-    "version": "16.0.0.3.15",
+    "version": "16.0.0.3.20",
     "category": "Sales/Point of Sale",
     "author": "Batista10",
     "license": "AGPL-3",
@@ -23,6 +23,8 @@
         "views/pos_agora_payment_method_create_wizard_views.xml",
         "views/pos_agora_product_views.xml",
         "views/pos_agora_product_import_wizard_views.xml",
+        "views/pos_agora_closeout_import_wizard_views.xml",
+        "views/pos_agora_closeout_views.xml",
     ],
     "installable": True,
     "application": False,

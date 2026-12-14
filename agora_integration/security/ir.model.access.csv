@@ -23,3 +23,11 @@ access_pos_agora_product_price_manager,pos.agora.product.price manager,model_pos
 access_pos_agora_product_price_system,pos.agora.product.price system,model_pos_agora_product_price,base.group_system,1,0,0,0
 access_pos_agora_product_import_wizard_manager,pos.agora.product.import.wizard manager,model_pos_agora_product_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
 access_pos_agora_product_import_wizard_system,pos.agora.product.import.wizard system,model_pos_agora_product_import_wizard,base.group_system,1,1,1,1
+access_pos_agora_closeout_manager,pos.agora.closeout manager,model_pos_agora_closeout,point_of_sale.group_pos_manager,1,1,1,0
+access_pos_agora_closeout_system,pos.agora.closeout system,model_pos_agora_closeout,base.group_system,1,1,1,0
+access_pos_agora_closeout_balance_manager,pos.agora.closeout.balance manager,model_pos_agora_closeout_balance,point_of_sale.group_pos_manager,1,0,1,1
+access_pos_agora_closeout_balance_system,pos.agora.closeout.balance system,model_pos_agora_closeout_balance,base.group_system,1,0,1,1
+access_pos_agora_ticket_manager,pos.agora.ticket manager,model_pos_agora_ticket,point_of_sale.group_pos_manager,1,1,1,0
+access_pos_agora_ticket_system,pos.agora.ticket system,model_pos_agora_ticket,base.group_system,1,1,1,0
+access_pos_agora_closeout_import_wizard_manager,pos.agora.closeout.import.wizard manager,model_pos_agora_closeout_import_wizard,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_agora_closeout_import_wizard_system,pos.agora.closeout.import.wizard system,model_pos_agora_closeout_import_wizard,base.group_system,1,1,1,1

@@ -21,6 +21,8 @@
         <field name="arch" type="xml">
             <xpath expr="//form/sheet/group/field[@name='config_id']" position="after">
                 <field name="is_agora_config" invisible="1"/>
+                <field name="is_agora_import" attrs="{'invisible': [('is_agora_import', '=', False)]}"/>
+                <field name="agora_business_day" attrs="{'invisible': [('is_agora_import', '=', False)]}"/>
             </xpath>
             <xpath expr="//button[@name='open_frontend_cb']" position="attributes">
                 <attribute name="attrs">{'invisible': ['|', ('is_agora_config', '=', True), '|', ('rescue', '=', True), ('state', 'not in', ['opening_control', 'opened'])]}</attribute>

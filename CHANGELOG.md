@@ -28,6 +28,17 @@
 - Added synchronization of imported prices with mapped Odoo pricelists. Products without an Agora price can be imported without a price or pricelist and are not left pending for that reason.
 - Products archived in Agora do not cause the Odoo product to be deleted or modified; manually deleting an imported record is limited to products without an Odoo mapping.
 
+### Sales and cash register sessions
+
+- Added import and update of closed Agora POS closeouts, including opening, expected, and actual balances by payment method.
+- Added staging and import of simplified invoices and simplified refunds as native Odoo POS orders, with source invoice references and idempotent retry handling.
+- Added one Odoo import session per Agora closeout. These sessions post on the Agora business day and do not create stock moves or cash difference entries from the source closeout balances.
+- Applied the equivalence surcharge only when the invoice customer has `Customer.ApplySurcharge` enabled; the tax's `SurchargeRate` alone does not mean the surcharge was charged.
+- Created imported orders in draft and transitioned them to paid with Odoo's native payment validation, after ensuring the POS order sequences exist.
+- Added validation for product, VAT, surcharge, and payment method mappings. Unsupported invoice contents remain visible with an error and do not create a partial Odoo order.
+- Notify Agora when invoices have been imported successfully; retries include documents already marked processed so a failed local transaction can be recovered.
+- Standard invoices and refunds remain outside this import and are planned for a later version.
+
 ### Validation and tests
 
 - Added access, company, and mapping consistency validations for catalogs.
@@ -37,3 +48,4 @@
 
 - Added a brief English module overview to the README and kept the roadmap and changelog in English.
 - Set English as the source language and added Catalan and Spanish translation catalogs.
+- Added the Odoo 16 PO metadata and source references required to load Catalan and Spanish translations in the web client.

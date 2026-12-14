@@ -30,4 +30,19 @@
         <field name="model_id" ref="model_pos_agora_product_price"/>
         <field name="domain_force">[('agora_product_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pos_agora_closeout_company_rule" model="ir.rule">
+        <field name="name">Agora POS Closeouts by Active Company</field>
+        <field name="model_id" ref="model_pos_agora_closeout"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pos_agora_closeout_balance_company_rule" model="ir.rule">
+        <field name="name">Agora POS Closeout Balances by Active Company</field>
+        <field name="model_id" ref="model_pos_agora_closeout_balance"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pos_agora_ticket_company_rule" model="ir.rule">
+        <field name="name">Agora Tickets by Active Company</field>
+        <field name="model_id" ref="model_pos_agora_ticket"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

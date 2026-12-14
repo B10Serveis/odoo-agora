@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_agora_closeout_tree" model="ir.ui.view">
+        <field name="name">pos.agora.closeout.tree</field>
+        <field name="model">pos.agora.closeout</field>
+        <field name="arch" type="xml">
+            <tree string="Agora POS Sessions" create="false" delete="false"
+                  decoration-warning="ticket_import_status in ('partial', 'closing')">
+                <field name="company_id" invisible="1"/>
+                <field name="pos_config_id"/>
+                <field name="business_day"/>
+                <field name="pos_id" string="Agora Terminal"/>
+                <field name="workplace_id" string="Agora Workplace" optional="hide"/>
+                <field name="agora_id"/>
+                <field name="close_datetime"/>
+                <field name="expected_end_amount" sum="Expected"/>
+                <field name="actual_end_amount" sum="Actual"/>
+                <field name="ticket_count" string="Invoices"/>
+                <field name="ticket_error_count" string="Errors"/>
+                <field name="ticket_import_status"/>
+                <field name="pos_session_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_closeout_form" model="ir.ui.view">
+        <field name="name">pos.agora.closeout.form</field>
+        <field name="model">pos.agora.closeout</field>
+        <field name="arch" type="xml">
+            <form string="Agora POS Session" create="false" delete="false">
+                <header>
+                    <button name="action_open_simplified_invoices" type="object"
+                            string="Import Simplified Invoices" class="btn-primary"
+                            attrs="{'invisible': [('close_datetime', '=', False)]}"/>
+                    <button name="action_retry_session_close" type="object"
+                            string="Retry Odoo Session Closing" class="btn-secondary"
+                            attrs="{'invisible': ['|', ('pos_session_id', '=', False), ('pos_session_state', '=', 'closed')]}"/>
+                    <field name="ticket_import_status" widget="statusbar"
+                           statusbar_visible="pending,partial,closing,imported"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tickets" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <field name="ticket_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Agora Session">
+                            <field name="company_id" invisible="1"/>
+                            <field name="pos_config_id"/>
+                            <field name="agora_id"/>
+                            <field name="pos_id" string="Agora Terminal ID"/>
+                            <field name="workplace_id" string="Agora Workplace ID"/>
+                            <field name="business_day"/>
+                            <field name="open_datetime"/>
+                            <field name="close_datetime"/>
+                            <field name="opener_user_id"/>
+                            <field name="closer_user_id"/>
+                            <field name="verification_code"/>
+                            <field name="incident"/>
+                        </group>
+                        <group string="Agora Cash Count">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="initial_amount"/>
+                            <field name="expected_end_amount"/>
+                            <field name="actual_end_amount"/>
+                            <field name="pos_session_id"/>
+                            <field name="pos_session_state" invisible="1"/>
+                            <field name="processing_warning" attrs="{'invisible': [('processing_warning', '=', False)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payment Balances">
+                            <field name="balance_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="agora_payment_method_id"/>
+                                    <field name="payment_method_id"/>
+                                    <field name="initial_amount"/>
+                                    <field name="expected_end_amount"/>
+                                    <field name="actual_end_amount"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Simplified Invoices">
+                            <field name="ticket_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false"
+                                      decoration-danger="state == 'error'">
+                                    <field name="document_reference"/>
+                                    <field name="document_type"/>
+                                    <field name="invoice_datetime"/>
+                                    <field name="total_amount" sum="Total"/>
+                                    <field name="state"/>
+                                    <field name="pos_order_id"/>
+                                    <field name="error_message" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Agora Data">
+                            <field name="source_payload" nolabel="1" readonly="1" widget="text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_closeout_search" model="ir.ui.view">
+        <field name="name">pos.agora.closeout.search</field>
+        <field name="model">pos.agora.closeout</field>
+        <field name="arch" type="xml">
+            <search string="Agora POS Sessions">
+                <field name="pos_config_id"/>
+                <field name="business_day"/>
+                <field name="pos_id" string="Agora Terminal"/>
+                <field name="agora_id"/>
+                <filter name="pending" string="Invoices Not Imported"
+                        domain="[('ticket_import_status', '=', 'pending')]"/>
+                <filter name="errors" string="Import Errors"
+                        domain="[('ticket_import_status', 'in', ['partial', 'closing'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
+                            context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_by_business_day" string="Business Day"
+                            context="{'group_by': 'business_day'}"/>
+                    <filter name="group_by_pos_id" string="Agora Terminal"
+                            context="{'group_by': 'pos_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_agora_closeout" model="ir.actions.act_window">
+        <field name="name">Agora POS Sessions</field>
+        <field name="res_model">pos.agora.closeout</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pos_agora_closeout_search"/>
+        <field name="context">{'search_default_group_by_pos_config': 1}</field>
+    </record>
+
+    <record id="view_pos_agora_ticket_tree" model="ir.ui.view">
+        <field name="name">pos.agora.ticket.tree</field>
+        <field name="model">pos.agora.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="Agora Simplified Invoices" create="false" edit="false" delete="false"
+                  decoration-danger="state == 'error'">
+                <field name="company_id" invisible="1"/>
+                <field name="pos_config_id"/>
+                <field name="closeout_id"/>
+                <field name="document_reference"/>
+                <field name="document_type"/>
+                <field name="business_day"/>
+                <field name="invoice_datetime"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="state"/>
+                <field name="pos_order_id"/>
+                <field name="error_message" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_ticket_form" model="ir.ui.view">
+        <field name="name">pos.agora.ticket.form</field>
+        <field name="model">pos.agora.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Agora Simplified Invoice" create="false" edit="false" delete="false">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,error,imported"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="document_reference"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="pos_config_id"/>
+                            <field name="closeout_id"/>
+                            <field name="document_type"/>
+                            <field name="business_day"/>
+                            <field name="invoice_datetime"/>
+                            <field name="global_id"/>
+                        </group>
+                        <group>
+                            <field name="pos_id"/>
+                            <field name="workplace_id"/>
+                            <field name="total_amount"/>
+                            <field name="tax_amount"/>
+                            <field name="pos_order_id"/>
+                        </group>
+                    </group>
+                    <group attrs="{'invisible': [('error_message', '=', False)]}">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Agora Data">
+                            <field name="source_payload" nolabel="1" widget="text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_ticket_search" model="ir.ui.view">
+        <field name="name">pos.agora.ticket.search</field>
+        <field name="model">pos.agora.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Agora Simplified Invoices">
+                <field name="document_reference"/>
+                <field name="pos_config_id"/>
+                <field name="closeout_id"/>
+                <field name="business_day"/>
+                <filter name="errors" string="Import Errors" domain="[('state', '=', 'error')]"/>
+                <filter name="imported" string="Imported" domain="[('state', '=', 'imported')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
+                            context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_by_business_day" string="Business Day"
+                            context="{'group_by': 'business_day'}"/>
+                    <filter name="group_by_state" string="Import Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_agora_ticket" model="ir.actions.act_window">
+        <field name="name">Agora Simplified Invoices</field>
+        <field name="res_model">pos.agora.ticket</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pos_agora_ticket_search"/>
+    </record>
+
+    <menuitem id="menu_pos_agora_closeouts"
+              name="POS Sessions"
+              parent="agora_integration.menu_pos_agora_root"
+              action="action_pos_agora_closeout_import_wizard"
+              sequence="60"
+              groups="point_of_sale.group_pos_manager,base.group_system"/>
+    <menuitem id="menu_pos_agora_tickets"
+              name="Simplified Invoices"
+              parent="agora_integration.menu_pos_agora_root"
+              action="action_pos_agora_ticket"
+              sequence="70"
+              groups="point_of_sale.group_pos_manager,base.group_system"/>
+</odoo>

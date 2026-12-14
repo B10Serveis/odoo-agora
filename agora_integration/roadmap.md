@@ -1,7 +1,15 @@
+Completed in the current development cycle
+
+* Import closed Agora cash register sessions and their payment balances.
+* Import simplified invoices and refunds as native Odoo POS orders.
+* Link imported orders to one Odoo session per Agora closeout and close it after import.
+* Apply the equivalence surcharge only when Agora marks the invoice customer with `ApplySurcharge`.
+* Create imported orders as drafts and mark them paid through Odoo's native payment flow; restore missing POS order sequences when needed.
+
 Version 16.0.1.0.0
 
-* Ticket import
-* Cash register closing import
+* Poder Crear articles massivament
+* Mostrar informació a la fitxa dels productes de agora si estan mapejats.
 * UI polish (logo, on-screen help, etc.)
 * Support for multiple terminals
 * Test files

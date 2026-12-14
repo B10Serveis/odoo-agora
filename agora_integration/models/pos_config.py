@@ -44,6 +44,31 @@ class PosConfig(models.Model):
             ))
         return super().open_ui()
 
+    def _ensure_agora_order_sequences(self):
+        Sequence = self.env["ir.sequence"].sudo()
+        for config in self:
+            sequence_values = {}
+            if not config.sequence_id:
+                sequence_values["sequence_id"] = Sequence.create({
+                    "name": _("POS Order %s", config.name),
+                    "padding": 4,
+                    "prefix": "%s/" % config.name,
+                    "code": "pos.order",
+                    "company_id": config.company_id.id or False,
+                    "implementation": config._config_sequence_implementation(),
+                }).id
+            if not config.sequence_line_id:
+                sequence_values["sequence_line_id"] = Sequence.create({
+                    "name": _("POS order line %s", config.name),
+                    "padding": 4,
+                    "prefix": "%s/" % config.name,
+                    "code": "pos.order.line",
+                    "company_id": config.company_id.id or False,
+                    "implementation": config._config_sequence_implementation(),
+                }).id
+            if sequence_values:
+                config.sudo().write(sequence_values)
+
     @api.depends("agora_api_url", "agora_api_token")
     def _compute_agora_connection_key(self):
         for config in self:
