@@ -35,6 +35,7 @@
 - Added one Odoo import session per Agora closeout. These sessions post on the Agora business day and do not create stock moves or cash difference entries from the source closeout balances.
 - Applied the equivalence surcharge only when the invoice customer has `Customer.ApplySurcharge` enabled; the tax's `SurchargeRate` alone does not mean the surcharge was charged.
 - Created imported orders in draft and transitioned them to paid with Odoo's native payment validation, after ensuring the POS order sequences exist.
+- Imported Agora preparation notes and add-ons as comments on the main POS order line. Add-on amounts and taxes use the main product line until separate add-on product lines are implemented in a later version.
 - Added validation for product, VAT, surcharge, and payment method mappings. Unsupported invoice contents remain visible with an error and do not create a partial Odoo order.
 - Notify Agora when invoices have been imported successfully; retries include documents already marked processed so a failed local transaction can be recovered.
 - Standard invoices and refunds remain outside this import and are planned for a later version.

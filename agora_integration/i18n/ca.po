@@ -3144,3 +3144,27 @@ msgstr "Àgora ha retornat informació de client no vàlida per a aquesta factur
 #: code:addons/agora_integration/models/pos_agora_session.py:0
 msgid "Sessions for Agora-managed points of sale can only be opened or closed in Agora."
 msgstr "Les sessions dels punts de venda gestionats per Àgora només es poden obrir o tancar des d'Àgora."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Preparation notes: %(notes)s"
+msgstr "Notes de preparació: %(notes)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Add-ons: %(addins)s"
+msgstr "Afegits: %(addins)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "%(product)s (%(format)s)"
+msgstr "%(product)s (%(format)s)"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora returned invalid add-ons for an invoice line."
+msgstr "Àgora ha retornat afegits no vàlids en una línia de factura."

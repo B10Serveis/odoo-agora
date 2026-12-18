@@ -992,8 +992,37 @@ class PosAgoraTicket(models.Model):
                     raise UserError(_("Agora returned an invalid invoice line."))
                 if source_line.get("Type", "Standard") != "Standard":
                     raise UserError(_("Menu lines are not supported in this import."))
-                if source_line.get("Addins"):
-                    raise UserError(_("Product add-ons are not supported in this import."))
+                customer_note_parts = []
+                preparation_notes = source_line.get("Notes")
+                if preparation_notes:
+                    customer_note_parts.append(_(
+                        "Preparation notes: %(notes)s", notes=str(preparation_notes).strip(),
+                    ))
+                raw_addins = source_line.get("Addins") or []
+                if isinstance(raw_addins, dict):
+                    raw_addins = [raw_addins]
+                if not isinstance(raw_addins, list):
+                    raise UserError(_("Agora returned invalid add-ons for an invoice line."))
+                addin_names = []
+                for addin in raw_addins:
+                    if not isinstance(addin, dict):
+                        continue
+                    product_name = addin.get("ProductName") or ""
+                    sale_format_name = addin.get("SaleFormatName") or ""
+                    if product_name and sale_format_name and sale_format_name != product_name:
+                        addin_name = _(
+                            "%(product)s (%(format)s)",
+                            product=product_name,
+                            format=sale_format_name,
+                        )
+                    else:
+                        addin_name = product_name or sale_format_name
+                    if addin_name:
+                        addin_names.append(str(addin_name).strip())
+                if addin_names:
+                    customer_note_parts.append(_(
+                        "Add-ons: %(addins)s", addins=", ".join(addin_names),
+                    ))
                 if source_line.get("SizeId") or source_line.get("ColorId"):
                     raise UserError(_("Product sizes and colors are not supported in this import."))
                 product_mapping, product = self._mapped_product(source_line.get("ProductId"))
@@ -1052,6 +1081,7 @@ class PosAgoraTicket(models.Model):
                     "tax_ids": [(6, 0, taxes.ids)],
                     "price_subtotal": computed["total_excluded"],
                     "price_subtotal_incl": computed["total_included"],
+                    "customer_note": "; ".join(customer_note_parts) or False,
                 }))
                 calculated_total += computed["total_included"]
                 calculated_tax += computed["total_included"] - computed["total_excluded"]
