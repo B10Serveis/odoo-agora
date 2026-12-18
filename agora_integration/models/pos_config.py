@@ -44,6 +44,14 @@ class PosConfig(models.Model):
             ))
         return super().open_ui()
 
+    def open_existing_session_cb(self):
+        self.ensure_one()
+        if self.is_agora:
+            raise UserError(_(
+                "Sessions for Agora-managed points of sale can only be opened or closed in Agora."
+            ))
+        return super().open_existing_session_cb()
+
     def _ensure_agora_order_sequences(self):
         Sequence = self.env["ir.sequence"].sudo()
         for config in self:

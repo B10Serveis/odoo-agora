@@ -8,7 +8,7 @@
 - Added a flag to identify an Agora POS and API URL and token fields, visible only to administrators.
 - Added API connection testing and validation to prevent assigning the same Agora connection to more than one POS.
 - Hid standard POS options on Agora POS configurations while keeping Odoo payment methods available for mappings.
-- Hid and disabled opening Agora POS sessions from Odoo.
+- Hid and disabled opening or closing Agora POS sessions from Odoo; import sessions are controlled by the integration.
 
 ### Imports and mappings
 

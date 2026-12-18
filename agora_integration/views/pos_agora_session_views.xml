@@ -11,6 +11,10 @@
             <xpath expr="//button[@name='open_ui']" position="attributes">
                 <attribute name="t-if">!record.is_agora.raw_value &amp;&amp; record.current_session_state.raw_value != 'closing_control'</attribute>
             </xpath>
+            <xpath expr="//button[@name='open_existing_session_cb']" position="attributes">
+                <attribute name="t-else"/>
+                <attribute name="t-if">!record.is_agora.raw_value &amp;&amp; record.current_session_state.raw_value == 'closing_control'</attribute>
+            </xpath>
         </field>
     </record>
 

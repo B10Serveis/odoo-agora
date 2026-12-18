@@ -546,7 +546,7 @@ class PosAgoraCloseout(models.Model):
     def _create_odoo_session(self):
         self.ensure_one()
         start_at = self.open_datetime or self.close_datetime or fields.Datetime.now()
-        session = self.env["pos.session"].create({
+        session = self.env["pos.session"].sudo().create({
             "config_id": self.pos_config_id.id,
             "user_id": self.env.uid,
             "start_at": start_at,
@@ -580,7 +580,7 @@ class PosAgoraCloseout(models.Model):
             # count remains visible on the linked closeout record.
             "cash_register_balance_end_real": previous_cash + cash_movements + cash_total,
         })
-        session.action_pos_session_closing_control()
+        session.sudo().action_pos_session_closing_control()
         if self.close_datetime:
             session.write({"stop_at": self.close_datetime})
 

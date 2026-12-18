@@ -3150,3 +3150,9 @@ msgstr ""
 #: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora returned invalid customer information for this invoice."
 msgstr "Ágora ha devuelto información de cliente no válida para esta factura."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_session.py:0
+msgid "Sessions for Agora-managed points of sale can only be opened or closed in Agora."
+msgstr "Las sesiones de los puntos de venta gestionados por Ágora solo se pueden abrir o cerrar desde Ágora."

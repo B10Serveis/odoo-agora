@@ -5,6 +5,7 @@ Completed in the current development cycle
 * Link imported orders to one Odoo session per Agora closeout and close it after import.
 * Apply the equivalence surcharge only when Agora marks the invoice customer with `ApplySurcharge`.
 * Create imported orders as drafts and mark them paid through Odoo's native payment flow; restore missing POS order sequences when needed.
+* Hide and block manual opening and closing of Agora POS sessions from Odoo while allowing the integration to manage import sessions.
 
 Version 16.0.1.0.0
 
