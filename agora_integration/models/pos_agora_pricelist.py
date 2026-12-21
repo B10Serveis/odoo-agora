@@ -1,7 +1,3 @@
-from urllib.parse import urljoin, urlsplit
-
-import requests
-
 from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -10,11 +6,11 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class PosAgoraPricelist(models.Model):
     _name = "pos.agora.pricelist"
     _description = "Imported Agora Pricelist"
-    _order = "pos_config_id, agora_id"
+    _order = "connection_id, agora_id"
     _rec_name = "name"
 
     _AGORA_DATA_FIELDS = {
-        "pos_config_id",
+        "connection_id",
         "agora_id",
         "name",
         "vat_included",
@@ -22,24 +18,23 @@ class PosAgoraPricelist(models.Model):
         "last_imported_at",
     }
 
-    pos_config_id = fields.Many2one(
-        "pos.config",
-        string="Agora Point of Sale",
-        required=True,
+    connection_id = fields.Many2one(
+        "pos.agora.connection",
+        string="Agora Connection",
+        required=False,
         index=True,
-        ondelete="cascade",
+        ondelete="restrict",
         readonly=True,
-        domain=[("is_agora", "=", True)],
     )
     company_id = fields.Many2one(
-        related="pos_config_id.company_id",
+        related="connection_id.company_id",
         string="Company",
         store=True,
         readonly=True,
         index=True,
     )
     company_currency_id = fields.Many2one(
-        related="pos_config_id.company_id.currency_id",
+        related="connection_id.company_id.currency_id",
         string="Company Currency",
         readonly=True,
     )
@@ -87,9 +82,9 @@ class PosAgoraPricelist(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_pricelist_id_unique",
-            "unique(pos_config_id, agora_id)",
-            _("This Agora pricelist already exists for this point of sale."),
+            "pos_agora_pricelist_connection_id_unique",
+            "unique(connection_id, agora_id)",
+            _("This Agora pricelist already exists for this connection."),
         ),
         (
             "pos_agora_pricelist_id_positive",
@@ -97,9 +92,9 @@ class PosAgoraPricelist(models.Model):
             _("An Agora pricelist ID must be greater than zero."),
         ),
         (
-            "pos_agora_pricelist_mapping_unique",
-            "unique(pos_config_id, odoo_pricelist_id)",
-            _("An Odoo pricelist cannot be assigned to two Agora pricelists on the same POS."),
+            "pos_agora_pricelist_connection_mapping_unique",
+            "unique(connection_id, odoo_pricelist_id)",
+            _("An Odoo pricelist cannot be assigned to two Agora pricelists on the same connection."),
         ),
     ]
 
@@ -113,9 +108,11 @@ class PosAgoraPricelist(models.Model):
         for pricelist in self:
             pricelist.mapping_status = "mapped" if pricelist.odoo_pricelist_id else "unmapped"
 
-    @api.constrains("odoo_pricelist_id", "company_id", "company_currency_id")
+    @api.constrains("connection_id", "odoo_pricelist_id", "company_id", "company_currency_id")
     def _check_odoo_pricelist(self):
         for record in self:
+            if not record.connection_id:
+                raise ValidationError(_("An imported Agora pricelist must belong to a connection."))
             target = record.odoo_pricelist_id
             if not target:
                 continue
@@ -176,55 +173,10 @@ class PosAgoraPricelist(models.Model):
             ))
 
         pos_config = pos_config.sudo()
-        base_url = (pos_config.agora_api_url or "").strip()
-        token = (pos_config.agora_api_token or "").strip()
-        parsed_url = urlsplit(base_url)
-        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
-            raise UserError(_(
-                "Enter a valid HTTP or HTTPS URL in the POS settings."
-            ))
-        if not token:
-            raise UserError(_(
-                "Enter the Agora API token in the POS settings."
-            ))
-
-        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
-        try:
-            response = requests.get(
-                endpoint,
-                params={"filter": "PriceLists"},
-                headers={"Api-Token": token, "Accept": "application/json"},
-                timeout=20,
-                allow_redirects=False,
-            )
-        except requests.exceptions.Timeout as error:
-            raise UserError(_(
-                "Timed out while querying Agora pricelists."
-            )) from error
-        except requests.exceptions.RequestException as error:
-            raise UserError(_(
-                "Could not query the Agora API to import pricelists."
-            )) from error
-
-        if response.status_code != 200:
-            if response.status_code in (401, 403):
-                message = _(
-                    "Agora rejected the API token (HTTP %(status)s).",
-                    status=response.status_code,
-                )
-            else:
-                message = _(
-                    "The Agora server returned HTTP status %(status)s.",
-                    status=response.status_code,
-                )
-            raise UserError(message)
-
-        try:
-            payload = response.json()
-        except ValueError as error:
-            raise UserError(_(
-                "The Agora response does not contain a valid JSON document."
-            )) from error
+        connection = pos_config.agora_connection_id
+        if not connection:
+            raise UserError(_("Select an Agora connection on the Odoo POS first."))
+        payload = connection._get_json("/api/export-master/", {"filter": "PriceLists"}, timeout=20)
 
         rows = payload.get("PriceLists") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
@@ -245,7 +197,7 @@ class PosAgoraPricelist(models.Model):
             normalized_rows.append(values)
 
         Pricelist = self.sudo().with_context(_agora_pricelist_import=True)
-        existing = Pricelist.search([("pos_config_id", "=", pos_config.id)])
+        existing = Pricelist.search([("connection_id", "=", connection.id)])
         existing_by_id = {pricelist.agora_id: pricelist for pricelist in existing}
         if replace_existing:
             existing.unlink()
@@ -256,7 +208,7 @@ class PosAgoraPricelist(models.Model):
         updated_count = 0
         for values in normalized_rows:
             values.update({
-                "pos_config_id": pos_config.id,
+                "connection_id": connection.id,
                 "last_imported_at": imported_at,
             })
             existing_pricelist = existing_by_id.get(values["agora_id"])

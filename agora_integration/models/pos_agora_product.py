@@ -1,8 +1,5 @@
 import json
 import math
-from urllib.parse import urljoin, urlsplit
-
-import requests
 
 from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
@@ -12,11 +9,11 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class PosAgoraProduct(models.Model):
     _name = "pos.agora.product"
     _description = "Imported Agora Product"
-    _order = "pos_config_id, agora_id"
+    _order = "connection_id, agora_id"
     _rec_name = "name"
 
     _AGORA_DATA_FIELDS = {
-        "pos_config_id",
+        "connection_id",
         "agora_id",
         "name",
         "plu",
@@ -41,17 +38,16 @@ class PosAgoraProduct(models.Model):
         "price_ids",
     }
 
-    pos_config_id = fields.Many2one(
-        "pos.config",
-        string="Agora Point of Sale",
-        required=True,
+    connection_id = fields.Many2one(
+        "pos.agora.connection",
+        string="Agora Connection",
+        required=False,
         index=True,
-        ondelete="cascade",
+        ondelete="restrict",
         readonly=True,
-        domain=[("is_agora", "=", True)],
     )
     company_id = fields.Many2one(
-        related="pos_config_id.company_id",
+        related="connection_id.company_id",
         string="Company",
         store=True,
         readonly=True,
@@ -87,7 +83,7 @@ class PosAgoraProduct(models.Model):
         string="Imported Agora Family",
         readonly=True,
         ondelete="set null",
-        domain="[('pos_config_id', '=', pos_config_id)]",
+        domain="[('connection_id', '=', connection_id)]",
     )
     agora_tax_id = fields.Integer(
         string="Agora Tax ID",
@@ -100,7 +96,7 @@ class PosAgoraProduct(models.Model):
         string="Imported Agora Tax",
         readonly=True,
         ondelete="set null",
-        domain="[('pos_config_id', '=', pos_config_id)]",
+        domain="[('connection_id', '=', connection_id)]",
     )
     base_sale_format_id = fields.Integer(
         string="Agora Base Format ID",
@@ -182,9 +178,9 @@ class PosAgoraProduct(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_product_id_unique",
-            "unique(pos_config_id, agora_id)",
-            _("This Agora product already exists for this point of sale."),
+            "pos_agora_product_connection_id_unique",
+            "unique(connection_id, agora_id)",
+            _("This Agora product already exists for this connection."),
         ),
         (
             "pos_agora_product_id_positive",
@@ -299,16 +295,18 @@ class PosAgoraProduct(models.Model):
                 ))
         return warnings
 
-    @api.constrains("family_id", "tax_id", "pos_config_id", "product_id")
+    @api.constrains("family_id", "tax_id", "connection_id", "product_id")
     def _check_mapping_relations(self):
         for record in self:
-            if record.family_id and record.family_id.pos_config_id != record.pos_config_id:
+            if not record.connection_id:
+                raise ValidationError(_("An imported Agora product must belong to a connection."))
+            if record.family_id and record.family_id.connection_id != record.connection_id:
                 raise ValidationError(_(
-                    "The imported family must belong to the same Agora point of sale."
+                    "The imported family must belong to the same Agora connection."
                 ))
-            if record.tax_id and record.tax_id.pos_config_id != record.pos_config_id:
+            if record.tax_id and record.tax_id.connection_id != record.connection_id:
                 raise ValidationError(_(
-                    "The imported tax must belong to the same Agora point of sale."
+                    "The imported tax must belong to the same Agora connection."
                 ))
             if record.product_id:
                 template = record.product_id.product_tmpl_id
@@ -368,55 +366,10 @@ class PosAgoraProduct(models.Model):
             ))
 
         pos_config = pos_config.sudo()
-        base_url = (pos_config.agora_api_url or "").strip()
-        token = (pos_config.agora_api_token or "").strip()
-        parsed_url = urlsplit(base_url)
-        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
-            raise UserError(_(
-                "Enter a valid HTTP or HTTPS URL in the POS settings."
-            ))
-        if not token:
-            raise UserError(_(
-                "Enter the Agora API token in the POS settings."
-            ))
-
-        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
-        try:
-            response = requests.get(
-                endpoint,
-                params={"filter": "Products"},
-                headers={"Api-Token": token, "Accept": "application/json"},
-                timeout=30,
-                allow_redirects=False,
-            )
-        except requests.exceptions.Timeout as error:
-            raise UserError(_(
-                "Timed out while querying Agora products."
-            )) from error
-        except requests.exceptions.RequestException as error:
-            raise UserError(_(
-                "Could not query the Agora API to import products."
-            )) from error
-
-        if response.status_code != 200:
-            if response.status_code in (401, 403):
-                message = _(
-                    "Agora rejected the API token (HTTP %(status)s).",
-                    status=response.status_code,
-                )
-            else:
-                message = _(
-                    "The Agora server returned HTTP status %(status)s.",
-                    status=response.status_code,
-                )
-            raise UserError(message)
-
-        try:
-            payload = response.json()
-        except ValueError as error:
-            raise UserError(_(
-                "The Agora response does not contain a valid JSON document."
-            )) from error
+        connection = pos_config.agora_connection_id
+        if not connection:
+            raise UserError(_("Select an Agora connection on the Odoo POS first."))
+        payload = connection._get_json("/api/export-master/", {"filter": "Products"}, timeout=30)
 
         rows = payload.get("Products") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
@@ -440,7 +393,7 @@ class PosAgoraProduct(models.Model):
         Price = self.env["pos.agora.product.price"].sudo().with_context(
             _agora_product_price_import=True
         )
-        existing = Product.search([("pos_config_id", "=", pos_config.id)])
+        existing = Product.search([("connection_id", "=", connection.id)])
         existing_by_id = {product.agora_id: product for product in existing}
         Family = self.env["pos.agora.family"].sudo()
         Tax = self.env["pos.agora.tax"].sudo()
@@ -453,13 +406,13 @@ class PosAgoraProduct(models.Model):
         for values, price_values in normalized_rows:
             product_values = dict(values)
             product_values.update({
-                "pos_config_id": pos_config.id,
+                "connection_id": connection.id,
                 "family_id": Family.search([
-                    ("pos_config_id", "=", pos_config.id),
+                    ("connection_id", "=", connection.id),
                     ("agora_id", "=", values["agora_family_id"]),
                 ], limit=1).id if values["agora_family_id"] else False,
                 "tax_id": Tax.search([
-                    ("pos_config_id", "=", pos_config.id),
+                    ("connection_id", "=", connection.id),
                     ("agora_id", "=", values["agora_tax_id"]),
                 ], limit=1).id,
                 "last_imported_at": imported_at,
@@ -486,7 +439,7 @@ class PosAgoraProduct(models.Model):
                     "agora_product_id": product.id,
                     "last_imported_at": imported_at,
                     "pricelist_id": self.env["pos.agora.pricelist"].sudo().search([
-                        ("pos_config_id", "=", pos_config.id),
+                        ("connection_id", "=", connection.id),
                         ("agora_id", "=", agora_pricelist_id),
                     ], limit=1).id,
                 })
@@ -940,16 +893,16 @@ class PosAgoraProduct(models.Model):
 
     def _get_products_for_bulk_action(self):
         self._check_manager_access()
-        configs = self.mapped("pos_config_id")
-        if len(configs) > 1:
-            raise UserError(_("Bulk product actions can only run for one Agora point of sale."))
-        config = configs[:1]
-        if not config:
-            config_id = self.env.context.get("default_pos_config_id")
-            config = self.env["pos.config"].browse(config_id).exists() if config_id else config
-        if not config or not config.is_agora:
-            raise UserError(_("Open the product mapping for an Agora point of sale first."))
-        return self.search([("pos_config_id", "=", config.id)])
+        connections = self.mapped("connection_id")
+        if len(connections) > 1:
+            raise UserError(_("Bulk product actions can only run for one Agora connection."))
+        connection = connections[:1]
+        if not connection:
+            connection_id = self.env.context.get("default_connection_id")
+            connection = self.env["pos.agora.connection"].browse(connection_id).exists() if connection_id else connection
+        if not connection:
+            raise UserError(_("Open the product mapping for an Agora connection first."))
+        return self.search([("connection_id", "=", connection.id)])
 
     def _bulk_product_action_notification(self, title, summary, issues):
         shown_issues = issues[:10]
@@ -1063,8 +1016,8 @@ class PosAgoraProductPrice(models.Model):
         ondelete="cascade",
         readonly=True,
     )
-    pos_config_id = fields.Many2one(
-        related="agora_product_id.pos_config_id",
+    connection_id = fields.Many2one(
+        related="agora_product_id.connection_id",
         store=True,
         readonly=True,
         index=True,
@@ -1080,7 +1033,7 @@ class PosAgoraProductPrice(models.Model):
         string="Imported Agora Pricelist",
         readonly=True,
         ondelete="set null",
-        domain="[('pos_config_id', '=', pos_config_id)]",
+        domain="[('connection_id', '=', connection_id)]",
     )
     odoo_pricelist_id = fields.Many2one(
         related="pricelist_id.odoo_pricelist_id",

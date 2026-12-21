@@ -1,7 +1,4 @@
 import math
-from urllib.parse import urljoin, urlsplit
-
-import requests
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -11,7 +8,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 class PosAgoraTax(models.Model):
     _name = "pos.agora.tax"
     _description = "Imported Agora Tax"
-    _order = "pos_config_id, agora_id"
+    _order = "connection_id, agora_id"
     _check_company_auto = True
     _rec_name = "name"
 
@@ -22,19 +19,19 @@ class PosAgoraTax(models.Model):
         "surcharge_rate",
         "enabled",
         "last_imported_at",
-        "pos_config_id",
+        "connection_id",
     }
 
-    pos_config_id = fields.Many2one(
-        "pos.config",
-        string="Agora Point of Sale",
-        required=True,
+    connection_id = fields.Many2one(
+        "pos.agora.connection",
+        string="Agora Connection",
+        required=False,
         index=True,
-        ondelete="cascade",
-        domain=[("is_agora", "=", True)],
+        ondelete="restrict",
+        readonly=True,
     )
     company_id = fields.Many2one(
-        related="pos_config_id.company_id",
+        related="connection_id.company_id",
         string="Company",
         store=True,
         readonly=True,
@@ -93,9 +90,9 @@ class PosAgoraTax(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_tax_id_unique",
-            "unique(pos_config_id, agora_id)",
-            _("This Agora tax already exists for this point of sale."),
+            "pos_agora_tax_connection_id_unique",
+            "unique(connection_id, agora_id)",
+            _("This Agora tax already exists for this connection."),
         ),
         (
             "pos_agora_tax_id_range",
@@ -147,9 +144,11 @@ class PosAgoraTax(models.Model):
             ) == 0
         )
 
-    @api.constrains("odoo_tax_id", "odoo_surcharge_tax_id", "company_id")
+    @api.constrains("connection_id", "odoo_tax_id", "odoo_surcharge_tax_id", "company_id")
     def _check_odoo_tax_mappings(self):
         for record in self:
+            if not record.connection_id:
+                raise ValidationError(_("An imported Agora tax must belong to a connection."))
             for tax in (record.odoo_tax_id, record.odoo_surcharge_tax_id):
                 if tax and tax.type_tax_use != "sale":
                     raise ValidationError(_(
@@ -197,55 +196,10 @@ class PosAgoraTax(models.Model):
         # POS managers may run the import without being able to read the stored
         # credentials; the request is made server-side and never returns them.
         pos_config = pos_config.sudo()
-        base_url = (pos_config.agora_api_url or "").strip()
-        token = (pos_config.agora_api_token or "").strip()
-        parsed_url = urlsplit(base_url)
-        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
-            raise UserError(_(
-                "Enter a valid HTTP or HTTPS URL in the POS settings."
-            ))
-        if not token:
-            raise UserError(_(
-                "Enter the Agora API token in the POS settings."
-            ))
-
-        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
-        try:
-            response = requests.get(
-                endpoint,
-                params={"filter": "Vats"},
-                headers={"Api-Token": token, "Accept": "application/json"},
-                timeout=20,
-                allow_redirects=False,
-            )
-        except requests.exceptions.Timeout as error:
-            raise UserError(_(
-                "Timed out while querying Agora taxes."
-            )) from error
-        except requests.exceptions.RequestException as error:
-            raise UserError(_(
-                "Could not query the Agora API to import taxes."
-            )) from error
-
-        if response.status_code != 200:
-            if response.status_code in (401, 403):
-                message = _(
-                    "Agora rejected the API token (HTTP %(status)s).",
-                    status=response.status_code,
-                )
-            else:
-                message = _(
-                    "The Agora server returned HTTP status %(status)s.",
-                    status=response.status_code,
-                )
-            raise UserError(message)
-
-        try:
-            payload = response.json()
-        except (ValueError, requests.exceptions.JSONDecodeError) as error:
-            raise UserError(_(
-                "The Agora response does not contain a valid JSON document."
-            )) from error
+        connection = pos_config.agora_connection_id
+        if not connection:
+            raise UserError(_("Select an Agora connection on the Odoo POS first."))
+        payload = connection._get_json("/api/export-master/", {"filter": "Vats"}, timeout=20)
 
         vat_rows = payload.get("Vats") if isinstance(payload, dict) else None
         if not isinstance(vat_rows, list):
@@ -259,7 +213,7 @@ class PosAgoraTax(models.Model):
             normalized_rows.append(self._normalize_agora_vat(row, seen_ids))
 
         Tax = self.sudo().with_context(_agora_tax_import=True)
-        existing_taxes = Tax.search([("pos_config_id", "=", pos_config.id)])
+        existing_taxes = Tax.search([("connection_id", "=", connection.id)])
         taxes_by_agora_id = {tax.agora_id: tax for tax in existing_taxes}
         if replace_existing:
             existing_taxes.unlink()
@@ -270,7 +224,7 @@ class PosAgoraTax(models.Model):
         updated_count = 0
         for values in normalized_rows:
             values.update({
-                "pos_config_id": pos_config.id,
+                "connection_id": connection.id,
                 "last_imported_at": imported_at,
             })
             existing = taxes_by_agora_id.get(values["agora_id"])

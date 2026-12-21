@@ -15,15 +15,20 @@ class TestAgoraPosConfig(TransactionCase):
         super().setUp()
         self.config = self.env["pos.config"].create({"name": "Agora test POS"})
 
+    def _create_connection(self, url="https://agora.example.test/api", token="test-secret-token"):
+        return self.env["pos.agora.connection"].create({
+            "name": "Agora test connection",
+            "api_url": url,
+            "api_token": token,
+            "company_id": self.config.company_id.id,
+        })
+
     def test_agora_configuration_is_stored_per_pos(self):
         config = self.config
         self.assertFalse(config.is_agora)
 
-        config.write({
-            "is_agora": True,
-            "agora_api_url": "https://agora.example.test/api",
-            "agora_api_token": "test-secret-token",
-        })
+        connection = self._create_connection()
+        config.write({"is_agora": True, "agora_connection_id": connection.id})
         config.invalidate_recordset()
 
         self.assertTrue(config.is_agora)
@@ -66,7 +71,7 @@ class TestAgoraPosConfig(TransactionCase):
         )
         self.assertEqual(
             set(agora_group.xpath("./field/@name")),
-            {"agora_api_url", "agora_api_token"},
+            {"agora_connection_id", "agora_api_url", "agora_api_token", "agora_terminal_ids"},
         )
         self.assertEqual(
             arch.xpath("//field[@name='agora_api_token']/@password"), ["True"]
@@ -140,19 +145,37 @@ class TestAgoraPosConfig(TransactionCase):
         self.assertTrue(arch.xpath("//field[@name='pos_config_id']"))
 
     def test_agora_connection_check_success(self):
+        connection = self._create_connection(
+            "https://agora.example.test:8984/", "secret-api-token"
+        )
         self.config.write({
             "is_agora": True,
-            "agora_api_url": "https://agora.example.test:8984/",
-            "agora_api_token": "secret-api-token",
+            "agora_connection_id": connection.id,
         })
         with patch(
-            "odoo.addons.agora_integration.models.pos_config.requests.get",
-            return_value=Mock(status_code=200),
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
+            return_value=Mock(
+                status_code=200,
+                json=lambda: {"WorkplacesSummary": [{
+                    "Id": 1,
+                    "Name": "Local",
+                    "PosGroups": [{
+                        "Id": 2,
+                        "Name": "TPV",
+                        "PointsOfSale": [{
+                            "Id": 3,
+                            "Name": "Terminal 3",
+                            "MasterID": None,
+                            "AllowCashTransactions": True,
+                        }],
+                    }],
+                }]},
+            ),
         ) as http_get:
             action = self.config.action_test_agora_connection()
 
-        self.assertEqual(action["tag"], "display_notification")
-        self.assertEqual(action["params"]["type"], "success")
+        self.assertEqual(action["type"], "ir.actions.act_window")
+        self.assertEqual(action["res_model"], "pos.agora.terminal.selection.wizard")
         http_get.assert_called_once_with(
             "https://agora.example.test:8984/api/export-master/",
             params={"filter": "WorkplacesSummary"},
@@ -165,33 +188,34 @@ class TestAgoraPosConfig(TransactionCase):
         )
 
     def test_agora_connection_check_reports_authentication_failure(self):
+        connection = self._create_connection(
+            "https://agora.example.test:8984", "invalid-api-token"
+        )
         self.config.write({
             "is_agora": True,
-            "agora_api_url": "https://agora.example.test:8984",
-            "agora_api_token": "invalid-api-token",
+            "agora_connection_id": connection.id,
         })
         with patch(
-            "odoo.addons.agora_integration.models.pos_config.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             return_value=Mock(status_code=401),
         ):
-            action = self.config.action_test_agora_connection()
-
-        self.assertEqual(action["params"]["type"], "danger")
-        self.assertIn("401", action["params"]["message"])
+            with self.assertRaisesRegex(UserError, "401"):
+                self.config.action_test_agora_connection()
 
     def test_agora_connection_check_handles_timeout(self):
+        connection = self._create_connection(
+            "https://agora.example.test:8984", "secret-api-token"
+        )
         self.config.write({
             "is_agora": True,
-            "agora_api_url": "https://agora.example.test:8984",
-            "agora_api_token": "secret-api-token",
+            "agora_connection_id": connection.id,
         })
         with patch(
-            "odoo.addons.agora_integration.models.pos_config.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             side_effect=requests.exceptions.Timeout,
         ):
-            action = self.config.action_test_agora_connection()
-
-        self.assertEqual(action["params"]["type"], "warning")
+            with self.assertRaisesRegex(UserError, "time limit"):
+                self.config.action_test_agora_connection()
 
     def test_agora_connection_check_requires_admin_and_configuration(self):
         pos_manager = self.env["res.users"].create({
@@ -213,30 +237,65 @@ class TestAgoraPosConfig(TransactionCase):
         with self.assertRaises(UserError):
             self.config.action_test_agora_connection()
 
-    def test_agora_connection_cannot_be_reused_by_another_pos(self):
-        self.config.write({
+    def test_connection_can_be_shared_by_several_odoo_pos(self):
+        connection = self._create_connection("https://agora.example.test/api/", "same-token")
+        self.config.write({"is_agora": True, "agora_connection_id": connection.id})
+        second = self.env["pos.config"].create({
+            "name": "Second Agora POS",
             "is_agora": True,
-            "agora_api_url": "https://agora.example.test/api/",
-            "agora_api_token": "same-token",
+            "agora_connection_id": connection.id,
+            "company_id": self.config.company_id.id,
         })
+        self.assertEqual(second.agora_connection_id, connection)
+
+    def test_one_agora_terminal_cannot_be_assigned_to_two_odoo_pos(self):
+        connection = self._create_connection("https://agora.example.test/api/", "same-token")
+        self.config.write({"is_agora": True, "agora_connection_id": connection.id})
+        second = self.env["pos.config"].create({
+            "name": "Second Agora POS",
+            "is_agora": True,
+            "agora_connection_id": connection.id,
+            "company_id": self.config.company_id.id,
+        })
+        terminal = self.env["pos.agora.terminal"].sudo().with_context(
+            _agora_terminal_import=True
+        ).create({
+            "connection_id": connection.id,
+            "agora_pos_id": 9,
+            "name": "Agora terminal 9",
+            "present_in_last_import": True,
+            "cash_closing_enabled": True,
+            "pos_config_id": self.config.id,
+        })
+        wizard = self.env["pos.agora.terminal.selection.wizard"].create({
+            "connection_id": connection.id,
+            "pos_config_id": second.id,
+            "terminal_ids": [(6, 0, [terminal.id])],
+        })
+        with self.assertRaisesRegex(UserError, "more than one Odoo POS"):
+            wizard.action_apply()
+
+    def test_connection_cannot_be_shared_across_companies(self):
+        connection = self._create_connection("https://agora.example.test/api/", "same-token")
+        another_company = self.env["res.company"].create({"name": "Agora second company"})
         with self.assertRaises(ValidationError):
-            self.env["pos.config"].create({
-                "name": "Duplicate Agora test POS",
-                "is_agora": True,
-                "agora_api_url": "https://AGORA.example.test/api",
-                "agora_api_token": "same-token",
-            })
+            connection.write({"company_id": another_company.id})
 
 
 @tagged("post_install", "-at_install")
 class TestAgoraTaxes(TransactionCase):
     def setUp(self):
         super().setUp()
+        self.connection = self.env["pos.agora.connection"].create({
+            "name": "Agora tax import connection",
+            "api_url": "https://agora.example.test:8984",
+            "api_token": "tax-import-token",
+            "company_id": self.env.company.id,
+        })
         self.config = self.env["pos.config"].create({
             "name": "Agora tax import POS",
             "is_agora": True,
-            "agora_api_url": "https://agora.example.test:8984",
-            "agora_api_token": "tax-import-token",
+            "agora_connection_id": self.connection.id,
         })
         self.Tax = self.env["pos.agora.tax"]
 
@@ -253,14 +312,14 @@ class TestAgoraTaxes(TransactionCase):
             "SurchargeRate": 0.052,
         }])
         with patch(
-            "odoo.addons.agora_integration.models.pos_agora_tax.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             return_value=first_response,
         ) as http_get:
             result = self.Tax.import_from_pos_config(self.config)
 
-        self.assertEqual(result, {"created": 1, "updated": 0})
+        self.assertEqual(result, {"created": 1, "updated": 0, "deleted": 0})
         imported_tax = self.Tax.search([
-            ("pos_config_id", "=", self.config.id), ("agora_id", "=", 4),
+            ("connection_id", "=", self.connection.id), ("agora_id", "=", 4),
         ])
         self.assertEqual(len(imported_tax), 1)
         self.assertEqual(imported_tax.name, "General")
@@ -287,14 +346,14 @@ class TestAgoraTaxes(TransactionCase):
             "Enabled": False,
         }])
         with patch(
-            "odoo.addons.agora_integration.models.pos_agora_tax.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             return_value=updated_response,
         ):
             result = self.Tax.import_from_pos_config(self.config)
 
-        self.assertEqual(result, {"created": 0, "updated": 1})
+        self.assertEqual(result, {"created": 0, "updated": 1, "deleted": 0})
         self.assertEqual(self.Tax.search_count([
-            ("pos_config_id", "=", self.config.id), ("agora_id", "=", 4),
+            ("connection_id", "=", self.connection.id), ("agora_id", "=", 4),
         ]), 1)
         imported_tax.invalidate_recordset()
         self.assertEqual(imported_tax.name, "General actualitzat")
@@ -316,22 +375,27 @@ class TestAgoraTaxes(TransactionCase):
             },
         ])
         with patch(
-            "odoo.addons.agora_integration.models.pos_agora_tax.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             return_value=response,
         ):
             with self.assertRaises(UserError):
                 self.Tax.import_from_pos_config(self.config)
 
         self.assertFalse(self.Tax.search([
-            ("pos_config_id", "=", self.config.id),
+            ("connection_id", "=", self.connection.id),
         ]))
 
-    def test_imported_tax_identity_includes_pos_config(self):
+    def test_imported_tax_identity_includes_connection(self):
+        other_connection = self.env["pos.agora.connection"].create({
+            "name": "Other Agora tax connection",
+            "api_url": "https://other-agora.example.test",
+            "api_token": "other-token",
+            "company_id": self.config.company_id.id,
+        })
         other_config = self.env["pos.config"].create({
             "name": "Other Agora tax import POS",
             "is_agora": True,
-            "agora_api_url": "https://other-agora.example.test",
-            "agora_api_token": "other-token",
+            "agora_connection_id": other_connection.id,
         })
         common_values = {
             "agora_id": 1,
@@ -339,14 +403,14 @@ class TestAgoraTaxes(TransactionCase):
             "vat_rate": 0.0,
             "surcharge_rate": 0.0,
         }
-        first = self.Tax.create({**common_values, "pos_config_id": self.config.id})
-        second = self.Tax.create({**common_values, "pos_config_id": other_config.id})
+        first = self.Tax.create({**common_values, "connection_id": self.connection.id})
+        second = self.Tax.create({**common_values, "connection_id": other_connection.id})
         self.assertNotEqual(first, second)
         self.assertEqual(first.agora_id, second.agora_id)
 
     def test_mapping_uses_company_sales_taxes_and_reports_completion(self):
         imported_tax = self.Tax.create({
-            "pos_config_id": self.config.id,
+            "connection_id": self.connection.id,
             "agora_id": 2,
             "name": "Reduced",
             "vat_rate": 0.10,
@@ -402,7 +466,7 @@ class TestAgoraTaxes(TransactionCase):
         restricted_config = self.config.with_user(pos_manager)
         self.assertFalse(restricted_config.fields_get(["agora_api_token"]))
         with patch(
-            "odoo.addons.agora_integration.models.pos_agora_tax.requests.get",
+            "odoo.addons.agora_integration.models.pos_agora_connection.requests.get",
             return_value=self._mock_response([]),
         ):
             result = self.Tax.with_user(pos_manager).import_from_pos_config(

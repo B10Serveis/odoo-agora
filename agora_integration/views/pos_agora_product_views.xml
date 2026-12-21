@@ -21,7 +21,7 @@
                 <field name="is_deleted" invisible="1"/>
                 <field name="is_menu" invisible="1"/>
                 <field name="saleable_as_main" invisible="1"/>
-                <field name="pos_config_id" readonly="1"/>
+                <field name="connection_id" readonly="1"/>
                 <field name="agora_id" string="Agora ID" readonly="1"/>
                 <field name="name" readonly="1"/>
                 <field name="plu" readonly="1" optional="hide"/>
@@ -67,7 +67,7 @@
                         <group string="Agora Data">
                             <field name="company_id" invisible="1"/>
                             <field name="is_deleted" invisible="1"/>
-                            <field name="pos_config_id"/>
+                            <field name="connection_id"/>
                             <field name="agora_id"/>
                             <field name="plu"/>
                             <field name="barcode"/>
@@ -127,7 +127,7 @@
                 <field name="agora_id"/>
                 <field name="plu"/>
                 <field name="barcode"/>
-                <field name="pos_config_id"/>
+                <field name="connection_id"/>
                 <field name="product_id"/>
                 <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
@@ -140,8 +140,8 @@
                 <filter name="unsupported" string="With Variants or Formats"
                         domain="['|', ('has_sizes_or_colors', '=', True), ('has_additional_formats', '=', True)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_by_pos_config" string="Point of Sale"
-                            context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_by_connection" string="Agora Connection"
+                            context="{'group_by': 'connection_id'}"/>
                     <filter name="group_by_mapping_status" string="Mapping Status"
                             context="{'group_by': 'mapping_status'}"/>
                     <filter name="group_by_family" string="Agora Family"
@@ -156,6 +156,6 @@
         <field name="res_model">pos.agora.product</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_product_search"/>
-        <field name="context">{'search_default_group_by_pos_config': 1}</field>
+        <field name="context">{'search_default_group_by_connection': 1}</field>
     </record>
 </odoo>
