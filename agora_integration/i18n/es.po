@@ -3246,3 +3246,40 @@ msgstr "Crear artículos pendientes en Odoo"
 #: code:addons/agora_integration/views/pos_agora_product_views.xml:0
 msgid "Synchronize All Articles"
 msgstr "Sincronizar todos los artículos"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Agora POS Terminal"
+msgstr "Terminal TPV de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+#: code:addons/agora_integration/views/pos_agora_closeout_views.xml:0
+msgid "Agora Terminal"
+msgstr "Terminal de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Terminal Name"
+msgstr "Nombre del terminal"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Workplace Name"
+msgstr "Nombre del local"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Last Refreshed"
+msgstr "Última actualización"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Terminal %(id)s"
+msgstr "Terminal %(id)s"

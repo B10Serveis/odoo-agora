@@ -23,7 +23,8 @@ class PosAgoraCloseout(models.Model):
     _rec_name = "name"
 
     _AGORA_DATA_FIELDS = {
-        "pos_config_id", "agora_id", "pos_id", "workplace_id", "business_day",
+        "pos_config_id", "agora_id", "pos_id", "terminal_lookup_id",
+        "workplace_id", "business_day",
         "initial_amount", "expected_end_amount", "actual_end_amount", "incident",
         "open_datetime", "close_datetime", "opener_user_id", "closer_user_id",
         "verification_code", "source_payload", "last_imported_at", "balance_ids",
@@ -41,6 +42,10 @@ class PosAgoraCloseout(models.Model):
     agora_id = fields.Integer(string="Agora Closeout ID", required=True, readonly=True)
     name = fields.Char(string="Name", compute="_compute_name", store=True)
     pos_id = fields.Integer(string="Agora Terminal ID", required=True, readonly=True)
+    terminal_lookup_id = fields.Many2one(
+        "pos.agora.terminal.lookup", string="Agora Terminal", readonly=True,
+        ondelete="set null", check_company=True, index=True,
+    )
     workplace_id = fields.Integer(string="Agora Workplace ID", required=True, readonly=True)
     business_day = fields.Date(string="Business Day", required=True, readonly=True, index=True)
     initial_amount = fields.Monetary(
@@ -105,12 +110,14 @@ class PosAgoraCloseout(models.Model):
         ),
     ]
 
-    @api.depends("pos_config_id", "pos_id", "business_day", "agora_id")
+    @api.depends(
+        "pos_config_id", "pos_id", "terminal_lookup_id.name", "business_day", "agora_id",
+    )
     def _compute_name(self):
         for closeout in self:
             closeout.name = _("%(pos)s / terminal %(terminal)s / closeout %(id)s / %(day)s") % {
                 "pos": closeout.pos_config_id.display_name or "",
-                "terminal": closeout.pos_id or "",
+                "terminal": closeout.terminal_lookup_id.name or closeout.pos_id or "",
                 "id": closeout.agora_id or "",
                 "day": fields.Date.to_string(closeout.business_day) if closeout.business_day else "",
             }
@@ -135,6 +142,18 @@ class PosAgoraCloseout(models.Model):
         for closeout in self:
             if closeout.pos_config_id and not closeout.pos_config_id.is_agora:
                 raise ValidationError(_("Closeouts must belong to a POS configured for Agora."))
+
+    @api.constrains("pos_config_id", "pos_id", "terminal_lookup_id")
+    def _check_terminal_lookup(self):
+        for closeout in self:
+            terminal = closeout.terminal_lookup_id
+            if terminal and (
+                terminal.pos_config_id != closeout.pos_config_id
+                or terminal.agora_pos_id != closeout.pos_id
+            ):
+                raise ValidationError(_(
+                    "The linked Agora terminal must match the closeout connection and terminal ID."
+                ))
 
     def write(self, values):
         if (
@@ -214,6 +233,38 @@ class PosAgoraCloseout(models.Model):
         return int(number)
 
     @api.model
+    def _refresh_terminal_catalog(self, pos_config):
+        """Refresh human-readable terminal data without blocking financial imports."""
+        terminal_model = self.env["pos.agora.terminal.lookup"].sudo()
+        imported = 0
+        try:
+            payload = self._agora_get_json(
+                pos_config, "/api/export-master/", {"filter": "WorkplacesSummary"},
+            )
+            imported = terminal_model._sync_workplaces_summary(
+                pos_config, payload,
+            )
+        except (UserError, ValidationError, TypeError, ValueError) as error:
+            _logger.warning(
+                "Could not refresh Agora terminal names for POS %s; continuing the import: %s",
+                pos_config.display_name,
+                error,
+            )
+
+        # Existing closeouts may predate the terminal catalog. Link them to the
+        # cached name when available, or create an ID-based fallback otherwise.
+        closeouts = self.sudo().search([
+            ("pos_config_id", "=", pos_config.id),
+            ("terminal_lookup_id", "=", False),
+        ])
+        for closeout in closeouts:
+            terminal = terminal_model._get_or_create(pos_config, closeout.pos_id)
+            closeout.with_context(_agora_closeout_import=True).write({
+                "terminal_lookup_id": terminal.id,
+            })
+        return imported
+
+    @api.model
     def _boolean(self, value, label):
         if isinstance(value, bool):
             return value
@@ -258,11 +309,18 @@ class PosAgoraCloseout(models.Model):
             }))
 
         open_datetime = parse_agora_datetime(row.get("OpenDate"))
+        closeout_id = self._positive_integer(row.get("Id"), "Id")
+        pos_id = self._positive_integer(row.get("PosId"), "PosId")
+        workplace_id = self._positive_integer(row.get("WorkplaceId"), "WorkplaceId")
+        terminal = self.env["pos.agora.terminal.lookup"].sudo()._get_or_create(
+            pos_config, pos_id,
+        )
         return {
             "pos_config_id": pos_config.id,
-            "agora_id": self._positive_integer(row.get("Id"), "Id"),
-            "pos_id": self._positive_integer(row.get("PosId"), "PosId"),
-            "workplace_id": self._positive_integer(row.get("WorkplaceId"), "WorkplaceId"),
+            "agora_id": closeout_id,
+            "pos_id": pos_id,
+            "terminal_lookup_id": terminal.id,
+            "workplace_id": workplace_id,
             "business_day": business_day,
             "initial_amount": self._number(row.get("InitialAmount"), "InitialAmount", 0.0),
             "expected_end_amount": self._number(row.get("ExpectedEndAmount"), "ExpectedEndAmount", 0.0),
@@ -291,6 +349,7 @@ class PosAgoraCloseout(models.Model):
         if not business_day:
             raise UserError(_("Select a valid business day."))
 
+        self._refresh_terminal_catalog(pos_config)
         payload = self._agora_get_json(pos_config, "/api/export/", {
             "business-day": fields.Date.to_string(business_day),
             "filter": "PosCloseOuts",
@@ -355,6 +414,7 @@ class PosAgoraCloseout(models.Model):
         self.ensure_one()
         if not self.close_datetime:
             raise UserError(_("Only a closed Agora POS session can be imported."))
+        self._refresh_terminal_catalog(self.pos_config_id)
         payload = self._agora_get_json(self.pos_config_id, "/api/export/", {
             "business-day": fields.Date.to_string(self.business_day),
             "filter": "Invoices",
@@ -374,6 +434,8 @@ class PosAgoraCloseout(models.Model):
                 continue
             source_pos = row.get("Pos") or {}
             source_workplace = row.get("Workplace") or {}
+            if not isinstance(source_pos, dict) or not isinstance(source_workplace, dict):
+                continue
             try:
                 pos_id = self._positive_integer(source_pos.get("Id"), "Pos.Id")
                 workplace_id = self._positive_integer(source_workplace.get("Id"), "Workplace.Id")
@@ -382,6 +444,13 @@ class PosAgoraCloseout(models.Model):
                 # Without source location/date fields an invoice cannot safely
                 # be assigned to a specific terminal closeout.
                 continue
+            self.env["pos.agora.terminal.lookup"].sudo()._get_or_create(
+                self.pos_config_id,
+                pos_id,
+                name=source_pos.get("Name"),
+                workplace_id=workplace_id,
+                workplace_name=source_workplace.get("Name"),
+            )
             if pos_id != self.pos_id or workplace_id != self.workplace_id or row_day != self.business_day:
                 continue
             try:
@@ -718,6 +787,10 @@ class PosAgoraTicket(models.Model):
     business_day = fields.Date(string="Business Day", required=True, readonly=True)
     invoice_datetime = fields.Datetime(string="Invoice Date", readonly=True, index=True)
     pos_id = fields.Integer(string="Agora Terminal ID", readonly=True)
+    terminal_lookup_id = fields.Many2one(
+        related="closeout_id.terminal_lookup_id", string="Agora Terminal",
+        store=True, readonly=True,
+    )
     workplace_id = fields.Integer(string="Agora Workplace ID", readonly=True)
     total_amount = fields.Monetary(string="Agora Gross Total", currency_field="currency_id", readonly=True)
     tax_amount = fields.Monetary(string="Agora Tax Total", currency_field="currency_id", readonly=True)

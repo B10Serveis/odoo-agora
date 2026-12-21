@@ -3234,3 +3234,40 @@ msgstr "Crear articles pendents a Odoo"
 #: code:addons/agora_integration/views/pos_agora_product_views.xml:0
 msgid "Synchronize All Articles"
 msgstr "Sincronitzar tots els articles"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Agora POS Terminal"
+msgstr "Terminal TPV d'Àgora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+#: code:addons/agora_integration/views/pos_agora_closeout_views.xml:0
+msgid "Agora Terminal"
+msgstr "Terminal d'Àgora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Terminal Name"
+msgstr "Nom del terminal"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Workplace Name"
+msgstr "Nom del local"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Last Refreshed"
+msgstr "Última actualització"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
+msgid "Terminal %(id)s"
+msgstr "Terminal %(id)s"
