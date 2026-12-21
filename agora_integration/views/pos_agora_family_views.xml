@@ -12,7 +12,7 @@
                 <field name="company_id" invisible="1"/>
                 <field name="is_deleted" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" readonly="1"/>
                 <field name="parent_family_id" string="Parent Family" readonly="1"/>
                 <field name="button_text" optional="hide" readonly="1"/>

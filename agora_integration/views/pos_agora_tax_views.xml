@@ -11,7 +11,7 @@
                   decoration-warning="mapping_status != 'mapped'">
                 <field name="company_id" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" string="Agora Tax" readonly="1"/>
                 <field name="vat_rate" string="Agora VAT" widget="percentage" readonly="1"/>
                 <field name="surcharge_rate" string="Agora Surcharge" widget="percentage" readonly="1"/>

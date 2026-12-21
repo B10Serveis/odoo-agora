@@ -9,10 +9,10 @@
                     <field name="pos_config_id"
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
-                    <div class="text-muted">
-                        Select the Agora point of sale to retrieve or update products and synchronize existing mappings.
-                    </div>
                 </group>
+                <div class="text-muted mb-3">
+                    Select the Agora point of sale to retrieve or update products and synchronize existing mappings.
+                </div>
                 <footer>
                     <button name="action_view_products" type="object"
                             string="View Mapping" class="btn-secondary"

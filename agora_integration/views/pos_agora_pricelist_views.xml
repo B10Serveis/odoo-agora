@@ -13,7 +13,7 @@
                 <field name="company_currency_id" invisible="1"/>
                 <field name="is_deleted" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" readonly="1"/>
                 <field name="vat_included" readonly="1"/>
                 <field name="deletion_date" optional="hide" readonly="1"/>

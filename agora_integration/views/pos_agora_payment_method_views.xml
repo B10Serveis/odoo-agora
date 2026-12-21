@@ -14,7 +14,7 @@
                 <field name="is_default_cash" invisible="1"/>
                 <field name="is_synthetic" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" string="Agora Method" readonly="1"/>
                 <field name="give_change" optional="hide" readonly="1"/>
                 <field name="include_in_balance" optional="hide" readonly="1"/>

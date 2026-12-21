@@ -10,10 +10,10 @@
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
                     <field name="business_day"/>
-                    <div class="text-muted">
-                        Imports closed Agora sessions for this business day. Open sessions are ignored.
-                    </div>
                 </group>
+                <div class="text-muted mb-3">
+                    Imports closed Agora sessions for this business day. Open sessions are ignored.
+                </div>
                 <footer>
                     <button name="action_import_closeouts" type="object"
                             string="Import / Update" class="btn-primary"

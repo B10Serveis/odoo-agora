@@ -22,7 +22,7 @@
                 <field name="is_menu" invisible="1"/>
                 <field name="saleable_as_main" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
-                <field name="agora_id" string="Agora ID" readonly="1"/>
+                <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" readonly="1"/>
                 <field name="plu" readonly="1" optional="hide"/>
                 <field name="barcode" readonly="1"/>
@@ -68,15 +68,9 @@
                             <field name="company_id" invisible="1"/>
                             <field name="is_deleted" invisible="1"/>
                             <field name="pos_config_id"/>
-                            <field name="agora_id"/>
-                            <field name="plu"/>
                             <field name="barcode"/>
-                            <field name="barcode_resolution"/>
-                            <field name="agora_family_id"/>
                             <field name="family_id"/>
-                            <field name="agora_tax_id"/>
                             <field name="tax_id"/>
-                            <field name="base_sale_format_id"/>
                             <field name="saleable_as_main"/>
                             <field name="is_sold_by_weight"/>
                             <field name="stock_control_mode_known" invisible="1"/>
@@ -87,30 +81,26 @@
                             <field name="has_sizes_or_colors"/>
                             <field name="has_additional_formats"/>
                             <field name="deletion_date"/>
-                            <field name="last_imported_at"/>
                         </group>
                         <group string="Odoo Mapping">
                             <field name="product_id" options="{'no_create': True}"/>
                             <field name="mapping_status" readonly="1"/>
                             <field name="sync_warnings" readonly="1" attrs="{'invisible': [('sync_warnings', '=', False)]}"/>
+                            <field name="last_imported_at"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Prices by Pricelist">
                             <field name="price_ids" readonly="1">
                                 <tree create="false" edit="false" delete="false">
-                                    <field name="agora_pricelist_id" string="Agora Pricelist ID"/>
                                     <field name="pricelist_id"/>
                                     <field name="odoo_pricelist_id"/>
                                     <field name="main_price"/>
-                                    <field name="price_is_manual"/>
-                                    <field name="odoo_pricelist_item_id"/>
-                                    <field name="mapping_status"/>
+                                    <field name="price_is_manual" optional="hide"/>
+                                    <field name="odoo_pricelist_item_id" optional="hide"/>
+                                    <field name="mapping_status" optional="hide"/>
                                 </tree>
                             </field>
-                        </page>
-                        <page string="Received Barcodes">
-                            <field name="barcode_values_json" readonly="1" nolabel="1"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -166,7 +156,7 @@
                               decoration-warning="mapping_status == 'pending'">
                             <field name="is_deleted" invisible="1"/>
                             <field name="pos_config_id"/>
-                            <field name="agora_id" string="Agora ID"/>
+                            <field name="agora_id" string="Agora ID" optional="hide"/>
                             <field name="name" string="Agora Product"/>
                             <field name="plu" optional="hide"/>
                             <field name="barcode"/>

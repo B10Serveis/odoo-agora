@@ -9,11 +9,11 @@
                     <field name="pos_config_id"
                            domain="[('is_agora', '=', True)]"
                            options="{'no_create': True}"/>
-                    <div class="text-muted">
-                        Import deletes this POS's local records and mappings before reloading them.
-                        Update keeps existing mappings and removes families no longer in the Agora catalog.
-                    </div>
                 </group>
+                <div class="text-muted mb-3">
+                    Import deletes this POS's local records and mappings before reloading them.
+                    Update keeps existing mappings and removes families no longer in the Agora catalog.
+                </div>
                 <footer>
                     <button name="action_view_families" type="object"
                             string="View Mapping" class="btn-secondary"
