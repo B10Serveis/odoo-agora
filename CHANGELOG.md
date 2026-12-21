@@ -29,6 +29,7 @@
 - Si cap tarifa d'Àgora té un preu fix per a un article, no es crea cap regla de preu a Odoo ni es mostra un avís de sincronització. Un preu explícit de zero crea una regla d'Odoo amb preu zero.
 - Donar de baixa un producte a Àgora no provoca que s'esborri ni es modifiqui el producte d'Odoo; l'eliminació manual d'un registre importat només es permet si no està vinculat a un producte d'Odoo.
 - Afegides accions massives per crear a Odoo els articles encara no vinculats i sincronitzar els articles vinculats des de la pantalla de mapatge.
+- Mostrar a la fitxa dels productes d'Àgora si estan vinculats.
 
 ### Vendes i sessions de caixa
 

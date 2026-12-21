@@ -151,6 +151,44 @@
         </field>
     </record>
 
+    <record id="product_template_form_view_agora" model="ir.ui.view">
+        <field name="name">product.template.form.agora</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="agora_product_info" string="Agora Product"
+                      groups="point_of_sale.group_pos_manager,base.group_system"
+                      attrs="{'invisible': [('agora_product_ids', '=', False)]}">
+                    <field name="agora_product_ids" nolabel="1" readonly="1">
+                        <tree string="Agora Products" create="false" edit="false" delete="false"
+                              decoration-muted="is_deleted"
+                              decoration-warning="mapping_status == 'pending'">
+                            <field name="is_deleted" invisible="1"/>
+                            <field name="pos_config_id"/>
+                            <field name="agora_id" string="Agora ID"/>
+                            <field name="name" string="Agora Product"/>
+                            <field name="plu" optional="hide"/>
+                            <field name="barcode"/>
+                            <field name="family_id"/>
+                            <field name="tax_id"/>
+                            <field name="stock_control_mode_known" invisible="1"/>
+                            <field name="stock_control_mode" optional="hide"
+                                   attrs="{'invisible': [('stock_control_mode_known', '=', False)]}"/>
+                            <field name="stock_controlled" optional="hide"/>
+                            <field name="is_sold_by_weight" optional="hide"/>
+                            <field name="has_sizes_or_colors" optional="hide"/>
+                            <field name="has_additional_formats" optional="hide"/>
+                            <field name="mapping_status"/>
+                            <field name="sync_warnings" optional="hide"/>
+                            <field name="last_imported_at" optional="hide"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
     <record id="action_pos_agora_product" model="ir.actions.act_window">
         <field name="name">Agora Products</field>
         <field name="res_model">pos.agora.product</field>

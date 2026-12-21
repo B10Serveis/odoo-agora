@@ -11,9 +11,8 @@ Tasques completades durant el cicle de desenvolupament actual
 
 Versió 16.0.1.0.0
 
-* Mostrar a la fitxa dels productes d'Àgora si estan vinculats.
+
 * Polir la interfície (logotip, ajudes en pantalla, etc.).
-* Afegir suport per a múltiples terminals.
 * Afegir fitxers de proves.
 
 Versió 16.0.2.0.0
