@@ -274,12 +274,14 @@ class PosAgoraProduct(models.Model):
             warnings.append(_("Agora menus are not supported in this version."))
         if not self.saleable_as_main:
             warnings.append(_("This product cannot be sold as a main product in Agora."))
+        has_any_fixed_price = any(not price.price_is_manual for price in self.price_ids)
         for price in self.price_ids:
             if price.price_is_manual:
-                warnings.append(_(
-                    "Agora pricelist %(id)s requires entering the price at the point of sale.",
-                    id=price.agora_pricelist_id,
-                ))
+                if has_any_fixed_price:
+                    warnings.append(_(
+                        "Agora pricelist %(id)s requires entering the price at the point of sale.",
+                        id=price.agora_pricelist_id,
+                    ))
             elif not price.pricelist_id or not price.pricelist_id.odoo_pricelist_id:
                 warnings.append(_(
                     "Map Agora pricelist %(id)s to an Odoo pricelist.",
@@ -1175,6 +1177,8 @@ class PosAgoraProductPrice(models.Model):
     def _get_odoo_fixed_price(self, product, taxes, currency):
         self.ensure_one()
         source_price = self.main_price
+        if source_price == 0.0:
+            return 0.0
         if not taxes:
             return source_price
         target_total = "total_included" if self.pricelist_id.vat_included else "total_excluded"
