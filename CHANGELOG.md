@@ -2,51 +2,51 @@
 
 ## 1.0.1.0.0
 
-### Agora Configuration
+### Configuració d'Àgora
 
-- Created an installable Odoo 16 module with a dependency on `point_of_sale`.
-- Added a flag to identify an Agora POS and API URL and token fields, visible only to administrators.
-- Added API connection testing and validation to prevent assigning the same Agora connection to more than one POS.
-- Hid standard POS options on Agora POS configurations while keeping Odoo payment methods available for mappings.
-- Hid and disabled opening or closing Agora POS sessions from Odoo; import sessions are controlled by the integration.
+- Creat un mòdul instal·lable per a Odoo 16 amb dependència de `point_of_sale`.
+- Afegida una opció per identificar un TPV d'Àgora i els camps de l'URL de l'API i del token, visibles només per als administradors.
+- Afegida la comprovació de connexió amb l'API i la validació perquè una mateixa connexió d'Àgora no es pugui assignar a més d'un TPV.
+- Ocultes les opcions estàndard dels TPV d'Àgora, mantenint disponibles les formes de pagament d'Odoo per vincular-les.
+- Ocultada i desactivada l'obertura i el tancament de sessions del TPV d'Àgora des d'Odoo; la integració gestiona les sessions d'importació.
 
-### Imports and mappings
+### Importacions i vinculacions
 
-- Added import and mapping of Agora taxes to Odoo sales taxes, including VAT and the equivalence surcharge.
-- Added import of families and mapping to Odoo POS categories, with an option to create categories and preserve family hierarchy.
-- Added import of pricelists and mapping to Odoo pricelists, with currency validation and preservation of whether Agora prices include VAT.
-- Added the “Import” and “Update” flows for tax, family, and pricelist catalogs. Import resets local records and mappings; Update applies Agora changes and preserves mappings for records that still exist.
-- Added import of payment methods and one-to-one mapping to Odoo methods enabled on the same POS. The fixed “1 – Cash” method is included if the API omits it. Update preserves mappings and flags methods no longer returned by Agora for review.
-- Added a wizard to create and map an Odoo payment method, with payment type and journal selection where applicable.
+- Afegida la importació d'impostos d'Àgora i la seva vinculació amb els impostos de venda d'Odoo, incloent-hi l'IVA i el recàrrec d'equivalència.
+- Afegida la importació de famílies i la seva vinculació amb les categories del TPV d'Odoo, amb l'opció de crear categories i mantenir la jerarquia de famílies.
+- Afegida la importació de tarifes i la seva vinculació amb les llistes de preus d'Odoo, validant-ne la moneda i conservant si els preus d'Àgora inclouen l'IVA.
+- Afegits els fluxos «Importar» i «Actualitzar» per als catàlegs d'impostos, famílies i tarifes. «Importar» reinicia els registres i les vinculacions locals; «Actualitzar» aplica els canvis d'Àgora i conserva les vinculacions dels registres que encara existeixen.
+- Afegida la importació de formes de pagament i la seva vinculació un a un amb les formes d'Odoo habilitades al mateix TPV. S'hi inclou la forma fixa «1 – Efectiu» si l'API no la retorna. «Actualitzar» conserva les vinculacions i marca per revisar les formes que Àgora ja no retorna.
+- Afegit un assistent per crear i vincular una forma de pagament d'Odoo, amb la tria del tipus i del diari quan correspongui.
 
-### Products
+### Productes
 
-- Added import of Agora products and mapping to Odoo products, with an option to create a product if it does not exist.
-- Products are handled as simple products with one variant. Sizes, colors, additional formats, and menus are identified as unsupported cases.
-- Imported family and tax data are linked to the product; only the Odoo VAT tax is assigned to product taxes. The equivalence surcharge is used when calculating pricelist prices.
-- Applied the `StockControlMode` rule: value 0 creates a consumable, while other values create a storable product. If Agora omits the field, an existing product type is left unchanged and a new product is created as a consumable.
-- Added synchronization of imported prices with mapped Odoo pricelists. Products without an Agora price can be imported without a price or pricelist and are not left pending for that reason.
-- Products archived in Agora do not cause the Odoo product to be deleted or modified; manually deleting an imported record is limited to products without an Odoo mapping.
+- Afegida la importació de productes d'Àgora i la seva vinculació amb productes d'Odoo, amb l'opció de crear el producte si encara no existeix.
+- Els productes es gestionen com a productes simples amb una sola variant. Les talles, els colors, els formats addicionals i els menús s'identifiquen com a casos no gestionats.
+- Les dades importades de família i impost s'associen al producte; només l'IVA d'Odoo s'assigna als impostos del producte. El recàrrec d'equivalència s'utilitza per calcular els preus de les tarifes.
+- Aplicada la regla de `StockControlMode`: el valor 0 crea un consumible i els altres valors creen un producte emmagatzemable. Si Àgora no retorna aquest camp, es conserva el tipus d'un producte existent i un producte nou es crea com a consumible.
+- Afegida la sincronització dels preus importats amb les llistes de preus d'Odoo vinculades. Els productes sense preu a Àgora es poden importar sense preu ni tarifa i no queden pendents per aquest motiu.
+- Donar de baixa un producte a Àgora no provoca que s'esborri ni es modifiqui el producte d'Odoo; l'eliminació manual d'un registre importat només es permet si no està vinculat a un producte d'Odoo.
 
-### Sales and cash register sessions
+### Vendes i sessions de caixa
 
-- Added import and update of closed Agora POS closeouts, including opening, expected, and actual balances by payment method.
-- Added staging and import of simplified invoices and simplified refunds as native Odoo POS orders, with source invoice references and idempotent retry handling.
-- Added one Odoo import session per Agora closeout. These sessions post on the Agora business day and do not create stock moves or cash difference entries from the source closeout balances.
-- Applied the equivalence surcharge only when the invoice customer has `Customer.ApplySurcharge` enabled; the tax's `SurchargeRate` alone does not mean the surcharge was charged.
-- Created imported orders in draft and transitioned them to paid with Odoo's native payment validation, after ensuring the POS order sequences exist.
-- Imported Agora preparation notes and add-ons as comments on the main POS order line. Add-on amounts and taxes use the main product line until separate add-on product lines are implemented in a later version.
-- Added validation for product, VAT, surcharge, and payment method mappings. Unsupported invoice contents remain visible with an error and do not create a partial Odoo order.
-- Notify Agora when invoices have been imported successfully; retries include documents already marked processed so a failed local transaction can be recovered.
-- Standard invoices and refunds remain outside this import and are planned for a later version.
+- Afegida la importació i l'actualització de tancaments de TPV d'Àgora, incloent-hi els saldos inicials, previstos i reals per forma de pagament.
+- Afegida la preparació i importació de factures simplificades i abonaments simplificats com a comandes natives del TPV d'Odoo, amb referències a la factura d'origen i gestió de reintents idempotents.
+- Afegida una sessió d'importació d'Odoo per cada tancament d'Àgora. Les sessions es registren amb la data de negoci d'Àgora i no generen moviments d'estoc ni apunts de diferències de caixa a partir dels saldos del tancament d'origen.
+- Aplicat el recàrrec d'equivalència només si el camp `Customer.ApplySurcharge` del client de la factura està activat; el camp `SurchargeRate` de l'impost, per si sol, no indica que s'hagi aplicat el recàrrec.
+- Les comandes importades es creen en esborrany i es marquen com a pagades mitjançant la validació de pagament nativa d'Odoo, després de comprovar que existeixen les seqüències de comandes del TPV.
+- Importades les notes de preparació i els afegits d'Àgora com a comentaris a la línia principal de la comanda del TPV. Fins que en una versió futura s'implementin línies separades per als afegits, els seus imports i impostos s'inclouen a la línia del producte principal.
+- Afegides validacions de les vinculacions de productes, IVA, recàrrec i formes de pagament. El contingut no admès de les factures continua visible amb un error i no crea una comanda parcial a Odoo.
+- S'informa Àgora quan les factures s'han importat correctament. Els reintents també inclouen documents ja marcats com a processats per poder recuperar una transacció local fallida.
+- La importació de factures ordinàries i abonaments encara no està inclosa i es preveu per a una versió futura.
 
-### Validation and tests
+### Validacions i proves
 
-- Added access, company, and mapping consistency validations for catalogs.
-- Added tests for Agora POS configuration and connection testing.
+- Afegides validacions d'accés, empresa i coherència de les vinculacions dels catàlegs.
+- Afegides proves de configuració del TPV d'Àgora i de comprovació de connexió.
 
-### Documentation and localization
+### Documentació i localització
 
-- Added a brief English module overview to the README and kept the roadmap and changelog in English.
-- Set English as the source language and added Catalan and Spanish translation catalogs.
-- Added the Odoo 16 PO metadata and source references required to load Catalan and Spanish translations in the web client.
+- Afegida una introducció breu del mòdul al README; el README, el full de ruta i el registre de canvis es mantenen en català.
+- Establert l'anglès com a idioma original del programari i afegits els catàlegs de traducció al català i al castellà.
+- Afegides les metadades i les referències de codi requerides per Odoo 16 per carregar les traduccions al català i al castellà al client web.

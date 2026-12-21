@@ -1,3 +1,3 @@
-# Agora POS Integration
+# Integració del TPV amb Àgora
 
-Odoo 16 module that connects a point of sale to Agora. It lets you configure the Agora API connection and import catalogs and products, mapping them to Odoo records.
+Mòdul per a Odoo 16 que connecta un terminal de punt de venda (TPV) amb Àgora. Permet configurar la connexió amb l'API d'Àgora i importar catàlegs i productes, associant-los als registres d'Odoo.

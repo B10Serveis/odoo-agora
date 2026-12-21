@@ -1,32 +1,32 @@
-Completed in the current development cycle
+Tasques completades durant el cicle de desenvolupament actual
 
-* Import closed Agora cash register sessions and their payment balances.
-* Import simplified invoices and refunds as native Odoo POS orders.
-* Link imported orders to one Odoo session per Agora closeout and close it after import.
-* Apply the equivalence surcharge only when Agora marks the invoice customer with `ApplySurcharge`.
-* Create imported orders as drafts and mark them paid through Odoo's native payment flow; restore missing POS order sequences when needed.
-* Hide and block manual opening and closing of Agora POS sessions from Odoo while allowing the integration to manage import sessions.
-* Import preparation notes and add-ons as comments on the main POS order line, keeping add-on amounts combined with the main product for now.
+* Importar els tancaments de caixa d'Àgora i els saldos de les formes de pagament.
+* Importar factures simplificades i abonaments com a comandes natives del TPV d'Odoo.
+* Vincular les comandes importades a una sessió d'Odoo per cada tancament d'Àgora i tancar-la després de la importació.
+* Aplicar el recàrrec d'equivalència només quan Àgora indica `ApplySurcharge` al client de la factura.
+* Crear les comandes importades com a esborranys i marcar-les com a pagades mitjançant el flux de pagament natiu d'Odoo; restaurar les seqüències de comandes del TPV quan faltin.
+* Ocultar i bloquejar l'obertura i el tancament manuals de les sessions del TPV d'Àgora des d'Odoo, i permetre que la integració gestioni les sessions d'importació.
+* Importar les notes de preparació i els afegits com a comentaris a la línia principal de la comanda del TPV, mantenint de moment els imports dels afegits integrats al producte principal.
 
-Version 16.0.1.0.0
+Versió 16.0.1.0.0
 
-* Poder Crear articles massivament
-* Mostrar informació a la fitxa dels productes de agora si estan mapejats.
-* UI polish (logo, on-screen help, etc.)
-* Support for multiple terminals
-* Test files
+* Crear articles massivament.
+* Mostrar a la fitxa dels productes d'Àgora si estan vinculats.
+* Polir la interfície (logotip, ajudes en pantalla, etc.).
+* Afegir suport per a múltiples terminals.
+* Afegir fitxers de proves.
 
-Version 16.0.2.0.0
+Versió 16.0.2.0.0
 
-* Manage product sizes, formats, add-ons, etc.
-* Import add-ons as separate Odoo POS product lines, preserving each add-on's product and tax identity.
-* Product export
-* Import customers and contacts
-* Invoice import
-* Customer export
+* Gestionar les talles, els formats i els afegits dels articles.
+* Importar els afegits com a línies independents de comanda del TPV d'Odoo, conservant la identitat del producte i dels impostos de cada afegit.
+* Exportar productes.
+* Importar clients i contactes.
+* Importar factures.
+* Exportar clients.
 
-Version 16.0.3.0.0
+Versió 16.0.3.0.0
 
-* ACMS integration
-* B10-PMS integration
-* Inventory management
+* Integrar amb ACMS.
+* Integrar amb B10-PMS.
+* Gestionar l'estoc.
