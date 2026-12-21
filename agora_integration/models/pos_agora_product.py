@@ -936,6 +936,99 @@ class PosAgoraProduct(models.Model):
             },
         }
 
+    def _get_products_for_bulk_action(self):
+        self._check_manager_access()
+        configs = self.mapped("pos_config_id")
+        if len(configs) > 1:
+            raise UserError(_("Bulk product actions can only run for one Agora point of sale."))
+        config = configs[:1]
+        if not config:
+            config_id = self.env.context.get("default_pos_config_id")
+            config = self.env["pos.config"].browse(config_id).exists() if config_id else config
+        if not config or not config.is_agora:
+            raise UserError(_("Open the product mapping for an Agora point of sale first."))
+        return self.search([("pos_config_id", "=", config.id)])
+
+    def _bulk_product_action_notification(self, title, summary, issues):
+        shown_issues = issues[:10]
+        message = summary
+        if shown_issues:
+            message += "\n" + "\n".join(shown_issues)
+        if len(issues) > len(shown_issues):
+            message += "\n" + _(
+                "And %(count)s more issues; review the mapping list for details.",
+                count=len(issues) - len(shown_issues),
+            )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": title,
+                "message": message,
+                "type": "warning" if issues else "success",
+                "sticky": bool(issues),
+                "next": {"type": "ir.actions.client", "tag": "reload"},
+            },
+        }
+
+    def action_create_missing_odoo_products(self):
+        records = self._get_products_for_bulk_action()
+        candidates = records.filtered(
+            lambda record: not record.product_id
+            and not record.is_deleted
+            and not record.is_menu
+            and record.saleable_as_main
+        )
+        skipped = len(records) - len(candidates)
+        created = 0
+        failed = 0
+        issues = []
+        for record in candidates:
+            try:
+                with self.env.cr.savepoint():
+                    record.action_create_odoo_product()
+                    warnings = record._get_sync_warnings()
+                created += 1
+                if warnings:
+                    issues.append("%s: %s" % (record.display_name, "; ".join(warnings)))
+            except Exception as error:
+                failed += 1
+                issues.append("%s: %s" % (record.display_name, error))
+        if skipped:
+            issues.insert(0, _("Skipped %(count)s existing, archived, or unsupported products.", count=skipped))
+        return self._bulk_product_action_notification(
+            _("Bulk Product Creation Complete"),
+            _("Created %(created)s Odoo products; %(failed)s failed.",
+              created=created, failed=failed),
+            issues,
+        )
+
+    def action_sync_all_to_odoo(self):
+        records = self._get_products_for_bulk_action()
+        candidates = records.filtered(lambda record: record.product_id)
+        skipped = len(records) - len(candidates)
+        processed = 0
+        issues = []
+        for record in candidates:
+            try:
+                with self.env.cr.savepoint():
+                    record._sync_to_odoo()
+                    warnings = record._get_sync_warnings()
+                processed += 1
+                if record.is_deleted:
+                    warnings.append(_("The product is archived in Agora and was not synchronized."))
+                if warnings:
+                    issues.append("%s: %s" % (record.display_name, "; ".join(warnings)))
+            except Exception as error:
+                issues.append("%s: %s" % (record.display_name, error))
+        if skipped:
+            issues.insert(0, _("Skipped %(count)s products without an Odoo mapping.", count=skipped))
+        return self._bulk_product_action_notification(
+            _("Bulk Product Synchronization Complete"),
+            _("Processed %(processed)s mapped products.", processed=processed),
+            issues,
+        )
+
     def _check_manager_access(self):
         if not (
             self.env.user.has_group("base.group_system")

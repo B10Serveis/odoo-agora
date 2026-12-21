@@ -27,6 +27,7 @@
 - Aplicada la regla de `StockControlMode`: el valor 0 crea un consumible i els altres valors creen un producte emmagatzemable. Si Àgora no retorna aquest camp, es conserva el tipus d'un producte existent i un producte nou es crea com a consumible.
 - Afegida la sincronització dels preus importats amb les llistes de preus d'Odoo vinculades. Els productes sense preu a Àgora es poden importar sense preu ni tarifa i no queden pendents per aquest motiu.
 - Donar de baixa un producte a Àgora no provoca que s'esborri ni es modifiqui el producte d'Odoo; l'eliminació manual d'un registre importat només es permet si no està vinculat a un producte d'Odoo.
+- Afegides accions massives per crear a Odoo els articles encara no vinculats i sincronitzar els articles vinculats des de la pantalla de mapatge.
 
 ### Vendes i sessions de caixa
 

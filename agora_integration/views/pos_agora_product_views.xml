@@ -9,6 +9,14 @@
                   editable="bottom"
                   decoration-muted="is_deleted"
                   decoration-warning="mapping_status == 'pending'">
+                <header>
+                    <button name="action_create_missing_odoo_products" type="object"
+                            string="Create Missing Odoo Products" class="btn-primary"
+                            groups="point_of_sale.group_pos_manager,base.group_system"/>
+                    <button name="action_sync_all_to_odoo" type="object"
+                            string="Synchronize All Articles"
+                            groups="point_of_sale.group_pos_manager,base.group_system"/>
+                </header>
                 <field name="company_id" invisible="1"/>
                 <field name="is_deleted" invisible="1"/>
                 <field name="is_menu" invisible="1"/>

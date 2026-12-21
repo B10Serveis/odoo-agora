@@ -3180,3 +3180,69 @@ msgstr "%(product)s (%(format)s)"
 #: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora returned invalid add-ons for an invoice line."
 msgstr "Ágora ha devuelto complementos no válidos en una línea de factura."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Bulk product actions can only run for one Agora point of sale."
+msgstr "Las acciones masivas solo se pueden ejecutar para un punto de venta de Ágora."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Open the product mapping for an Agora point of sale first."
+msgstr "Abre primero el mapeo de artículos de un punto de venta de Ágora."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "And %(count)s more issues; review the mapping list for details."
+msgstr "Y %(count)s avisos más; revisa la lista de mapeo para ver los detalles."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Bulk Product Creation Complete"
+msgstr "Creación masiva de artículos finalizada"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Created %(created)s Odoo products; %(failed)s failed."
+msgstr "Creados %(created)s artículos de Odoo; %(failed)s han fallado."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Skipped %(count)s existing, archived, or unsupported products."
+msgstr "Omitidos %(count)s artículos ya vinculados, dados de baja o no admitidos."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Bulk Product Synchronization Complete"
+msgstr "Sincronización masiva de artículos finalizada"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Processed %(processed)s mapped products."
+msgstr "Procesados %(processed)s artículos vinculados."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Skipped %(count)s products without an Odoo mapping."
+msgstr "Omitidos %(count)s artículos sin vinculación con Odoo."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/views/pos_agora_product_views.xml:0
+msgid "Create Missing Odoo Products"
+msgstr "Crear artículos pendientes en Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/views/pos_agora_product_views.xml:0
+msgid "Synchronize All Articles"
+msgstr "Sincronizar todos los artículos"
