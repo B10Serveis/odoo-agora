@@ -23,7 +23,7 @@ class PosAgoraCloseout(models.Model):
     _rec_name = "name"
 
     _AGORA_DATA_FIELDS = {
-        "pos_config_id", "terminal_id", "agora_id", "pos_id", "workplace_id", "business_day",
+        "pos_config_id", "agora_id", "pos_id", "workplace_id", "business_day",
         "initial_amount", "expected_end_amount", "actual_end_amount", "incident",
         "open_datetime", "close_datetime", "opener_user_id", "closer_user_id",
         "verification_code", "source_payload", "last_imported_at", "balance_ids",
@@ -33,11 +33,6 @@ class PosAgoraCloseout(models.Model):
         "pos.config", string="Agora Point of Sale", required=True, index=True,
         ondelete="cascade", readonly=True, check_company=True,
         domain=[("is_agora", "=", True)],
-    )
-    terminal_id = fields.Many2one(
-        "pos.agora.terminal", string="Agora Terminal", index=True,
-        ondelete="restrict", readonly=True, check_company=True,
-        domain="[('pos_config_id', '=', pos_config_id)]",
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id", string="Company", store=True,
@@ -94,8 +89,8 @@ class PosAgoraCloseout(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_closeout_terminal_unique",
-            "unique(terminal_id, agora_id)",
+            "pos_agora_closeout_id_unique",
+            "unique(pos_config_id, agora_id)",
             _("This Agora closeout already exists for this point of sale."),
         ),
         (
@@ -110,7 +105,7 @@ class PosAgoraCloseout(models.Model):
         ),
     ]
 
-    @api.depends("pos_config_id", "terminal_id", "pos_id", "business_day", "agora_id")
+    @api.depends("pos_config_id", "pos_id", "business_day", "agora_id")
     def _compute_name(self):
         for closeout in self:
             closeout.name = _("%(pos)s / terminal %(terminal)s / closeout %(id)s / %(day)s") % {
@@ -135,24 +130,11 @@ class PosAgoraCloseout(models.Model):
             else:
                 closeout.ticket_import_status = "imported"
 
-    @api.constrains("pos_config_id", "terminal_id")
+    @api.constrains("pos_config_id")
     def _check_agora_pos(self):
         for closeout in self:
-            if not closeout.terminal_id:
-                raise ValidationError(_("An Agora closeout must identify its terminal."))
             if closeout.pos_config_id and not closeout.pos_config_id.is_agora:
                 raise ValidationError(_("Closeouts must belong to a POS configured for Agora."))
-            if (
-                closeout.terminal_id
-                and closeout.terminal_id.pos_config_id
-                and closeout.terminal_id.pos_config_id != closeout.pos_config_id
-            ):
-                raise ValidationError(_("The Agora terminal must be assigned to the closeout's Odoo POS."))
-            if (
-                closeout.terminal_id
-                and closeout.terminal_id.connection_id != closeout.pos_config_id.agora_connection_id
-            ):
-                raise ValidationError(_("The Agora terminal must belong to the closeout's connection."))
 
     def write(self, values):
         if (
@@ -173,11 +155,8 @@ class PosAgoraCloseout(models.Model):
     @api.model
     def _agora_endpoint(self, pos_config, path):
         config = pos_config.sudo()
-        connection = config.agora_connection_id
-        if not connection:
-            raise UserError(_("Select an Agora connection on the Odoo POS first."))
-        base_url = (connection.api_url or "").strip()
-        token = (connection.api_token or "").strip()
+        base_url = (config.agora_api_url or "").strip()
+        token = (config.agora_api_token or "").strip()
         parsed_url = urlsplit(base_url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             raise UserError(_("Enter a valid HTTP or HTTPS URL in the POS settings."))
@@ -245,7 +224,7 @@ class PosAgoraCloseout(models.Model):
         raise UserError(_("The Agora %(field)s value is invalid.", field=label))
 
     @api.model
-    def _normalize_closeout(self, row, pos_config, terminal):
+    def _normalize_closeout(self, row, pos_config):
         if not isinstance(row, dict):
             raise UserError(_("Agora returned a closeout with an invalid format."))
         close_datetime = parse_agora_datetime(row.get("CloseDate"))
@@ -281,7 +260,6 @@ class PosAgoraCloseout(models.Model):
         open_datetime = parse_agora_datetime(row.get("OpenDate"))
         return {
             "pos_config_id": pos_config.id,
-            "terminal_id": terminal.id,
             "agora_id": self._positive_integer(row.get("Id"), "Id"),
             "pos_id": self._positive_integer(row.get("PosId"), "PosId"),
             "workplace_id": self._positive_integer(row.get("WorkplaceId"), "WorkplaceId"),
@@ -309,12 +287,6 @@ class PosAgoraCloseout(models.Model):
         pos_config = pos_config.sudo()
         if not pos_config.is_agora:
             raise UserError(_("The selected point of sale is not configured for Agora."))
-        terminals_by_pos_id = {
-            terminal.agora_pos_id: terminal
-            for terminal in pos_config.agora_terminal_ids
-        }
-        if not terminals_by_pos_id:
-            raise UserError(_("Select at least one Agora terminal on the Odoo POS first."))
         business_day = fields.Date.to_date(business_day)
         if not business_day:
             raise UserError(_("Select a valid business day."))
@@ -331,24 +303,17 @@ class PosAgoraCloseout(models.Model):
         ignored_open = 0
         seen_ids = set()
         for row in rows:
-            if not isinstance(row, dict):
-                raise UserError(_("Agora returned a closeout with an invalid format."))
-            source_pos_id = self._positive_integer(row.get("PosId"), "PosId")
-            terminal = terminals_by_pos_id.get(source_pos_id)
-            if not terminal:
-                continue
-            values = self._normalize_closeout(row, pos_config, terminal)
+            values = self._normalize_closeout(row, pos_config)
             if not values:
                 ignored_open += 1
                 continue
-            source_key = (values["terminal_id"], values["agora_id"])
-            if source_key in seen_ids:
+            if values["agora_id"] in seen_ids:
                 raise UserError(_(
                     "Agora returned duplicate closeout ID %(id)s.", id=values["agora_id"],
                 ))
-            seen_ids.add(source_key)
+            seen_ids.add(values["agora_id"])
             closeout = self.search([
-                ("terminal_id", "=", terminal.id),
+                ("pos_config_id", "=", pos_config.id),
                 ("agora_id", "=", values["agora_id"]),
             ], limit=1)
             if closeout:
@@ -372,7 +337,7 @@ class PosAgoraCloseout(models.Model):
     def _invoice_closeout_candidates(self, invoice_date):
         self.ensure_one()
         closeouts = self.search([
-            ("terminal_id", "=", self.terminal_id.id),
+            ("pos_config_id", "=", self.pos_config_id.id),
             ("pos_id", "=", self.pos_id),
             ("workplace_id", "=", self.workplace_id),
             ("business_day", "=", self.business_day),
@@ -432,7 +397,7 @@ class PosAgoraCloseout(models.Model):
                     "The invoice date matches more than one Agora closeout for this terminal and business day."
                 )))
             elif not matched_closeouts and self.search_count([
-                    ("terminal_id", "=", self.terminal_id.id),
+                    ("pos_config_id", "=", self.pos_config_id.id),
                     ("pos_id", "=", self.pos_id),
                     ("workplace_id", "=", self.workplace_id),
                     ("business_day", "=", self.business_day),
@@ -730,10 +695,6 @@ class PosAgoraTicket(models.Model):
         "workplace_id", "total_amount", "tax_amount", "source_payload",
     }
 
-    terminal_id = fields.Many2one(
-        related="closeout_id.terminal_id", store=True, readonly=True, index=True,
-    )
-
     pos_config_id = fields.Many2one(
         related="closeout_id.pos_config_id", store=True, readonly=True, index=True,
     )
@@ -774,8 +735,8 @@ class PosAgoraTicket(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_ticket_terminal_document_unique",
-            "unique(terminal_id, serie, number)",
+            "pos_agora_ticket_document_unique",
+            "unique(pos_config_id, serie, number)",
             _("This Agora invoice already exists for this point of sale."),
         ),
         (
@@ -811,7 +772,7 @@ class PosAgoraTicket(models.Model):
             raise UserError(_("Agora returned an invoice without its series or number."))
         serie, number = str(serie), str(number)
         domain = [
-            ("terminal_id", "=", closeout.terminal_id.id),
+            ("pos_config_id", "=", closeout.pos_config_id.id),
             ("serie", "=", serie),
             ("number", "=", number),
         ]
@@ -913,7 +874,7 @@ class PosAgoraTicket(models.Model):
         except (TypeError, ValueError) as error:
             raise UserError(_("An invoice line has an invalid Agora product ID.")) from error
         product_mapping = self.env["pos.agora.product"].search([
-            ("connection_id", "=", self.closeout_id.terminal_id.connection_id.id),
+            ("pos_config_id", "=", self.pos_config_id.id),
             ("agora_id", "=", agora_product_id),
         ], limit=1)
         product = product_mapping.product_id
@@ -934,7 +895,7 @@ class PosAgoraTicket(models.Model):
         except (TypeError, ValueError) as error:
             raise UserError(_("An invoice line has an invalid Agora VAT ID.")) from error
         mapping = self.env["pos.agora.tax"].search([
-            ("connection_id", "=", self.closeout_id.terminal_id.connection_id.id),
+            ("pos_config_id", "=", self.pos_config_id.id),
             ("agora_id", "=", agora_tax_id),
         ], limit=1)
         if not mapping or not mapping.odoo_tax_id:

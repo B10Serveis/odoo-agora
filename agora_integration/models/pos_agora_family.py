@@ -1,3 +1,7 @@
+from urllib.parse import urljoin, urlsplit
+
+import requests
+
 from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -6,12 +10,12 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class PosAgoraFamily(models.Model):
     _name = "pos.agora.family"
     _description = "Imported Agora Family"
-    _order = "connection_id, agora_order_is_set desc, agora_order, agora_id"
+    _order = "pos_config_id, agora_order_is_set desc, agora_order, agora_id"
     _parent_name = "parent_family_id"
     _rec_name = "name"
 
     _AGORA_DATA_FIELDS = {
-        "connection_id",
+        "pos_config_id",
         "agora_id",
         "name",
         "button_text",
@@ -25,16 +29,17 @@ class PosAgoraFamily(models.Model):
         "last_imported_at",
     }
 
-    connection_id = fields.Many2one(
-        "pos.agora.connection",
-        string="Agora Connection",
-        required=False,
+    pos_config_id = fields.Many2one(
+        "pos.config",
+        string="Agora Point of Sale",
+        required=True,
         index=True,
-        ondelete="restrict",
+        ondelete="cascade",
         readonly=True,
+        domain=[("is_agora", "=", True)],
     )
     company_id = fields.Many2one(
-        related="connection_id.company_id",
+        related="pos_config_id.company_id",
         string="Company",
         store=True,
         readonly=True,
@@ -67,7 +72,7 @@ class PosAgoraFamily(models.Model):
         string="Parent Family in Agora",
         readonly=True,
         ondelete="cascade",
-        domain="[('connection_id', '=', connection_id)]",
+        domain="[('pos_config_id', '=', pos_config_id)]",
     )
     last_imported_at = fields.Datetime(
         string="Last Import",
@@ -93,9 +98,9 @@ class PosAgoraFamily(models.Model):
 
     _sql_constraints = [
         (
-            "pos_agora_family_connection_id_unique",
-            "unique(connection_id, agora_id)",
-            _("This Agora family already exists for this connection."),
+            "pos_agora_family_id_unique",
+            "unique(pos_config_id, agora_id)",
+            _("This Agora family already exists for this point of sale."),
         ),
         (
             "pos_agora_family_id_positive",
@@ -114,17 +119,15 @@ class PosAgoraFamily(models.Model):
         for family in self:
             family.mapping_status = "mapped" if family.pos_category_id else "unmapped"
 
-    @api.constrains("parent_family_id", "connection_id")
+    @api.constrains("parent_family_id", "pos_config_id")
     def _check_parent_family(self):
         for family in self:
-            if not family.connection_id:
-                raise ValidationError(_("An imported Agora family must belong to a connection."))
             if (
                 family.parent_family_id
-                and family.parent_family_id.connection_id != family.connection_id
+                and family.parent_family_id.pos_config_id != family.pos_config_id
             ):
                 raise ValidationError(_(
-                    "The parent family must belong to the same Agora connection."
+                    "The parent family must belong to the same Agora point of sale."
                 ))
         if not self._check_recursion():
             raise ValidationError(_("Agora families cannot form a circular hierarchy."))
@@ -179,10 +182,55 @@ class PosAgoraFamily(models.Model):
             ))
 
         pos_config = pos_config.sudo()
-        connection = pos_config.agora_connection_id
-        if not connection:
-            raise UserError(_("Select an Agora connection on the Odoo POS first."))
-        payload = connection._get_json("/api/export-master/", {"filter": "Families"}, timeout=20)
+        base_url = (pos_config.agora_api_url or "").strip()
+        token = (pos_config.agora_api_token or "").strip()
+        parsed_url = urlsplit(base_url)
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            raise UserError(_(
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
+            ))
+        if not token:
+            raise UserError(_(
+                "Enter the Agora API token in the POS settings."
+            ))
+
+        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
+        try:
+            response = requests.get(
+                endpoint,
+                params={"filter": "Families"},
+                headers={"Api-Token": token, "Accept": "application/json"},
+                timeout=20,
+                allow_redirects=False,
+            )
+        except requests.exceptions.Timeout as error:
+            raise UserError(_(
+                "Timed out while querying Agora families."
+            )) from error
+        except requests.exceptions.RequestException as error:
+            raise UserError(_(
+                "Could not query the Agora API to import families."
+            )) from error
+
+        if response.status_code != 200:
+            if response.status_code in (401, 403):
+                message = _(
+                    "Agora rejected the API token (HTTP %(status)s).",
+                    status=response.status_code,
+                )
+            else:
+                message = _(
+                    "The Agora server returned HTTP status %(status)s.",
+                    status=response.status_code,
+                )
+            raise UserError(message)
+
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise UserError(_(
+                "The Agora response does not contain a valid JSON document."
+            )) from error
 
         family_rows = payload.get("Families") if isinstance(payload, dict) else None
         if not isinstance(family_rows, list):
@@ -209,7 +257,7 @@ class PosAgoraFamily(models.Model):
         self._validate_family_hierarchy(parents_by_id)
 
         Family = self.sudo().with_context(_agora_family_import=True)
-        existing = Family.search([("connection_id", "=", connection.id)])
+        existing = Family.search([("pos_config_id", "=", pos_config.id)])
         existing_by_id = {family.agora_id: family for family in existing}
         if replace_existing:
             existing.unlink()
@@ -222,7 +270,7 @@ class PosAgoraFamily(models.Model):
         for values in normalized_rows:
             family_values = dict(values)
             family_values.update({
-                "connection_id": connection.id,
+                "pos_config_id": pos_config.id,
                 "last_imported_at": imported_at,
                 "parent_family_id": False,
             })

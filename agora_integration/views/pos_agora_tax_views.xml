@@ -10,7 +10,7 @@
                   decoration-muted="not enabled"
                   decoration-warning="mapping_status != 'mapped'">
                 <field name="company_id" invisible="1"/>
-                <field name="connection_id" readonly="1"/>
+                <field name="pos_config_id" readonly="1"/>
                 <field name="agora_id" string="Agora ID" readonly="1"/>
                 <field name="name" string="Agora Tax" readonly="1"/>
                 <field name="vat_rate" string="Agora VAT" widget="percentage" readonly="1"/>
@@ -32,7 +32,7 @@
                 <sheet>
                     <group>
                         <group string="Agora Data">
-                            <field name="connection_id" readonly="1"/>
+                            <field name="pos_config_id" readonly="1"/>
                             <field name="agora_id"/>
                             <field name="name"/>
                             <field name="vat_rate" widget="percentage"/>
@@ -59,7 +59,7 @@
             <search string="Agora Taxes">
                 <field name="name" string="Agora Tax"/>
                 <field name="agora_id"/>
-                <field name="connection_id"/>
+                <field name="pos_config_id"/>
                 <field name="odoo_tax_id"/>
                 <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
@@ -70,8 +70,8 @@
                 <filter name="disabled" string="Disabled in Agora"
                         domain="[('enabled', '=', False)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_by_connection" string="Agora Connection"
-                            context="{'group_by': 'connection_id'}"/>
+                    <filter name="group_by_pos_config" string="Point of Sale"
+                            context="{'group_by': 'pos_config_id'}"/>
                     <filter name="group_by_enabled" string="Status in Agora"
                             context="{'group_by': 'enabled'}"/>
                 </group>
@@ -84,6 +84,6 @@
         <field name="res_model">pos.agora.tax</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_tax_search"/>
-        <field name="context">{'search_default_group_by_connection': 1}</field>
+        <field name="context">{'search_default_group_by_pos_config': 1}</field>
     </record>
 </odoo>

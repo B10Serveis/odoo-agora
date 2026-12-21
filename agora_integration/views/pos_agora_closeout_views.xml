@@ -9,8 +9,7 @@
                 <field name="company_id" invisible="1"/>
                 <field name="pos_config_id"/>
                 <field name="business_day"/>
-                <field name="terminal_id" string="Agora Terminal"/>
-                <field name="pos_id" string="Agora Terminal ID" optional="hide"/>
+                <field name="pos_id" string="Agora Terminal"/>
                 <field name="workplace_id" string="Agora Workplace" optional="hide"/>
                 <field name="agora_id"/>
                 <field name="close_datetime"/>
@@ -54,7 +53,6 @@
                             <field name="company_id" invisible="1"/>
                             <field name="pos_config_id"/>
                             <field name="agora_id"/>
-                            <field name="terminal_id"/>
                             <field name="pos_id" string="Agora Terminal ID"/>
                             <field name="workplace_id" string="Agora Workplace ID"/>
                             <field name="business_day"/>
@@ -118,7 +116,7 @@
             <search string="Agora POS Sessions">
                 <field name="pos_config_id"/>
                 <field name="business_day"/>
-                <field name="terminal_id" string="Agora Terminal"/>
+                <field name="pos_id" string="Agora Terminal"/>
                 <field name="agora_id"/>
                 <filter name="pending" string="Invoices Not Imported"
                         domain="[('ticket_import_status', '=', 'pending')]"/>
@@ -130,7 +128,7 @@
                     <filter name="group_by_business_day" string="Business Day"
                             context="{'group_by': 'business_day'}"/>
                     <filter name="group_by_pos_id" string="Agora Terminal"
-                            context="{'group_by': 'terminal_id'}"/>
+                            context="{'group_by': 'pos_id'}"/>
                 </group>
             </search>
         </field>
@@ -152,7 +150,6 @@
                   decoration-danger="state == 'error'">
                 <field name="company_id" invisible="1"/>
                 <field name="pos_config_id"/>
-                <field name="terminal_id" string="Agora Terminal"/>
                 <field name="closeout_id"/>
                 <field name="document_reference"/>
                 <field name="document_type"/>

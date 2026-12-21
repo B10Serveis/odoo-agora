@@ -1,4 +1,7 @@
 import math
+from urllib.parse import urljoin, urlsplit
+
+import requests
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -47,9 +50,6 @@ class PosAgoraPaymentMethod(models.Model):
         ondelete="cascade",
         readonly=True,
         domain=[("is_agora", "=", True)],
-    )
-    connection_id = fields.Many2one(
-        related="pos_config_id.agora_connection_id", store=True, readonly=True, index=True,
     )
     company_id = fields.Many2one(
         related="pos_config_id.company_id",
@@ -249,12 +249,55 @@ class PosAgoraPaymentMethod(models.Model):
             ))
 
         pos_config = pos_config.sudo()
-        connection = pos_config.agora_connection_id
-        if not connection:
-            raise UserError(_("Select an Agora connection on the Odoo POS first."))
-        payload = connection._get_json(
-            "/api/export-master/", {"filter": "PaymentMethods"}, timeout=20,
-        )
+        base_url = (pos_config.agora_api_url or "").strip()
+        token = (pos_config.agora_api_token or "").strip()
+        parsed_url = urlsplit(base_url)
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            raise UserError(_(
+                "Enter a valid HTTP or HTTPS URL in the POS settings."
+            ))
+        if not token:
+            raise UserError(_(
+                "Enter the Agora API token in the POS settings."
+            ))
+
+        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
+        try:
+            response = requests.get(
+                endpoint,
+                params={"filter": "PaymentMethods"},
+                headers={"Api-Token": token, "Accept": "application/json"},
+                timeout=20,
+                allow_redirects=False,
+            )
+        except requests.exceptions.Timeout as error:
+            raise UserError(_(
+                "Timed out while querying Agora payment methods."
+            )) from error
+        except requests.exceptions.RequestException as error:
+            raise UserError(_(
+                "Could not query the Agora API to import payment methods."
+            )) from error
+
+        if response.status_code != 200:
+            if response.status_code in (401, 403):
+                message = _(
+                    "Agora rejected the API token (HTTP %(status)s).",
+                    status=response.status_code,
+                )
+            else:
+                message = _(
+                    "The Agora server returned HTTP status %(status)s.",
+                    status=response.status_code,
+                )
+            raise UserError(message)
+
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise UserError(_(
+                "The Agora response does not contain a valid JSON document."
+            )) from error
 
         rows = payload.get("PaymentMethods") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
@@ -286,45 +329,38 @@ class PosAgoraPaymentMethod(models.Model):
         PaymentMethod = self.sudo().with_context(
             _agora_payment_method_import=True
         )
-        configs = self.env["pos.config"].sudo().search([
-            ("agora_connection_id", "=", connection.id), ("is_agora", "=", True),
-        ])
-        existing_by_config = {}
-        existing_by_id = {}
-        for config in configs:
-            existing = PaymentMethod.search([("pos_config_id", "=", config.id)])
-            existing_by_config[config.id] = existing
-            existing_by_id[config.id] = {method.agora_id: method for method in existing}
-            if replace_existing:
-                existing.unlink()
-                existing_by_id[config.id] = {}
-            else:
-                existing.with_context(_agora_payment_method_import=True).write({
-                    "present_in_last_import": False,
-                })
+        existing = PaymentMethod.search([("pos_config_id", "=", pos_config.id)])
+        existing_by_id = {method.agora_id: method for method in existing}
+        if replace_existing:
+            existing.unlink()
+            existing_by_id = {}
+        else:
+            existing.with_context(_agora_payment_method_import=True).write({
+                "present_in_last_import": False,
+            })
 
         imported_at = fields.Datetime.now()
         created_count = 0
         updated_count = 0
         for values in normalized_rows:
-            for config in configs:
-                method_values = dict(values, pos_config_id=config.id,
-                                     present_in_last_import=True, last_imported_at=imported_at)
-                existing_method = existing_by_id[config.id].get(values["agora_id"])
-                if existing_method:
-                    existing_method.with_context(
-                        _agora_payment_method_import=True
-                    ).write(method_values)
-                    updated_count += 1
-                else:
-                    created = PaymentMethod.create(method_values)
-                    existing_by_id[config.id][created.agora_id] = created
-                    created_count += 1
+            values.update({
+                "pos_config_id": pos_config.id,
+                "present_in_last_import": True,
+                "last_imported_at": imported_at,
+            })
+            existing_method = existing_by_id.get(values["agora_id"])
+            if existing_method:
+                existing_method.with_context(
+                    _agora_payment_method_import=True
+                ).write(values)
+                updated_count += 1
+            else:
+                PaymentMethod.create(values)
+                created_count += 1
 
-        missing_count = 0 if replace_existing else sum(
-            len(existing.filtered(lambda method: method.agora_id not in seen_ids))
-            for existing in existing_by_config.values()
-        )
+        missing_count = 0 if replace_existing else len(existing.filtered(
+            lambda method: method.agora_id not in seen_ids
+        ))
         return {
             "created": created_count,
             "updated": updated_count,

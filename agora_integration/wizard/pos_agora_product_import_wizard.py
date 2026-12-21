@@ -32,10 +32,10 @@ class PosAgoraProductImportWizard(models.TransientModel):
 
     def _get_products_action(self):
         action = self.env.ref("agora_integration.action_pos_agora_product").read()[0]
-        action["domain"] = [("connection_id", "=", self.pos_config_id.sudo().agora_connection_id.id)]
+        action["domain"] = [("pos_config_id", "=", self.pos_config_id.id)]
         action["context"] = {
             **self.env.context,
-            "default_connection_id": self.pos_config_id.sudo().agora_connection_id.id,
-            "search_default_group_by_connection": 1,
+            "default_pos_config_id": self.pos_config_id.id,
+            "search_default_group_by_pos_config": 1,
         }
         return action

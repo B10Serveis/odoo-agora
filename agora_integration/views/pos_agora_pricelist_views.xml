@@ -12,7 +12,7 @@
                 <field name="company_id" invisible="1"/>
                 <field name="company_currency_id" invisible="1"/>
                 <field name="is_deleted" invisible="1"/>
-                <field name="connection_id" readonly="1"/>
+                <field name="pos_config_id" readonly="1"/>
                 <field name="agora_id" string="Agora ID" readonly="1"/>
                 <field name="name" readonly="1"/>
                 <field name="vat_included" readonly="1"/>
@@ -42,7 +42,7 @@
                         <group string="Agora Data">
                             <field name="company_id" invisible="1"/>
                             <field name="company_currency_id" invisible="1"/>
-                            <field name="connection_id"/>
+                            <field name="pos_config_id"/>
                             <field name="agora_id"/>
                             <field name="name"/>
                             <field name="vat_included"/>
@@ -69,7 +69,7 @@
             <search string="Agora Pricelists">
                 <field name="name" string="Agora Pricelist"/>
                 <field name="agora_id"/>
-                <field name="connection_id"/>
+                <field name="pos_config_id"/>
                 <field name="odoo_pricelist_id"/>
                 <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
@@ -78,8 +78,8 @@
                 <filter name="vat_included" string="Prices Include VAT"
                         domain="[('vat_included', '=', True)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_by_connection" string="Agora Connection"
-                            context="{'group_by': 'connection_id'}"/>
+                    <filter name="group_by_pos_config" string="Point of Sale"
+                            context="{'group_by': 'pos_config_id'}"/>
                     <filter name="group_by_mapping_status" string="Mapping Status"
                             context="{'group_by': 'mapping_status'}"/>
                 </group>
@@ -92,6 +92,6 @@
         <field name="res_model">pos.agora.pricelist</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_pos_agora_pricelist_search"/>
-        <field name="context">{'search_default_group_by_connection': 1}</field>
+        <field name="context">{'search_default_group_by_pos_config': 1}</field>
     </record>
 </odoo>

@@ -1,3 +1,9 @@
+import hashlib
+import json
+from urllib.parse import urljoin, urlsplit, urlunsplit
+
+import requests
+
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -6,30 +12,29 @@ class PosConfig(models.Model):
     _inherit = "pos.config"
 
     is_agora = fields.Boolean(string="Agora Point of Sale")
-    agora_connection_id = fields.Many2one(
-        "pos.agora.connection",
-        string="Agora Connection",
-        ondelete="restrict",
-        check_company=True,
-        groups="base.group_system",
-        domain="[('company_id', '=', company_id)]",
-    )
     agora_api_url = fields.Char(
-        related="agora_connection_id.api_url",
         string="Agora API URL",
-        readonly=False,
         groups="base.group_system",
     )
     agora_api_token = fields.Char(
-        related="agora_connection_id.api_token",
         string="Agora API Token",
-        readonly=False,
         groups="base.group_system",
     )
-    agora_terminal_ids = fields.One2many(
-        "pos.agora.terminal", "pos_config_id", string="Agora POS Terminals",
+    agora_connection_key = fields.Char(
+        compute="_compute_agora_connection_key",
+        store=True,
+        index=True,
+        copy=False,
         groups="base.group_system",
     )
+
+    _sql_constraints = [
+        (
+            "agora_connection_key_unique",
+            "unique(agora_connection_key)",
+            _("This Agora connection is already assigned to another point of sale."),
+        ),
+    ]
 
     def open_ui(self):
         self.ensure_one()
@@ -72,20 +77,47 @@ class PosConfig(models.Model):
             if sequence_values:
                 config.sudo().write(sequence_values)
 
-    @api.constrains("agora_connection_id", "company_id")
-    def _check_agora_connection_company(self):
+    @api.depends("agora_api_url", "agora_api_token")
+    def _compute_agora_connection_key(self):
         for config in self:
-            if config.agora_connection_id and config.agora_connection_id.company_id != config.company_id:
-                raise ValidationError(_(
-                    "An Agora connection can only be used by Odoo POS configurations "
-                    "from the same company."
+            base_url = (config.agora_api_url or "").strip()
+            token = (config.agora_api_token or "").strip()
+            if not base_url or not token:
+                config.agora_connection_key = False
+                continue
+
+            parsed_url = urlsplit(base_url)
+            if parsed_url.scheme and parsed_url.netloc:
+                normalized_url = urlunsplit((
+                    parsed_url.scheme.lower(),
+                    parsed_url.netloc.lower(),
+                    parsed_url.path.rstrip("/"),
+                    parsed_url.query,
+                    "",
                 ))
-            if any(
-                terminal.connection_id != config.agora_connection_id
-                for terminal in config.agora_terminal_ids
-            ):
+            else:
+                normalized_url = base_url.rstrip("/")
+            connection_data = json.dumps(
+                [normalized_url, token], ensure_ascii=False, separators=(",", ":")
+            ).encode("utf-8")
+            config.agora_connection_key = hashlib.sha256(connection_data).hexdigest()
+
+    @api.constrains("agora_api_url", "agora_api_token")
+    def _check_unique_agora_connection(self):
+        for config in self:
+            if not config.agora_connection_key:
+                continue
+            # A normal ORM search flushes the pending computed key first, so
+            # the SQL unique constraint would fire before this friendly error.
+            self.env.cr.execute(
+                "SELECT 1 FROM pos_config "
+                "WHERE agora_connection_key = %s AND id != %s LIMIT 1",
+                (config.agora_connection_key, config.id),
+            )
+            if self.env.cr.fetchone():
                 raise ValidationError(_(
-                    "Change or unassign the Agora terminals before selecting a different connection."
+                    "The same Agora URL and token cannot be assigned to more than one "
+                    "point of sale."
                 ))
 
     def action_test_agora_connection(self):
@@ -96,6 +128,76 @@ class PosConfig(models.Model):
             ))
         if not self.is_agora:
             raise UserError(_("Enable the Agora integration before testing the connection."))
-        if not self.agora_connection_id:
-            raise UserError(_("Select or create an Agora connection first."))
-        return self.agora_connection_id.action_test_agora_connection(self)
+
+        base_url = (self.agora_api_url or "").strip()
+        token = (self.agora_api_token or "").strip()
+        parsed_url = urlsplit(base_url)
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            raise UserError(_("Enter a valid URL using the HTTP or HTTPS protocol."))
+        if not token:
+            raise UserError(_(
+                "Enter the Agora API token before testing the connection."
+            ))
+
+        # The guide has no health endpoint; this light master-data request checks
+        # both connectivity and the API token without exporting sales data.
+        endpoint = urljoin(base_url.rstrip("/") + "/", "/api/export-master/")
+        try:
+            response = requests.get(
+                endpoint,
+                params={"filter": "WorkplacesSummary"},
+                headers={"Api-Token": token, "Accept": "application/json"},
+                timeout=10,
+                allow_redirects=False,
+            )
+        except requests.exceptions.Timeout:
+            return self._agora_connection_notification(
+                _("Connection Timed Out"),
+                _("The Agora server did not respond within the time limit."),
+                "warning",
+            )
+        except requests.exceptions.ConnectionError:
+            return self._agora_connection_notification(
+                _("Unable to Connect"),
+                _("Could not establish a connection to the Agora server."),
+                "danger",
+            )
+        except requests.exceptions.RequestException:
+            return self._agora_connection_notification(
+                _("Connection Error"),
+                _("An error occurred while querying the Agora API."),
+                "danger",
+            )
+
+        if response.status_code == 200:
+            return self._agora_connection_notification(
+                _("Connection Successful"),
+                _("The Agora server responded successfully and accepted the token."),
+                "success",
+            )
+        if response.status_code in (401, 403):
+            message = _(
+                "Agora rejected the API token (HTTP %(status)s).",
+                status=response.status_code,
+            )
+        else:
+            message = _(
+                "The Agora server returned HTTP status %(status)s.",
+                status=response.status_code,
+            )
+        return self._agora_connection_notification(
+            _("Unable to Validate Connection"), message, "danger"
+        )
+
+    @api.model
+    def _agora_connection_notification(self, title, message, notification_type):
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": title,
+                "message": message,
+                "type": notification_type,
+                "sticky": False,
+            },
+        }
