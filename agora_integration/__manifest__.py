@@ -1,7 +1,7 @@
 {
     "name": "Agora POS Integration",
     "summary": "Configure the Agora integration for a point of sale",
-    "version": "16.0.0.3.28",
+    "version": "16.0.0.3.29",
     "category": "Sales/Point of Sale",
     "author": "Batista10",
     "license": "AGPL-3",

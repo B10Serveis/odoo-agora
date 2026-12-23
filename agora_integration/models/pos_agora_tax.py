@@ -124,12 +124,11 @@ class PosAgoraTax(models.Model):
             elif (
                 not self._odoo_tax_matches_rate(tax.odoo_tax_id, tax.vat_rate)
                 or (
-                    has_surcharge
+                    tax.odoo_surcharge_tax_id
                     and not self._odoo_tax_matches_rate(
                         tax.odoo_surcharge_tax_id, tax.surcharge_rate
                     )
                 )
-                or (not has_surcharge and tax.odoo_surcharge_tax_id)
             ):
                 tax.mapping_status = "rate_mismatch"
             else:
