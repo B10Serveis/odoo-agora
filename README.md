@@ -58,4 +58,4 @@ Les properes versions preveuen gestionar talles, formats, menús i afegits com a
 ## Autoria i llicència
 
 - **Autor:** Batista10
-- **Llicència:** AGPL-3
+- **Llicència:** [GNU AGPL v3](LICENSE)
