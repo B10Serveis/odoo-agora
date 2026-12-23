@@ -75,8 +75,12 @@ class PosAgoraCloseout(models.Model):
     ticket_ids = fields.One2many(
         "pos.agora.ticket", "closeout_id", string="Simplified Invoices", readonly=True,
     )
-    ticket_count = fields.Integer(compute="_compute_ticket_summary")
-    ticket_error_count = fields.Integer(compute="_compute_ticket_summary")
+    ticket_count = fields.Integer(
+        compute="_compute_ticket_summary", compute_sudo=True,
+    )
+    ticket_error_count = fields.Integer(
+        compute="_compute_ticket_summary", compute_sudo=True,
+    )
     ticket_import_status = fields.Selection(
         [
             ("pending", "Not Imported"),

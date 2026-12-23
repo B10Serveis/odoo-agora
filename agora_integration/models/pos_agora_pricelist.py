@@ -113,7 +113,7 @@ class PosAgoraPricelist(models.Model):
         for pricelist in self:
             pricelist.mapping_status = "mapped" if pricelist.odoo_pricelist_id else "unmapped"
 
-    @api.constrains("odoo_pricelist_id", "company_id", "company_currency_id")
+    @api.constrains("odoo_pricelist_id", "company_id")
     def _check_odoo_pricelist(self):
         for record in self:
             target = record.odoo_pricelist_id

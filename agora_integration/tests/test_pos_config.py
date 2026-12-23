@@ -258,7 +258,7 @@ class TestAgoraTaxes(TransactionCase):
         ) as http_get:
             result = self.Tax.import_from_pos_config(self.config)
 
-        self.assertEqual(result, {"created": 1, "updated": 0})
+        self.assertEqual(result, {"created": 1, "updated": 0, "deleted": 0})
         imported_tax = self.Tax.search([
             ("pos_config_id", "=", self.config.id), ("agora_id", "=", 4),
         ])
@@ -292,7 +292,7 @@ class TestAgoraTaxes(TransactionCase):
         ):
             result = self.Tax.import_from_pos_config(self.config)
 
-        self.assertEqual(result, {"created": 0, "updated": 1})
+        self.assertEqual(result, {"created": 0, "updated": 1, "deleted": 0})
         self.assertEqual(self.Tax.search_count([
             ("pos_config_id", "=", self.config.id), ("agora_id", "=", 4),
         ]), 1)
@@ -408,7 +408,7 @@ class TestAgoraTaxes(TransactionCase):
             result = self.Tax.with_user(pos_manager).import_from_pos_config(
                 restricted_config
             )
-        self.assertEqual(result, {"created": 0, "updated": 0})
+        self.assertEqual(result, {"created": 0, "updated": 0, "deleted": 0})
 
     def test_agora_taxes_menu_is_installed_under_point_of_sale(self):
         menu = self.env.ref("agora_integration.menu_pos_agora_taxes")
