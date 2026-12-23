@@ -12,14 +12,14 @@
                 <field name="terminal_lookup_id" string="Agora Terminal"/>
                 <field name="pos_id" string="Agora Terminal ID" optional="hide"/>
                 <field name="workplace_id" string="Agora Workplace" optional="hide"/>
-                <field name="agora_id"/>
+                <field name="agora_id" optional="hide"/>
                 <field name="close_datetime"/>
                 <field name="expected_end_amount" sum="Expected"/>
                 <field name="actual_end_amount" sum="Actual"/>
                 <field name="ticket_count" string="Invoices"/>
                 <field name="ticket_error_count" string="Errors"/>
                 <field name="ticket_import_status"/>
-                <field name="pos_session_id"/>
+                <field name="pos_session_id" optional="hide"/>
             </tree>
         </field>
     </record>
@@ -53,16 +53,10 @@
                         <group string="Agora Session">
                             <field name="company_id" invisible="1"/>
                             <field name="pos_config_id"/>
-                            <field name="agora_id"/>
                             <field name="terminal_lookup_id" string="Agora Terminal"/>
-                            <field name="pos_id" string="Agora Terminal ID"/>
-                            <field name="workplace_id" string="Agora Workplace ID"/>
                             <field name="business_day"/>
                             <field name="open_datetime"/>
                             <field name="close_datetime"/>
-                            <field name="opener_user_id"/>
-                            <field name="closer_user_id"/>
-                            <field name="verification_code"/>
                             <field name="incident"/>
                         </group>
                         <group string="Agora Cash Count">
@@ -80,7 +74,6 @@
                             <field name="balance_ids" readonly="1">
                                 <tree create="false" edit="false" delete="false">
                                     <field name="currency_id" invisible="1"/>
-                                    <field name="agora_payment_method_id"/>
                                     <field name="payment_method_id"/>
                                     <field name="initial_amount"/>
                                     <field name="expected_end_amount"/>
@@ -185,19 +178,17 @@
                             <field name="document_type"/>
                             <field name="business_day"/>
                             <field name="invoice_datetime"/>
-                            <field name="global_id"/>
                         </group>
                         <group>
-                            <field name="pos_id" string="Agora Terminal ID"/>
-                            <field name="workplace_id"/>
                             <field name="total_amount"/>
                             <field name="tax_amount"/>
                             <field name="pos_order_id"/>
                         </group>
                     </group>
-                    <group attrs="{'invisible': [('error_message', '=', False)]}">
-                        <field name="error_message" nolabel="1"/>
-                    </group>
+                    <div class="alert alert-danger mb-3" role="alert"
+                         attrs="{'invisible': [('error_message', '=', False)]}">
+                        <field name="error_message" nolabel="1" readonly="1"/>
+                    </div>
                     <notebook>
                         <page string="Agora Data">
                             <field name="source_payload" nolabel="1" widget="text"/>

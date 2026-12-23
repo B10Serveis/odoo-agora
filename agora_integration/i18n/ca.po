@@ -3271,3 +3271,9 @@ msgstr "Última actualització"
 #: code:addons/agora_integration/models/pos_agora_terminal_lookup.py:0
 msgid "Terminal %(id)s"
 msgstr "Terminal %(id)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "%(pos)s / terminal %(terminal)s / %(day)s"
+msgstr "%(pos)s / terminal %(terminal)s / %(day)s"

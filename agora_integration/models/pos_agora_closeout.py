@@ -111,14 +111,13 @@ class PosAgoraCloseout(models.Model):
     ]
 
     @api.depends(
-        "pos_config_id", "pos_id", "terminal_lookup_id.name", "business_day", "agora_id",
+        "pos_config_id", "pos_id", "terminal_lookup_id.name", "business_day",
     )
     def _compute_name(self):
         for closeout in self:
-            closeout.name = _("%(pos)s / terminal %(terminal)s / closeout %(id)s / %(day)s") % {
+            closeout.name = _("%(pos)s / terminal %(terminal)s / %(day)s") % {
                 "pos": closeout.pos_config_id.display_name or "",
                 "terminal": closeout.terminal_lookup_id.name or closeout.pos_id or "",
-                "id": closeout.agora_id or "",
                 "day": fields.Date.to_string(closeout.business_day) if closeout.business_day else "",
             }
 
