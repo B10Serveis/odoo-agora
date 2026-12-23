@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Integració TPV Odoo amb Àgora</title>
+</head>
+<body>
+    <main class="container py-4">
+        <header class="text-center py-4 mb-4">
+            <img src="icon.png" alt="Àgora i Odoo" style="width: 84px; height: 84px;"/>
+            <h1 class="mt-3">Integració TPV Odoo amb Àgora</h1>
+            <p class="lead">
+                Importa catàlegs, tancaments de caixa i factures simplificades d’Àgora
+                al punt de venda d’Odoo amb mapatges revisables.
+            </p>
+            <span class="badge rounded-pill text-bg-primary">Odoo 16</span>
+            <span class="badge rounded-pill text-bg-secondary">point_of_sale</span>
+        </header>
+
+        <nav class="card mb-4" aria-label="Índex">
+            <div class="card-body">
+                <h2 class="h4">Índex</h2>
+                <ul class="mb-0">
+                    <li><a href="#funcionalitats">Funcionalitats</a></li>
+                    <li><a href="#requisits">Requisits</a></li>
+                    <li><a href="#installacio">Instal·lació</a></li>
+                    <li><a href="#configuracio">Configuració</a></li>
+                    <li><a href="#us">Ús</a></li>
+                    <li><a href="#limitacions">Abast actual i limitacions</a></li>
+                    <li><a href="#roadmap">Roadmap</a></li>
+                    <li><a href="#autoria">Autoria i llicència</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <section id="funcionalitats" class="mb-4">
+            <h2>Funcionalitats</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">Connexió i catàlegs</h3>
+                            <ul class="mb-0">
+                                <li>Configura la URL i el token de l’API i comprova la connexió.</li>
+                                <li>Importa impostos, famílies, tarifes i formes de pagament.</li>
+                                <li>Mapeja els registres d’Àgora amb els equivalents d’Odoo.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">Articles</h3>
+                            <ul class="mb-0">
+                                <li>Importa i mapeja articles d’Àgora amb productes d’Odoo.</li>
+                                <li>Crea articles pendents o sincronitza els mapatges en bloc.</li>
+                                <li>Consulta les dades d’Àgora des de la fitxa del producte d’Odoo.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="h5">Tancaments i vendes</h3>
+                            <ul class="mb-0">
+                                <li>Importa tancaments de caixa tancats i els seus saldos per forma de pagament.</li>
+                                <li>Importa factures simplificades i abonaments com a comandes natives del TPV d’Odoo.</li>
+                                <li>Relaciona les vendes amb una sessió d’importació d’Odoo per cada tancament d’Àgora.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="requisits" class="mb-4">
+            <h2>Requisits</h2>
+            <ul>
+                <li>Odoo 16 amb el mòdul <code>point_of_sale</code>.</li>
+                <li>Àgora configurat amb el servei API disponible i un token d’accés vàlid.</li>
+                <li>Un punt de venda d’Odoo activat per a Àgora i assignat a l’empresa corresponent.</li>
+            </ul>
+            <div class="alert alert-info" role="note">
+                Una mateixa URL i token d’Àgora només es poden configurar en un punt de venda d’Odoo.
+                Aquesta configuració representa la instal·lació d’Àgora i importa els terminals que hi pertanyen.
+            </div>
+        </section>
+
+        <section id="installacio" class="mb-4">
+            <h2>Instal·lació</h2>
+            <ol>
+                <li>Assegura’t que el mòdul és dins una ruta d’addons carregada per Odoo.</li>
+                <li>Actualitza la llista d’aplicacions des del menú d’Aplicacions.</li>
+                <li>Cerca <strong>Agora POS Integration</strong> i instal·la’l.</li>
+            </ol>
+        </section>
+
+        <section id="configuracio" class="mb-4">
+            <h2>Configuració</h2>
+            <ol>
+                <li>Ves a <strong>Punt de venda → Configuració → Punts de venda</strong>.</li>
+                <li>Obre el punt de venda que representarà la instal·lació d’Àgora i activa l’opció d’integració.</li>
+                <li>Com a administrador, introdueix la URL base de l’API i el token d’Àgora.</li>
+                <li>Prem <strong>Test Connection</strong> per validar la connexió i les credencials.</li>
+            </ol>
+            <p class="text-muted mb-0">
+                L’URL i el token només són visibles per als administradors. Els responsables de TPV poden
+                executar les importacions sense veure les credencials.
+            </p>
+        </section>
+
+        <section id="us" class="mb-4">
+            <h2>Ús</h2>
+            <p>Les eines d’integració són al menú <strong>Punt de venda → Àgora</strong>.</p>
+            <ol>
+                <li>Importa i mapeja els impostos.</li>
+                <li>Importa i mapeja les famílies amb les categories del TPV d’Odoo.</li>
+                <li>Importa i mapeja les tarifes d’Àgora amb les llistes de preus d’Odoo.</li>
+                <li>Importa i mapeja les formes de pagament amb les formes habilitades al punt de venda.</li>
+                <li>Importa els articles; després crea els productes pendents o sincronitza els mapatges existents.</li>
+                <li>Selecciona una data de negoci per importar els tancaments de caixa.</li>
+                <li>Des d’un tancament importat, executa la importació de les factures simplificades i abonaments.</li>
+            </ol>
+            <p>
+                Als impostos, famílies, tarifes i formes de pagament, <strong>Import</strong> torna a crear les dades
+                locals i els mapatges; <strong>Update</strong> actualitza les dades i conserva els mapatges que encara
+                corresponen a registres d’Àgora.
+            </p>
+            <p class="mb-0">
+                L’assistent d’articles importa i actualitza el catàleg. La creació massiva i la sincronització
+                dels productes vinculats es fan des de la pantalla de mapatge.
+            </p>
+        </section>
+
+        <section id="limitacions" class="mb-4">
+            <h2>Abast actual i limitacions</h2>
+            <ul>
+                <li>Només s’importen tancaments de caixa tancats. Les sessions obertes s’ignoren fins que Àgora les tanca.</li>
+                <li>Els productes es gestionen com a productes simples amb una sola variant. Les talles, els formats i els menús encara no es converteixen en productes o línies independents.</li>
+                <li>Les notes i els afegits de les vendes s’importen com a comentaris a la línia principal; els seus imports queden integrats en aquesta línia.</li>
+                <li>Els tiquets importats no generen moviments d’estoc. Els saldos del tancament no creen assentaments per ajustar diferències de caixa d’Àgora.</li>
+                <li>La importació de factures ordinàries i abonaments encara no està inclosa.</li>
+            </ul>
+        </section>
+
+        <section id="roadmap" class="mb-4">
+            <h2>Roadmap</h2>
+            <p>Les línies previstes per a versions futures inclouen:</p>
+            <ul>
+                <li>Suport per a talles, formats, menús i afegits com a línies independents.</li>
+                <li>Exportació de productes i gestió de clients i contactes.</li>
+                <li>Importació de factures ordinàries i gestió d’estoc.</li>
+                <li>Integracions amb ACMS i B10-PMS.</li>
+            </ul>
+        </section>
+
+        <footer id="autoria" class="border-top pt-3 text-muted">
+            <h2 class="h5">Autoria i llicència</h2>
+            <p class="mb-1"><strong>Autor:</strong> Batista10</p>
+            <p class="mb-0"><strong>Llicència:</strong> AGPL-3</p>
+        </footer>
+    </main>
+</body>
+</html>
