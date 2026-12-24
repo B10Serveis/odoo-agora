@@ -1,18 +1,20 @@
 # Integració del TPV amb Àgora
 
-Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.1.0.0** i depèn de `point_of_sale`.
+Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.2.0.1** i depèn de `point_of_sale` i `mrp`.
 
 ## Funcionalitats
 
 - Comprovació de la connexió amb l’API d’Àgora.
 - Importació i vinculació d’impostos, famílies, tarifes i formes de pagament.
-- Importació i vinculació d’articles, creació massiva de productes i sincronització amb les tarifes d’Odoo.
+- Importació i vinculació d’articles i formats de venda, amb productes de format, BoM Kit i preus per tarifa.
+- Creació massiva i sincronització de productes principals, formats, BoM Kit i tarifes d’Odoo.
 - Importació de tancaments de caixa, saldos per forma de pagament, factures simplificades i abonaments com a comandes natives del TPV d’Odoo.
 - Pestanya amb informació d’Àgora a la fitxa del producte d’Odoo.
 
 ## Requisits i instal·lació
 
 - Odoo 16 amb el mòdul `point_of_sale`.
+- Mòdul `mrp` per gestionar les llistes de materials de tipus Kit.
 - Servei API d’Àgora accessible i token vàlid.
 
 Col·loca el mòdul en una ruta d’addons carregada per Odoo, actualitza la llista d’aplicacions i instal·la **Agora POS Integration**. Des de línia d’ordres també es pot instal·lar o actualitzar amb:
@@ -46,14 +48,15 @@ Als catàlegs d’impostos, famílies, tarifes i formes de pagament, **Importar*
 ## Abast i limitacions
 
 - Només s’importen tancaments tancats a Àgora. Odoo no pot obrir ni tancar sessions dels TPV gestionats per Àgora.
-- Els articles es creen com a productes simples amb una sola variant. Les talles, els formats addicionals i els menús encara no es gestionen com a productes o línies independents.
+- Els articles amb formats es creen com un producte principal emmagatzemable, no venible i comprable, i un producte consumible venible per cada format. Cada format té una BoM Kit amb el ratio d’Àgora i els seus preus per tarifa.
+- Els articles amb talles/colors i els menús no es gestionen com a productes o línies independents.
 - Les notes i els afegits s’importen com a comentaris a la línia principal; els seus imports i impostos queden integrats en aquesta línia.
 - Els tiquets importats no generen moviments d’estoc. Els saldos del tancament es mostren sense crear assentaments per ajustar diferències de caixa.
 - La importació de factures ordinàries i abonaments ordinaris queda per a una versió futura.
 
 ## Roadmap
 
-Les properes versions preveuen gestionar talles, formats, menús i afegits com a línies independents; exportar productes; importar clients, contactes i factures; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
+Les properes versions preveuen gestionar talles, menús i afegits com a línies independents; exportar productes; importar clients, contactes i factures; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
 
 ## Autoria i llicència
 

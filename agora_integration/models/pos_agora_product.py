@@ -7,6 +7,7 @@ import requests
 from ..utils import parse_agora_datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.float_utils import float_is_zero
 
 
 class PosAgoraProduct(models.Model):
@@ -28,6 +29,7 @@ class PosAgoraProduct(models.Model):
         "agora_tax_id",
         "tax_id",
         "base_sale_format_id",
+        "uses_sale_formats",
         "is_menu",
         "saleable_as_main",
         "is_sold_by_weight",
@@ -107,6 +109,10 @@ class PosAgoraProduct(models.Model):
         readonly=True,
         group_operator=False,
     )
+    uses_sale_formats = fields.Boolean(
+        string="Uses Sale Formats",
+        readonly=True,
+    )
     is_menu = fields.Boolean(string="Is a Menu in Agora", readonly=True)
     saleable_as_main = fields.Boolean(
         string="Sold as a Main Product in Agora",
@@ -156,12 +162,17 @@ class PosAgoraProduct(models.Model):
         string="Agora Prices",
         readonly=True,
     )
+    format_ids = fields.One2many(
+        "pos.agora.product.format",
+        "agora_product_id",
+        string="Sale Formats",
+    )
     product_id = fields.Many2one(
         "product.product",
         string="Odoo Product",
         ondelete="set null",
         domain="[('product_tmpl_id.company_id', 'in', [False, company_id]) ]",
-        help="An Odoo product can only be linked to one imported Agora product.",
+        help="For an article with sale formats, this is the non-saleable stock product used as the Kit BoM component. For a simple article, it is the sellable Odoo product.",
     )
     mapping_status = fields.Selection(
         [
@@ -178,6 +189,9 @@ class PosAgoraProduct(models.Model):
         string="Synchronization Warnings",
         compute="_compute_mapping_status",
         store=True,
+    )
+    needs_odoo_product_creation = fields.Boolean(
+        compute="_compute_needs_odoo_product_creation",
     )
 
     _sql_constraints = [
@@ -227,6 +241,13 @@ class PosAgoraProduct(models.Model):
         "price_ids.odoo_pricelist_item_id",
         "price_ids.odoo_pricelist_item_id.pricelist_id",
         "price_ids.odoo_pricelist_item_id.product_id",
+        "uses_sale_formats",
+        "format_ids",
+        "format_ids.product_id",
+        "format_ids.saleable_as_main",
+        "format_ids.is_deleted",
+        "format_ids.mapping_status",
+        "format_ids.sync_warnings",
         "barcode_resolution",
         "has_sizes_or_colors",
         "has_additional_formats",
@@ -247,13 +268,71 @@ class PosAgoraProduct(models.Model):
             else:
                 product.mapping_status = "mapped"
 
+    @api.depends(
+        "product_id",
+        "is_deleted",
+        "is_menu",
+        "saleable_as_main",
+        "uses_sale_formats",
+        "has_sizes_or_colors",
+        "format_ids.product_id",
+        "format_ids.saleable_as_main",
+        "format_ids.is_deleted",
+    )
+    def _compute_needs_odoo_product_creation(self):
+        for product in self:
+            if product.is_deleted or product.is_menu or (
+                product.uses_sale_formats and product.has_sizes_or_colors
+            ):
+                product.needs_odoo_product_creation = False
+            elif product.uses_sale_formats:
+                product.needs_odoo_product_creation = (
+                    not product.product_id
+                    or any(
+                        sale_format.saleable_as_main
+                        and not sale_format.is_deleted
+                        and not sale_format.product_id
+                        for sale_format in product.format_ids
+                    )
+                )
+            else:
+                product.needs_odoo_product_creation = (
+                    not product.product_id and product.saleable_as_main
+                )
+
     def _get_sync_warnings(self):
         self.ensure_one()
         warnings = []
+        if self.product_id and self.product_id.product_tmpl_id.product_variant_count != 1:
+            warnings.append(_("The Odoo product has more than one variant."))
+        if self.uses_sale_formats:
+            if not self.product_id:
+                warnings.append(_("Map or create the Odoo stock product."))
+            if self.is_menu:
+                warnings.append(_("Agora menus are not supported in this import."))
+            if self.has_sizes_or_colors:
+                warnings.append(_("Agora sizes and colors are not supported in this import."))
+            if self.barcode_resolution in ("ambiguous", "variant"):
+                warnings.append(_(
+                    "Barcodes were not synchronized because there is no unique base barcode."
+                ))
+            if not self.tax_id or self.tax_id.mapping_status != "mapped":
+                warnings.append(_("Map the Agora tax to an Odoo tax."))
+            if self.agora_family_id and (
+                not self.family_id or not self.family_id.pos_category_id
+            ):
+                warnings.append(_("Map the Agora family to a POS category."))
+            for sale_format in self.format_ids.filtered(
+                lambda item: item.saleable_as_main and not item.is_deleted
+            ):
+                warnings.extend(
+                    _("%(format)s: %(warning)s", format=sale_format.name, warning=warning)
+                    for warning in sale_format._get_sync_warnings()
+                )
+            return warnings
+
         if not self.product_id:
             return warnings
-        if self.product_id.product_tmpl_id.product_variant_count != 1:
-            warnings.append(_("The Odoo product has more than one variant."))
         if not self.tax_id or self.tax_id.mapping_status != "mapped":
             warnings.append(_("Map the Agora tax to an Odoo tax."))
         if self.agora_family_id and (
@@ -268,8 +347,6 @@ class PosAgoraProduct(models.Model):
             warnings.append(_(
                 "Agora reports sizes or colors, which are not supported in this version."
             ))
-        if self.has_additional_formats:
-            warnings.append(_("Agora additional formats are not supported in this version."))
         if self.is_menu:
             warnings.append(_("Agora menus are not supported in this version."))
         if not self.saleable_as_main:
@@ -320,6 +397,12 @@ class PosAgoraProduct(models.Model):
                     raise ValidationError(_(
                         "The Odoo product must be shared or belong to the POS company."
                     ))
+                if self.env["pos.agora.product.format"].sudo().search_count([
+                    ("product_id", "=", record.product_id.id),
+                ]):
+                    raise ValidationError(_(
+                        "An Odoo product cannot be linked to both an Agora product and a sale format."
+                    ))
 
     def write(self, values):
         if (
@@ -336,9 +419,15 @@ class PosAgoraProduct(models.Model):
 
     def unlink(self):
         """Allow deleting only imported products without an Odoo mapping."""
-        if any(product.product_id for product in self):
+        if any(
+            product.product_id or any(
+                sale_format.product_id or sale_format.sudo().bom_ids
+                for sale_format in product.format_ids
+            )
+            for product in self
+        ):
             raise UserError(_(
-                "Only Agora products without an Odoo mapping can be deleted manually."
+                "Only Agora products and formats without an Odoo mapping can be deleted manually."
             ))
 
         # Price rules are generated by this integration. Remove any leftovers
@@ -434,7 +523,8 @@ class PosAgoraProduct(models.Model):
                     id=values["agora_id"],
                 ))
             seen_ids.add(values["agora_id"])
-            normalized_rows.append((values, prices))
+            formats = self._normalize_agora_sale_formats(row, values, prices)
+            normalized_rows.append((values, prices, formats))
 
         Product = self.sudo().with_context(_agora_product_import=True)
         Price = self.env["pos.agora.product.price"].sudo().with_context(
@@ -448,9 +538,8 @@ class PosAgoraProduct(models.Model):
         created_count = 0
         updated_count = 0
         imported_products = Product.browse()
-        stock_control_mode_product_ids = set()
 
-        for values, price_values in normalized_rows:
+        for values, price_values, format_values in normalized_rows:
             product_values = dict(values)
             product_values.update({
                 "pos_config_id": pos_config.id,
@@ -473,47 +562,100 @@ class PosAgoraProduct(models.Model):
                 existing_by_id[product.agora_id] = product
                 created_count += 1
             imported_products |= product
-            if values.get("stock_control_mode_known"):
-                stock_control_mode_product_ids.add(product.id)
 
-            seen_price_ids = set()
-            existing_prices = {line.agora_pricelist_id: line for line in product.price_ids}
-            for source_price in price_values:
-                agora_pricelist_id = source_price["agora_pricelist_id"]
-                seen_price_ids.add(agora_pricelist_id)
-                line_values = dict(source_price)
-                line_values.update({
-                    "agora_product_id": product.id,
-                    "last_imported_at": imported_at,
-                    "pricelist_id": self.env["pos.agora.pricelist"].sudo().search([
-                        ("pos_config_id", "=", pos_config.id),
-                        ("agora_id", "=", agora_pricelist_id),
-                    ], limit=1).id,
-                })
-                old_line = existing_prices.get(agora_pricelist_id)
-                if old_line:
-                    old_line.with_context(_agora_product_price_import=True).write(line_values)
-                else:
-                    Price.create(line_values)
+            if values["uses_sale_formats"]:
+                # Product prices belong to the base sale format once formats are
+                # enabled. Keep old standalone rules from targeting the stock item.
+                old_product_prices = product.price_ids
+                old_product_prices.mapped("odoo_pricelist_item_id").sudo().unlink()
+                old_product_prices.with_context(
+                    _agora_product_price_import=True
+                ).sudo().unlink()
 
-            # The export is a complete snapshot. Remove stale imported price rules
-            # for active products; a deleted Agora article never changes Odoo.
-            if not product.is_deleted:
-                stale_lines = product.price_ids.filtered(
-                    lambda line: line.agora_pricelist_id not in seen_price_ids
+                Format = self.env["pos.agora.product.format"].sudo().with_context(
+                    _agora_product_format_import=True
                 )
-                stale_lines.mapped("odoo_pricelist_item_id").sudo().unlink()
-                stale_lines.with_context(_agora_product_price_import=True).sudo().unlink()
+                existing_formats = {
+                    sale_format.agora_sale_format_id: sale_format
+                    for sale_format in product.format_ids
+                }
+                for source_format in format_values:
+                    source_prices = source_format.pop("prices")
+                    format_record = existing_formats.get(
+                        source_format["agora_sale_format_id"]
+                    )
+                    format_values_to_write = {
+                        **source_format,
+                        "agora_product_id": product.id,
+                        "last_imported_at": imported_at,
+                    }
+                    if format_record:
+                        format_record.with_context(
+                            _agora_product_format_import=True
+                        ).write(format_values_to_write)
+                    else:
+                        format_record = Format.create(format_values_to_write)
+                        existing_formats[format_record.agora_sale_format_id] = format_record
+                    self._upsert_product_prices(
+                        Price,
+                        format_record,
+                        source_prices,
+                        imported_at,
+                        pos_config,
+                    )
+            else:
+                # Formats from earlier imports can remain after an article stops
+                # exporting them. Remove only unmapped records without a BoM.
+                obsolete_formats = product.format_ids.filtered(
+                    lambda sale_format: (
+                        not sale_format.product_id and not sale_format.sudo().bom_ids
+                    )
+                )
+                obsolete_formats.mapped("price_ids.odoo_pricelist_item_id").sudo().unlink()
+                obsolete_formats.sudo().unlink()
+                self._upsert_product_prices(
+                    Price, product, price_values, imported_at, pos_config
+                )
 
         # Re-importing after mapping taxes, families or price lists also retries
         # synchronization for every mapped product in this POS.
-        imported_products.filtered(
-            lambda product: (
-                product.product_id
-                and product.id in stock_control_mode_product_ids
-            )
-        )._sync_to_odoo()
+        imported_products._sync_to_odoo()
         return {"created": created_count, "updated": updated_count}
+
+    @api.model
+    def _upsert_product_prices(self, Price, owner, source_prices, imported_at, pos_config):
+        if owner._name == "pos.agora.product":
+            owner_field = "agora_product_id"
+        else:
+            owner_field = "agora_product_format_id"
+        owner_prices = owner.price_ids
+        existing_prices = {line.agora_pricelist_id: line for line in owner_prices}
+        seen_price_ids = set()
+        Pricelist = self.env["pos.agora.pricelist"].sudo()
+        for source_price in source_prices:
+            agora_pricelist_id = source_price["agora_pricelist_id"]
+            seen_price_ids.add(agora_pricelist_id)
+            line_values = dict(source_price)
+            line_values.update({
+                owner_field: owner.id,
+                "last_imported_at": imported_at,
+                "pricelist_id": Pricelist.search([
+                    ("pos_config_id", "=", pos_config.id),
+                    ("agora_id", "=", agora_pricelist_id),
+                ], limit=1).id,
+            })
+            old_line = existing_prices.get(agora_pricelist_id)
+            if old_line:
+                old_line.with_context(_agora_product_price_import=True).write(line_values)
+            else:
+                Price.create(line_values)
+
+        if not owner.is_deleted:
+            stale_lines = owner_prices.filtered(
+                lambda line: line.agora_pricelist_id not in seen_price_ids
+            )
+            stale_lines.mapped("odoo_pricelist_item_id").sudo().unlink()
+            stale_lines.with_context(_agora_product_price_import=True).sudo().unlink()
 
     @api.model
     def _normalize_agora_product(self, row):
@@ -547,7 +689,17 @@ class PosAgoraProduct(models.Model):
 
         barcode, barcode_resolution, barcode_values = self._normalize_barcodes(row, agora_id)
         has_sizes_or_colors = bool(row.get("Sizes") or row.get("Colors"))
-        has_additional_formats = bool(row.get("AdditionalSaleFormats"))
+        raw_additional_formats = row.get("AdditionalSaleFormats")
+        if raw_additional_formats is None:
+            raw_additional_formats = []
+        if not isinstance(raw_additional_formats, list):
+            raise UserError(_(
+                "Additional sale formats of product %(id)s are invalid.", id=agora_id
+            ))
+        has_additional_formats = bool(raw_additional_formats)
+        # Every Agora product has a base sale format ID. Only the presence of
+        # additional sale formats means it must be represented by format products.
+        uses_sale_formats = has_additional_formats
         raw_is_menu = row.get("IsMenu")
         is_menu = self._normalize_boolean(
             False if raw_is_menu is None else raw_is_menu, "IsMenu", agora_id
@@ -587,7 +739,9 @@ class PosAgoraProduct(models.Model):
             if source_pricelist_id in seen_price_ids:
                 raise UserError(_(
                     "Agora returned more than one price for pricelist %(price_list)s "
-                    "of product %(product)s."
+                    "of product %(product)s.",
+                    price_list=source_pricelist_id,
+                    product=agora_id,
                 ))
             seen_price_ids.add(source_pricelist_id)
             main_price = self._normalize_price(raw_price.get("MainPrice"), agora_id)
@@ -607,6 +761,7 @@ class PosAgoraProduct(models.Model):
             "agora_family_id": agora_family_id or False,
             "agora_tax_id": agora_tax_id,
             "base_sale_format_id": base_sale_format_id or False,
+            "uses_sale_formats": uses_sale_formats,
             "is_menu": is_menu,
             "saleable_as_main": saleable_as_main,
             "is_sold_by_weight": is_sold_by_weight,
@@ -620,6 +775,131 @@ class PosAgoraProduct(models.Model):
                 "stock_control_mode_known": True,
             })
         return values, prices
+
+    @api.model
+    def _normalize_agora_sale_formats(self, row, product_values, base_prices):
+        if not product_values["uses_sale_formats"]:
+            return []
+
+        product_id = product_values["agora_id"]
+        formats = [{
+            "agora_sale_format_id": product_values["base_sale_format_id"] or product_id,
+            "name": product_values["name"],
+            "ratio": 1.0,
+            "is_base_format": True,
+            "saleable_as_main": product_values["saleable_as_main"],
+            "deletion_date": False,
+            "prices": base_prices,
+        }]
+        raw_formats = row.get("AdditionalSaleFormats")
+        if raw_formats is None:
+            raw_formats = []
+        if not isinstance(raw_formats, list):
+            raise UserError(_(
+                "Additional sale formats of product %(id)s are invalid.", id=product_id
+            ))
+
+        seen_ids = {formats[0]["agora_sale_format_id"]}
+        for raw_format in raw_formats:
+            if not isinstance(raw_format, dict):
+                raise UserError(_(
+                    "Agora returned an invalid sale format for product %(id)s.",
+                    id=product_id,
+                ))
+            sale_format_id = self._normalize_source_id(
+                raw_format.get("Id"), "AdditionalSaleFormats.Id", product_id,
+                required=True,
+            )
+            if sale_format_id in seen_ids:
+                raise UserError(_(
+                    "Agora returned sale format ID %(format)s more than once for product %(product)s.",
+                    format=sale_format_id,
+                    product=product_id,
+                ))
+            seen_ids.add(sale_format_id)
+            name = raw_format.get("Name")
+            if not isinstance(name, str) or not name.strip():
+                raise UserError(_(
+                    "Name of sale format %(format)s of product %(product)s is invalid.",
+                    format=sale_format_id,
+                    product=product_id,
+                ))
+            ratio = self._normalize_sale_format_ratio(
+                raw_format.get("Ratio"), product_id, sale_format_id
+            )
+            raw_saleable_as_main = raw_format.get("SaleableAsMain")
+            saleable_as_main = self._normalize_boolean(
+                True if raw_saleable_as_main is None else raw_saleable_as_main,
+                "AdditionalSaleFormats.SaleableAsMain",
+                product_id,
+            )
+            deletion_date = self._normalize_deletion_date(
+                raw_format.get("DeletionDate"), product_id
+            )
+            raw_prices = raw_format.get("Prices", [])
+            if raw_prices is None:
+                raw_prices = []
+            if not isinstance(raw_prices, list):
+                raise UserError(_(
+                    "Prices of sale format %(format)s of product %(product)s are invalid.",
+                    format=sale_format_id,
+                    product=product_id,
+                ))
+            prices = []
+            seen_pricelist_ids = set()
+            for raw_price in raw_prices:
+                if not isinstance(raw_price, dict):
+                    raise UserError(_(
+                        "Agora returned an invalid price for sale format %(format)s.",
+                        format=sale_format_id,
+                    ))
+                pricelist_id = self._normalize_source_id(
+                    raw_price.get("PriceListId"), "Prices.PriceListId", product_id,
+                    required=True,
+                )
+                if pricelist_id in seen_pricelist_ids:
+                    raise UserError(_(
+                        "Agora returned more than one price for pricelist %(pricelist)s "
+                        "of sale format %(format)s.",
+                        pricelist=pricelist_id,
+                        format=sale_format_id,
+                    ))
+                seen_pricelist_ids.add(pricelist_id)
+                main_price = self._normalize_price(
+                    raw_price.get("MainPrice"), product_id
+                )
+                prices.append({
+                    "agora_pricelist_id": pricelist_id,
+                    "main_price": main_price or 0.0,
+                    "price_is_manual": main_price is False,
+                })
+
+            formats.append({
+                "agora_sale_format_id": sale_format_id,
+                "name": name.strip(),
+                "ratio": ratio,
+                "is_base_format": False,
+                "saleable_as_main": saleable_as_main,
+                "deletion_date": deletion_date,
+                "prices": prices,
+            })
+        return formats
+
+    @api.model
+    def _normalize_sale_format_ratio(self, value, product_id, sale_format_id):
+        if isinstance(value, bool):
+            value = None
+        try:
+            ratio = float(value)
+        except (TypeError, ValueError):
+            ratio = None
+        if ratio is None or not math.isfinite(ratio) or ratio <= 0:
+            raise UserError(_(
+                "Ratio of sale format %(format)s of product %(product)s is invalid.",
+                format=sale_format_id,
+                product=product_id,
+            ))
+        return ratio
 
     @api.model
     def _normalize_source_id(self, value, field_name, product_id, required=False):
@@ -768,12 +1048,36 @@ class PosAgoraProduct(models.Model):
     def _sync_to_odoo(self):
         ProductTemplate = self.env["product.template"].sudo()
         for record in self:
-            if (
-                not record.product_id
-                or record.is_deleted
-                or record.is_menu
-                or not record.saleable_as_main
-            ):
+            if record.is_deleted or record.is_menu:
+                continue
+            if record.uses_sale_formats:
+                if record.product_id:
+                    product = record.product_id.sudo()
+                    template = product.product_tmpl_id
+                    if template.product_variant_count == 1:
+                        template_values = {
+                            "name": record.name,
+                            "default_code": record.plu or False,
+                            "sale_ok": False,
+                            "purchase_ok": True,
+                            "available_in_pos": False,
+                            "to_weight": False,
+                            "pos_categ_id": False,
+                            "taxes_id": [(5, 0, 0)],
+                        }
+                        if record._can_change_product_type(product, "product"):
+                            template_values["detailed_type"] = "product"
+                        template.with_context(_agora_product_sync=True).write(
+                            template_values
+                        )
+                        product.with_context(_agora_product_sync=True).write({
+                            "barcode": False,
+                        })
+                for sale_format in record.format_ids:
+                    sale_format._sync_to_odoo()
+                continue
+
+            if not record.product_id or not record.saleable_as_main:
                 continue
             product = record.product_id.sudo()
             template = product.product_tmpl_id
@@ -784,13 +1088,14 @@ class PosAgoraProduct(models.Model):
                 "name": record.name,
                 "default_code": record.plu or False,
                 "sale_ok": True,
+                "purchase_ok": True,
                 "available_in_pos": True,
                 "to_weight": record.is_sold_by_weight,
             }
             if record.stock_control_mode_known:
-                template_values["detailed_type"] = (
-                    "product" if record.stock_controlled else "consu"
-                )
+                target_type = "product" if record.stock_controlled else "consu"
+                if record._can_change_product_type(product, target_type):
+                    template_values["detailed_type"] = target_type
             if record.agora_family_id:
                 if record.family_id and record.family_id.pos_category_id:
                     template_values["pos_categ_id"] = record.family_id.pos_category_id.id
@@ -811,9 +1116,36 @@ class PosAgoraProduct(models.Model):
 
             record._sync_price_lines(product)
 
-    def _sync_price_lines(self, product):
+    def _can_change_product_type(self, product, target_type):
+        self.ensure_one()
+        template = product.product_tmpl_id
+        if template.detailed_type == target_type:
+            return True
+
+        variants = template.with_context(active_test=False).product_variant_ids
+        move_lines = self.env["stock.move.line"].sudo().search_count([
+            ("product_id", "in", variants.ids),
+            ("state", "in", ["done", "partially_available", "assigned"]),
+        ])
+        if move_lines:
+            return False
+        if target_type != "product":
+            if template.nbr_reordering_rules:
+                return False
+            if any(
+                variant.type == "product"
+                and not float_is_zero(
+                    variant.qty_available,
+                    precision_rounding=variant.uom_id.rounding,
+                )
+                for variant in variants
+            ):
+                return False
+        return True
+
+    def _sync_price_lines(self, product, price_lines=None):
         PricelistItem = self.env["product.pricelist.item"].sudo()
-        for line in self.price_ids:
+        for line in price_lines if price_lines is not None else self.price_ids:
             mapped_pricelist = line.pricelist_id.odoo_pricelist_id
             if line.price_is_manual or not mapped_pricelist:
                 line._remove_odoo_pricelist_item()
@@ -843,50 +1175,71 @@ class PosAgoraProduct(models.Model):
     def action_create_odoo_product(self):
         self.ensure_one()
         self._check_manager_access()
-        if self.product_id:
-            product = self.product_id
-        else:
-            if self.is_deleted:
-                raise UserError(_("Products cannot be created for products archived in Agora."))
-            if self.is_menu or not self.saleable_as_main:
-                raise UserError(_(
-                    "This product cannot be created as a simple POS product."
-                ))
-            if not self.tax_id or self.tax_id.mapping_status != "mapped":
-                raise UserError(_(
-                    "Before creating the product, map the Agora tax to an Odoo tax "
-                    "and check the tax rates."
-                ))
-            if self.agora_family_id and (
-                not self.family_id or not self.family_id.pos_category_id
-            ):
-                raise UserError(_(
-                    "Before creating the product, map the Agora family to a POS category."
-                ))
+        if self.is_deleted:
+            raise UserError(_("Products cannot be created for products archived in Agora."))
+        if self.uses_sale_formats and self.has_sizes_or_colors:
+            raise UserError(_("Products with sizes or colors cannot be created as sale formats."))
+        if self.is_menu or (not self.uses_sale_formats and not self.saleable_as_main):
+            raise UserError(_("This product cannot be created as a simple POS product."))
+        if not self.tax_id or self.tax_id.mapping_status != "mapped":
+            raise UserError(_(
+                "Before creating the product, map the Agora tax to an Odoo tax "
+                "and check the tax rates."
+            ))
+        if self.agora_family_id and (
+            not self.family_id or not self.family_id.pos_category_id
+        ):
+            raise UserError(_(
+                "Before creating the product, map the Agora family to a POS category."
+            ))
 
-            template_values = {
-                "name": self.name,
-                "default_code": self.plu or False,
-                "detailed_type": "product" if self.stock_controlled else "consu",
-                "sale_ok": True,
-                "available_in_pos": True,
-                "to_weight": self.is_sold_by_weight,
-                "list_price": 0.0,
-                # Products are shared so generated rules also work with shared
-                # Odoo pricelists (whose company_id is empty).
-                "company_id": False,
-                "taxes_id": [(6, 0, self.tax_id.odoo_tax_id.ids)],
-            }
-            if self.family_id and self.family_id.pos_category_id:
-                template_values["pos_categ_id"] = self.family_id.pos_category_id.id
-            if self.barcode_resolution == "unique":
-                template_values["barcode"] = self.barcode or False
+        if not self.product_id:
+            if self.uses_sale_formats:
+                template_values = {
+                    "name": self.name,
+                    "default_code": self.plu or False,
+                    "detailed_type": "product",
+                    "sale_ok": False,
+                    "purchase_ok": True,
+                    "available_in_pos": False,
+                    "to_weight": False,
+                    "list_price": 0.0,
+                    "company_id": False,
+                    "taxes_id": [(5, 0, 0)],
+                }
+            else:
+                template_values = {
+                    "name": self.name,
+                    "default_code": self.plu or False,
+                    "detailed_type": "product" if self.stock_controlled else "consu",
+                    "sale_ok": True,
+                    "purchase_ok": True,
+                    "available_in_pos": True,
+                    "to_weight": self.is_sold_by_weight,
+                    "list_price": 0.0,
+                    # Products are shared so generated rules also work with shared
+                    # Odoo pricelists (whose company_id is empty).
+                    "company_id": False,
+                    "taxes_id": [(6, 0, self.tax_id.odoo_tax_id.ids)],
+                }
+                if self.family_id and self.family_id.pos_category_id:
+                    template_values["pos_categ_id"] = self.family_id.pos_category_id.id
+                if self.barcode_resolution == "unique":
+                    template_values["barcode"] = self.barcode or False
             template = self.env["product.template"].sudo().with_company(
                 self.company_id
             ).create(template_values)
-            product = template.product_variant_id
-            self.with_context(_agora_product_sync=True).write({"product_id": product.id})
-            self._sync_to_odoo()
+            self.with_context(_agora_product_sync=True).write({
+                "product_id": template.product_variant_id.id,
+            })
+
+        if self.uses_sale_formats:
+            for sale_format in self.format_ids.filtered(
+                lambda item: item.saleable_as_main and not item.is_deleted
+            ):
+                sale_format.action_create_odoo_product()
+        self._sync_to_odoo()
+        product = self.product_id
 
         return {
             "type": "ir.actions.act_window",
@@ -976,10 +1329,7 @@ class PosAgoraProduct(models.Model):
     def action_create_missing_odoo_products(self):
         records = self._get_products_for_bulk_action()
         candidates = records.filtered(
-            lambda record: not record.product_id
-            and not record.is_deleted
-            and not record.is_menu
-            and record.saleable_as_main
+            lambda record: record.needs_odoo_product_creation
         )
         skipped = len(records) - len(candidates)
         created = 0
@@ -1007,7 +1357,9 @@ class PosAgoraProduct(models.Model):
 
     def action_sync_all_to_odoo(self):
         records = self._get_products_for_bulk_action()
-        candidates = records.filtered(lambda record: record.product_id)
+        candidates = records.filtered(
+            lambda record: record.product_id or record.uses_sale_formats
+        )
         skipped = len(records) - len(candidates)
         processed = 0
         issues = []
@@ -1041,6 +1393,432 @@ class PosAgoraProduct(models.Model):
             ))
 
 
+class PosAgoraProductFormat(models.Model):
+    _name = "pos.agora.product.format"
+    _description = "Imported Agora Product Sale Format"
+    _order = "agora_product_id, is_base_format desc, agora_sale_format_id"
+    _rec_name = "name"
+
+    _AGORA_DATA_FIELDS = {
+        "agora_product_id",
+        "agora_sale_format_id",
+        "name",
+        "ratio",
+        "is_base_format",
+        "saleable_as_main",
+        "deletion_date",
+        "last_imported_at",
+    }
+
+    agora_product_id = fields.Many2one(
+        "pos.agora.product",
+        string="Agora Product",
+        required=True,
+        index=True,
+        ondelete="cascade",
+        readonly=True,
+    )
+    pos_config_id = fields.Many2one(
+        related="agora_product_id.pos_config_id",
+        store=True,
+        readonly=True,
+        index=True,
+    )
+    company_id = fields.Many2one(
+        related="agora_product_id.company_id",
+        store=True,
+        readonly=True,
+        index=True,
+    )
+    agora_sale_format_id = fields.Integer(
+        string="Agora Sale Format ID",
+        required=True,
+        readonly=True,
+        group_operator=False,
+    )
+    name = fields.Char(string="Format Name in Agora", required=True, readonly=True)
+    ratio = fields.Float(
+        string="Ratio",
+        digits=(16, 6),
+        required=True,
+        readonly=True,
+        group_operator=False,
+    )
+    is_base_format = fields.Boolean(string="Base Format", readonly=True)
+    saleable_as_main = fields.Boolean(
+        string="Sold as a Main Product in Agora",
+        readonly=True,
+        default=True,
+    )
+    deletion_date = fields.Datetime(string="Archive Date in Agora", readonly=True)
+    is_deleted = fields.Boolean(
+        string="Archived in Agora",
+        compute="_compute_is_deleted",
+        store=True,
+    )
+    last_imported_at = fields.Datetime(string="Last Import", readonly=True, copy=False)
+    product_id = fields.Many2one(
+        "product.product",
+        string="Odoo Format Product",
+        ondelete="set null",
+        domain="[('product_tmpl_id.company_id', 'in', [False, company_id]) ]",
+        help="The consumable Odoo product sold for this Agora format.",
+    )
+    price_ids = fields.One2many(
+        "pos.agora.product.price",
+        "agora_product_format_id",
+        string="Agora Prices",
+        readonly=True,
+    )
+    bom_ids = fields.One2many(
+        "mrp.bom",
+        "agora_product_format_id",
+        string="Kit BoM",
+        readonly=True,
+    )
+    mapping_status = fields.Selection(
+        [
+            ("not_saleable", _("Not Sold as a Main Product")),
+            ("unmapped", _("Pending Mapping")),
+            ("pending", _("Synchronization Pending")),
+            ("mapped", _("Synchronized")),
+            ("deleted", _("Archived in Agora")),
+        ],
+        string="Mapping Status",
+        compute="_compute_mapping_status",
+        store=True,
+    )
+    sync_warnings = fields.Text(
+        string="Synchronization Warnings",
+        compute="_compute_mapping_status",
+        store=True,
+    )
+
+    _sql_constraints = [
+        (
+            "pos_agora_sale_format_unique",
+            "unique(agora_product_id, agora_sale_format_id)",
+            _("This Agora sale format already exists for this product."),
+        ),
+        (
+            "pos_agora_sale_format_id_positive",
+            "check(agora_sale_format_id > 0)",
+            _("An Agora sale format ID must be greater than zero."),
+        ),
+        (
+            "pos_agora_sale_format_ratio_positive",
+            "check(ratio > 0)",
+            _("The sale format ratio must be greater than zero."),
+        ),
+        (
+            "pos_agora_sale_format_product_unique",
+            "unique(product_id)",
+            _("An Odoo product cannot be linked to more than one Agora sale format."),
+        ),
+    ]
+
+    @api.depends("deletion_date", "agora_product_id.deletion_date")
+    def _compute_is_deleted(self):
+        for sale_format in self:
+            sale_format.is_deleted = bool(
+                sale_format.deletion_date or sale_format.agora_product_id.is_deleted
+            )
+
+    @api.depends(
+        "product_id",
+        "product_id.product_tmpl_id.product_variant_count",
+        "agora_product_id.product_id",
+        "agora_product_id.tax_id.mapping_status",
+        "agora_product_id.family_id.pos_category_id",
+        "saleable_as_main",
+        "is_deleted",
+        "ratio",
+        "price_ids",
+        "price_ids.mapping_status",
+        "bom_ids",
+        "bom_ids.active",
+        "bom_ids.product_id",
+        "bom_ids.bom_line_ids.product_id",
+        "bom_ids.bom_line_ids.product_qty",
+    )
+    def _compute_mapping_status(self):
+        for sale_format in self:
+            warnings = sale_format._get_sync_warnings()
+            sale_format.sync_warnings = "\n".join(warnings)
+            if sale_format.is_deleted:
+                sale_format.mapping_status = "deleted"
+            elif not sale_format.saleable_as_main:
+                sale_format.mapping_status = "not_saleable"
+            elif not sale_format.product_id:
+                sale_format.mapping_status = "unmapped"
+            elif warnings:
+                sale_format.mapping_status = "pending"
+            else:
+                sale_format.mapping_status = "mapped"
+
+    def _get_sync_warnings(self):
+        self.ensure_one()
+        warnings = []
+        if self.is_deleted or not self.saleable_as_main:
+            return warnings
+        parent = self.agora_product_id
+        if not parent.product_id:
+            warnings.append(_("Map or create the Odoo stock product first."))
+        if not self.product_id:
+            warnings.append(_("Map or create the Odoo product for this format."))
+            return warnings
+        if self.product_id.product_tmpl_id.product_variant_count != 1:
+            warnings.append(_("The Odoo format product has more than one variant."))
+        if parent.product_id and self.product_id == parent.product_id:
+            warnings.append(_(
+                "The format product must be different from the Odoo stock product."
+            ))
+        boms = self.sudo().bom_ids
+        if parent.product_id and self.product_id and not boms.filtered(
+            lambda bom: (
+                bom.active
+                and bom.type == "phantom"
+                and bom.product_id == self.product_id
+                and len(bom.bom_line_ids) == 1
+                and bom.bom_line_ids.product_id == parent.product_id
+                and abs(bom.bom_line_ids.product_qty - self.ratio) < 0.000001
+            )
+        ):
+            warnings.append(_("The format Kit BoM is missing or out of date."))
+        for line in self.price_ids:
+            if line.price_is_manual:
+                if any(not price.price_is_manual for price in self.price_ids):
+                    warnings.append(_(
+                        "Agora pricelist %(id)s requires entering the price at the point of sale.",
+                        id=line.agora_pricelist_id,
+                    ))
+            elif not line.pricelist_id or not line.pricelist_id.odoo_pricelist_id:
+                warnings.append(_(
+                    "Map Agora pricelist %(id)s to an Odoo pricelist.",
+                    id=line.agora_pricelist_id,
+                ))
+            elif (
+                not line.odoo_pricelist_item_id
+                or line.odoo_pricelist_item_id.pricelist_id
+                != line.pricelist_id.odoo_pricelist_id
+                or line.odoo_pricelist_item_id.product_id != self.product_id
+            ):
+                warnings.append(_(
+                    "The format price has not yet been synchronized to pricelist %(name)s.",
+                    name=line.pricelist_id.name,
+                ))
+        return warnings
+
+    @api.constrains("product_id", "agora_product_id")
+    def _check_mapping_relations(self):
+        for sale_format in self:
+            if not sale_format.product_id:
+                continue
+            template = sale_format.product_id.product_tmpl_id
+            if template.product_variant_count != 1:
+                raise ValidationError(_(
+                    "Only Odoo products with a single variant can be mapped to a format."
+                ))
+            if sale_format.product_id == sale_format.agora_product_id.product_id:
+                raise ValidationError(_(
+                    "The format product must be different from the Odoo stock product."
+                ))
+            if self.env["pos.agora.product"].sudo().search_count([
+                ("product_id", "=", sale_format.product_id.id),
+            ]):
+                raise ValidationError(_(
+                    "An Odoo product cannot be linked to both an Agora product and a sale format."
+                ))
+            if template.company_id and template.company_id != sale_format.company_id:
+                raise ValidationError(_(
+                    "The Odoo format product must be shared or belong to the POS company."
+                ))
+
+    def write(self, values):
+        if (
+            self._AGORA_DATA_FIELDS.intersection(values)
+            and not self.env.context.get("_agora_product_format_import")
+        ):
+            raise AccessError(_(
+                "Imported Agora formats can only be changed by updating the import."
+            ))
+        result = super().write(values)
+        if "product_id" in values and not self.env.context.get(
+            "_agora_product_format_sync"
+        ):
+            self.mapped("agora_product_id")._sync_to_odoo()
+        return result
+
+    def _sync_to_odoo(self):
+        Template = self.env["product.template"].sudo()
+        for sale_format in self:
+            parent = sale_format.agora_product_id
+            if (
+                not sale_format.saleable_as_main
+                or sale_format.is_deleted
+                or parent.is_menu
+                or parent.has_sizes_or_colors
+            ):
+                continue
+            product = sale_format.product_id.sudo()
+            if not product or product.product_tmpl_id.product_variant_count != 1:
+                continue
+
+            template_values = {
+                "name": parent.name if sale_format.is_base_format else sale_format.name,
+                "default_code": (
+                    parent.plu or False
+                    if sale_format.is_base_format
+                    else "%s-%s" % (parent.plu, sale_format.agora_sale_format_id)
+                    if parent.plu
+                    else str(sale_format.agora_sale_format_id)
+                ),
+                "sale_ok": True,
+                "purchase_ok": False,
+                "available_in_pos": True,
+                "to_weight": False,
+                "list_price": 0.0,
+            }
+            if parent._can_change_product_type(product, "consu"):
+                template_values["detailed_type"] = "consu"
+            if parent.family_id and parent.family_id.pos_category_id:
+                template_values["pos_categ_id"] = parent.family_id.pos_category_id.id
+            else:
+                template_values["pos_categ_id"] = False
+            if parent.tax_id and parent.tax_id.mapping_status == "mapped":
+                template_values["taxes_id"] = [(6, 0, parent.tax_id.odoo_tax_id.ids)]
+
+            Template.browse(product.product_tmpl_id.id).with_context(
+                _agora_product_sync=True
+            ).write(template_values)
+            if sale_format.is_base_format and parent.barcode_resolution == "unique":
+                product.with_context(_agora_product_sync=True).write({
+                    "barcode": parent.barcode or False,
+                })
+            elif sale_format.is_base_format and parent.barcode_resolution == "none":
+                product.with_context(_agora_product_sync=True).write({"barcode": False})
+
+            parent._sync_price_lines(product, price_lines=sale_format.price_ids)
+            sale_format._sync_kit_bom()
+
+    def _sync_kit_bom(self):
+        self.ensure_one()
+        parent = self.agora_product_id
+        if (
+            not self.saleable_as_main
+            or self.is_deleted
+            or not self.product_id
+            or not parent.product_id
+            or self.product_id == parent.product_id
+        ):
+            return
+        if (
+            self.product_id.product_tmpl_id.product_variant_count != 1
+            or parent.product_id.product_tmpl_id.product_variant_count != 1
+        ):
+            return
+
+        bom = self.sudo().bom_ids[:1]
+        bom_values = {
+            "product_tmpl_id": self.product_id.product_tmpl_id.id,
+            "product_id": self.product_id.id,
+            "product_qty": 1.0,
+            "product_uom_id": self.product_id.uom_id.id,
+            "type": "phantom",
+            "active": True,
+            "company_id": self.product_id.company_id.id or False,
+            "code": "AGORA-%s-%s" % (
+                parent.agora_id,
+                self.agora_sale_format_id,
+            ),
+        }
+        if bom:
+            bom.write(bom_values)
+            bom.bom_line_ids.unlink()
+        else:
+            bom_values["agora_product_format_id"] = self.id
+            bom = self.env["mrp.bom"].sudo().create(bom_values)
+        self.env["mrp.bom.line"].sudo().create({
+            "bom_id": bom.id,
+            "product_id": parent.product_id.id,
+            "product_qty": self.ratio,
+            "product_uom_id": parent.product_id.uom_id.id,
+        })
+
+    def action_create_odoo_product(self):
+        self.ensure_one()
+        self.agora_product_id._check_manager_access()
+        parent = self.agora_product_id
+        if self.is_deleted or parent.is_deleted:
+            raise UserError(_("Products cannot be created for formats archived in Agora."))
+        if not self.saleable_as_main:
+            raise UserError(_("This Agora format cannot be sold as a main product."))
+        if not parent.product_id:
+            raise UserError(_("Create or map the Odoo stock product first."))
+        if not parent.tax_id or parent.tax_id.mapping_status != "mapped":
+            raise UserError(_(
+                "Before creating the product, map the Agora tax to an Odoo tax "
+                "and check the tax rates."
+            ))
+        if parent.agora_family_id and (
+            not parent.family_id or not parent.family_id.pos_category_id
+        ):
+            raise UserError(_(
+                "Before creating the product, map the Agora family to a POS category."
+            ))
+        if not self.product_id:
+            name = parent.name if self.is_base_format else self.name
+            if self.is_base_format:
+                default_code = parent.plu or False
+            elif parent.plu:
+                default_code = "%s-%s" % (parent.plu, self.agora_sale_format_id)
+            else:
+                default_code = str(self.agora_sale_format_id)
+            template_values = {
+                "name": name,
+                "default_code": default_code,
+                "detailed_type": "consu",
+                "sale_ok": True,
+                "purchase_ok": False,
+                "available_in_pos": True,
+                "to_weight": False,
+                "list_price": 0.0,
+                "company_id": False,
+                "taxes_id": [(6, 0, parent.tax_id.odoo_tax_id.ids)],
+            }
+            if parent.family_id and parent.family_id.pos_category_id:
+                template_values["pos_categ_id"] = parent.family_id.pos_category_id.id
+            if self.is_base_format and parent.barcode_resolution == "unique":
+                template_values["barcode"] = parent.barcode or False
+            template = self.env["product.template"].sudo().with_company(
+                parent.company_id
+            ).create(template_values)
+            self.with_context(_agora_product_format_sync=True).write({
+                "product_id": template.product_variant_id.id,
+            })
+        self._sync_to_odoo()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Odoo Format Product"),
+            "res_model": "product.product",
+            "res_id": self.product_id.id,
+            "view_mode": "form",
+            "target": "current",
+        }
+
+
+class MrpBom(models.Model):
+    _inherit = "mrp.bom"
+
+    agora_product_format_id = fields.Many2one(
+        "pos.agora.product.format",
+        string="Agora Sale Format",
+        index=True,
+        ondelete="set null",
+        copy=False,
+    )
+
+
 class PosAgoraProductPrice(models.Model):
     _name = "pos.agora.product.price"
     _description = "Imported Agora Product Price"
@@ -1048,6 +1826,7 @@ class PosAgoraProductPrice(models.Model):
 
     _AGORA_DATA_FIELDS = {
         "agora_product_id",
+        "agora_product_format_id",
         "agora_pricelist_id",
         "pricelist_id",
         "main_price",
@@ -1058,13 +1837,21 @@ class PosAgoraProductPrice(models.Model):
     agora_product_id = fields.Many2one(
         "pos.agora.product",
         string="Imported Agora Product",
-        required=True,
+        index=True,
+        ondelete="cascade",
+        readonly=True,
+    )
+    agora_product_format_id = fields.Many2one(
+        "pos.agora.product.format",
+        string="Imported Agora Sale Format",
         index=True,
         ondelete="cascade",
         readonly=True,
     )
     pos_config_id = fields.Many2one(
-        related="agora_product_id.pos_config_id",
+        "pos.config",
+        string="Agora Point of Sale",
+        compute="_compute_pos_config_id",
         store=True,
         readonly=True,
         index=True,
@@ -1128,6 +1915,16 @@ class PosAgoraProductPrice(models.Model):
             _("This product already has an imported price for this Agora pricelist."),
         ),
         (
+            "pos_agora_product_format_price_unique",
+            "unique(agora_product_format_id, agora_pricelist_id)",
+            _("This format already has an imported price for this Agora pricelist."),
+        ),
+        (
+            "pos_agora_product_price_owner_check",
+            "check((agora_product_id IS NOT NULL) <> (agora_product_format_id IS NOT NULL))",
+            _("An imported price must belong to one product or one sale format."),
+        ),
+        (
             "pos_agora_product_price_id_positive",
             "check(agora_pricelist_id > 0)",
             _("An Agora pricelist ID must be greater than zero."),
@@ -1140,12 +1937,37 @@ class PosAgoraProductPrice(models.Model):
     ]
 
     @api.depends(
+        "agora_product_id.pos_config_id",
+        "agora_product_format_id.pos_config_id",
+    )
+    def _compute_pos_config_id(self):
+        for line in self:
+            line.pos_config_id = (
+                line.agora_product_id.pos_config_id
+                or line.agora_product_format_id.pos_config_id
+            )
+
+    def _get_target_product(self):
+        self.ensure_one()
+        if self.agora_product_format_id:
+            return self.agora_product_format_id.product_id
+        return self.agora_product_id.product_id
+
+    def _get_source_product_name(self):
+        self.ensure_one()
+        if self.agora_product_format_id:
+            return self.agora_product_format_id.name
+        return self.agora_product_id.name
+
+    @api.depends(
         "price_is_manual",
         "pricelist_id",
         "pricelist_id.odoo_pricelist_id",
         "odoo_pricelist_item_id",
         "odoo_pricelist_item_id.pricelist_id",
         "odoo_pricelist_item_id.product_id",
+        "agora_product_id.product_id",
+        "agora_product_format_id.product_id",
     )
     def _compute_mapping_status(self):
         for line in self:
@@ -1157,8 +1979,7 @@ class PosAgoraProductPrice(models.Model):
                 not line.odoo_pricelist_item_id
                 or line.odoo_pricelist_item_id.pricelist_id
                 != line.pricelist_id.odoo_pricelist_id
-                or line.odoo_pricelist_item_id.product_id
-                != line.agora_product_id.product_id
+                or line.odoo_pricelist_item_id.product_id != line._get_target_product()
             ):
                 line.mapping_status = "pending"
             else:
@@ -1202,7 +2023,7 @@ class PosAgoraProductPrice(models.Model):
         else:
             raise UserError(_(
                 "Could not convert the price of product %(product)s to pricelist %(pricelist)s.",
-                product=self.agora_product_id.name,
+                product=self._get_source_product_name(),
                 pricelist=self.pricelist_id.name,
             ))
 

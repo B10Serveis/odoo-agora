@@ -1,5 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_pos_agora_product_format_form" model="ir.ui.view">
+        <field name="name">pos.agora.product.format.form</field>
+        <field name="model">pos.agora.product.format</field>
+        <field name="arch" type="xml">
+            <form string="Agora Sale Format">
+                <header>
+                    <button name="action_create_odoo_product" type="object"
+                            string="Create Odoo Format Product" class="btn-primary"
+                            attrs="{'invisible': ['|', ('product_id', '!=', False), '|', ('is_deleted', '=', True), ('saleable_as_main', '=', False)]}"
+                            groups="point_of_sale.group_pos_manager,base.group_system"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="is_deleted" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Agora Sale Format"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Agora Data">
+                            <field name="agora_product_id"/>
+                            <field name="agora_sale_format_id"/>
+                            <field name="is_base_format"/>
+                            <field name="ratio"/>
+                            <field name="saleable_as_main"/>
+                            <field name="deletion_date"/>
+                            <field name="last_imported_at"/>
+                        </group>
+                        <group string="Odoo Mapping">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="mapping_status" readonly="1"/>
+                            <field name="sync_warnings" readonly="1"
+                                   attrs="{'invisible': [('sync_warnings', '=', False)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Prices by Pricelist">
+                            <field name="price_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="pos_config_id" invisible="1"/>
+                                    <field name="pricelist_id"/>
+                                    <field name="odoo_pricelist_id"/>
+                                    <field name="main_price"/>
+                                    <field name="price_is_manual" optional="hide"/>
+                                    <field name="odoo_pricelist_item_id" optional="hide"/>
+                                    <field name="mapping_status" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_pos_agora_product_tree" model="ir.ui.view">
         <field name="name">pos.agora.product.tree</field>
         <field name="model">pos.agora.product</field>
@@ -21,6 +76,8 @@
                 <field name="is_deleted" invisible="1"/>
                 <field name="is_menu" invisible="1"/>
                 <field name="saleable_as_main" invisible="1"/>
+                <field name="uses_sale_formats" invisible="1"/>
+                <field name="needs_odoo_product_creation" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
                 <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
                 <field name="name" readonly="1"/>
@@ -36,7 +93,7 @@
                 <field name="mapping_status"/>
                 <button name="action_create_odoo_product" type="object"
                         string="Create Odoo Product" icon="fa-plus"
-                        attrs="{'invisible': ['|', ('product_id', '!=', False), '|', ('is_deleted', '=', True), '|', ('is_menu', '=', True), ('saleable_as_main', '=', False)]}"/>
+                        attrs="{'invisible': [('needs_odoo_product_creation', '=', False)]}"/>
                 <button name="action_sync_to_odoo" type="object"
                         string="Synchronize" icon="fa-refresh"
                         attrs="{'invisible': [('product_id', '=', False)]}"/>
@@ -53,7 +110,7 @@
                 <header>
                     <button name="action_create_odoo_product" type="object"
                             string="Create Odoo Product" class="btn-primary"
-                            attrs="{'invisible': ['|', ('product_id', '!=', False), '|', ('is_deleted', '=', True), '|', ('is_menu', '=', True), ('saleable_as_main', '=', False)]}"/>
+                            attrs="{'invisible': [('needs_odoo_product_creation', '=', False)]}"/>
                     <button name="action_sync_to_odoo" type="object"
                             string="Synchronize with Odoo" class="btn-primary"
                             attrs="{'invisible': [('product_id', '=', False)]}"/>
@@ -67,6 +124,8 @@
                         <group string="Agora Data">
                             <field name="company_id" invisible="1"/>
                             <field name="is_deleted" invisible="1"/>
+                            <field name="uses_sale_formats" invisible="1"/>
+                            <field name="needs_odoo_product_creation" invisible="1"/>
                             <field name="pos_config_id"/>
                             <field name="barcode"/>
                             <field name="family_id"/>
@@ -90,9 +149,29 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Sale Formats"
+                              attrs="{'invisible': [('uses_sale_formats', '=', False)]}">
+                            <field name="format_ids" mode="tree,form">
+                                <tree create="false" delete="false"
+                                      decoration-muted="is_deleted"
+                                      decoration-warning="mapping_status == 'pending'">
+                                    <field name="is_deleted" invisible="1"/>
+                                    <field name="agora_sale_format_id" optional="hide"/>
+                                    <field name="is_base_format" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="ratio"/>
+                                    <field name="saleable_as_main"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="mapping_status"/>
+                                    <field name="sync_warnings" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page string="Prices by Pricelist">
-                            <field name="price_ids" readonly="1">
+                            <field name="price_ids" readonly="1"
+                                   attrs="{'invisible': [('uses_sale_formats', '=', True)]}">
                                 <tree create="false" edit="false" delete="false">
+                                    <field name="pos_config_id" invisible="1"/>
                                     <field name="pricelist_id"/>
                                     <field name="odoo_pricelist_id"/>
                                     <field name="main_price"/>
@@ -127,8 +206,10 @@
                         domain="[('is_deleted', '=', True)]"/>
                 <filter name="barcode_review" string="Barcodes to Review"
                         domain="[('barcode_resolution', 'in', ['ambiguous', 'variant'])]"/>
-                <filter name="unsupported" string="With Variants or Formats"
-                        domain="['|', ('has_sizes_or_colors', '=', True), ('has_additional_formats', '=', True)]"/>
+                <filter name="unsupported" string="With Sizes or Colors"
+                        domain="[('has_sizes_or_colors', '=', True)]"/>
+                <filter name="formats" string="With Sale Formats"
+                        domain="[('uses_sale_formats', '=', True)]"/>
                 <group expand="0" string="Group By">
                     <filter name="group_by_pos_config" string="Point of Sale"
                             context="{'group_by': 'pos_config_id'}"/>

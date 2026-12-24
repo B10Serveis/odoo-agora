@@ -25,10 +25,15 @@
         <field name="model_id" ref="model_pos_agora_product"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pos_agora_product_format_company_rule" model="ir.rule">
+        <field name="name">Agora Product Formats by Active Company</field>
+        <field name="model_id" ref="model_pos_agora_product_format"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="pos_agora_product_price_company_rule" model="ir.rule">
         <field name="name">Agora Product Prices by Active Company</field>
         <field name="model_id" ref="model_pos_agora_product_price"/>
-        <field name="domain_force">[('agora_product_id.company_id', 'in', company_ids)]</field>
+        <field name="domain_force">[('pos_config_id.company_id', 'in', company_ids)]</field>
     </record>
     <record id="pos_agora_terminal_lookup_company_rule" model="ir.rule">
         <field name="name">Agora POS Terminals by Active Company</field>

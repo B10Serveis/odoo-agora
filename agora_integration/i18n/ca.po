@@ -3277,3 +3277,99 @@ msgstr "Terminal %(id)s"
 #: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "%(pos)s / terminal %(terminal)s / %(day)s"
 msgstr "%(pos)s / terminal %(terminal)s / %(day)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Uses Sale Formats"
+msgstr "Utilitza formats de venda"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Sale Formats"
+msgstr "Formats de venda"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "For an article with sale formats, this is the non-saleable stock product used as the Kit BoM component. For a simple article, it is the sellable Odoo product."
+msgstr "Per a un article amb formats de venda, és el producte d'estoc no venible que s'utilitza com a component de la BoM Kit. Per a un article simple, és el producte venible d'Odoo."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Imported Agora Product Sale Format"
+msgstr "Format de venda importat d'Àgora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Agora Sale Format ID"
+msgstr "ID del format de venda d'Àgora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Format Name in Agora"
+msgstr "Nom del format a Àgora"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Base Format"
+msgstr "Format base"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Odoo Format Product"
+msgstr "Producte de format d'Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Kit BoM"
+msgstr "BoM Kit"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Not Sold as a Main Product"
+msgstr "No es ven com a producte principal"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Map or create the Odoo stock product."
+msgstr "Vinculeu o creeu el producte d'estoc d'Odoo."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "Map or create the Odoo product for this format."
+msgstr "Vinculeu o creeu el producte d'Odoo per a aquest format."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_product.py:0
+msgid "The format Kit BoM is missing or out of date."
+msgstr "Falta la BoM Kit del format o no està actualitzada."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/views/pos_agora_product_views.xml:0
+msgid "Create Odoo Format Product"
+msgstr "Crear el producte de format d'Odoo"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/views/pos_agora_product_views.xml:0
+msgid "With Sizes or Colors"
+msgstr "Amb talles o colors"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/views/pos_agora_product_views.xml:0
+msgid "With Sale Formats"
+msgstr "Amb formats de venda"

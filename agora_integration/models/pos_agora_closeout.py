@@ -943,7 +943,7 @@ class PosAgoraTicket(models.Model):
             raise UserError(_("The stored Agora invoice data is invalid."))
         return payload
 
-    def _mapped_product(self, agora_product_id):
+    def _mapped_product(self, agora_product_id, sale_format_id=None):
         self.ensure_one()
         try:
             agora_product_id = int(agora_product_id)
@@ -953,10 +953,61 @@ class PosAgoraTicket(models.Model):
             ("pos_config_id", "=", self.pos_config_id.id),
             ("agora_id", "=", agora_product_id),
         ], limit=1)
-        product = product_mapping.product_id
-        if not product:
+        if not product_mapping:
             raise UserError(_(
                 "Agora product %(id)s has no Odoo product mapping.", id=agora_product_id,
+            ))
+
+        format_mapping = self.env["pos.agora.product.format"]
+        if product_mapping.uses_sale_formats:
+            if sale_format_id in (None, "", 0, "0"):
+                agora_format_id = product_mapping.base_sale_format_id
+            else:
+                try:
+                    agora_format_id = int(sale_format_id)
+                except (TypeError, ValueError) as error:
+                    raise UserError(_(
+                        "An invoice line has an invalid Agora sale format ID."
+                    )) from error
+            format_mapping = product_mapping.format_ids.filtered(
+                lambda item: item.agora_sale_format_id == agora_format_id
+            )[:1]
+            if not format_mapping:
+                raise UserError(_(
+                    "Agora sale format %(format)s of product %(product)s has no imported mapping.",
+                    format=agora_format_id,
+                    product=agora_product_id,
+                ))
+            if not format_mapping.saleable_as_main:
+                raise UserError(_(
+                    "Agora sale format %(format)s of product %(product)s cannot be sold as a main product.",
+                    format=agora_format_id,
+                    product=agora_product_id,
+                ))
+            product = format_mapping.product_id
+        else:
+            if sale_format_id not in (None, "", 0, "0"):
+                try:
+                    agora_format_id = int(sale_format_id)
+                except (TypeError, ValueError) as error:
+                    raise UserError(_(
+                        "An invoice line has an invalid Agora sale format ID."
+                    )) from error
+                if agora_format_id not in (
+                    product_mapping.base_sale_format_id or product_mapping.agora_id,
+                    product_mapping.agora_id,
+                ):
+                    raise UserError(_(
+                        "Agora sale format %(format)s of product %(product)s is not supported.",
+                        format=agora_format_id,
+                        product=agora_product_id,
+                    ))
+            product = product_mapping.product_id
+
+        if not product:
+            raise UserError(_(
+                "Agora product %(id)s has no Odoo product mapping for the selected format.",
+                id=agora_product_id,
             ))
         if not product.active or not product.sale_ok:
             raise UserError(_(
@@ -1101,24 +1152,22 @@ class PosAgoraTicket(models.Model):
                     ))
                 if source_line.get("SizeId") or source_line.get("ColorId"):
                     raise UserError(_("Product sizes and colors are not supported in this import."))
-                product_mapping, product = self._mapped_product(source_line.get("ProductId"))
+                sale_format_id = source_line.get("SaleFormatId")
+                product_mapping, product = self._mapped_product(
+                    source_line.get("ProductId"), sale_format_id
+                )
                 if (
                     product_mapping.is_menu
                     or product_mapping.has_sizes_or_colors
-                    or product_mapping.has_additional_formats
-                    or not product_mapping.saleable_as_main
+                    or (
+                        not product_mapping.uses_sale_formats
+                        and not product_mapping.saleable_as_main
+                    )
                 ):
                     raise UserError(_(
-                        "Agora product %(name)s uses menus, variants, extra formats, or cannot be sold directly.",
+                        "Agora product %(name)s uses menus, variants, or cannot be sold directly.",
                         name=product_mapping.name,
                     ))
-                sale_format_id = source_line.get("SaleFormatId")
-                if sale_format_id not in (None, "", 0, "0"):
-                    if (
-                        not product_mapping.base_sale_format_id
-                        or int(sale_format_id) != product_mapping.base_sale_format_id
-                    ):
-                        raise UserError(_("Additional product formats are not supported in this import."))
                 taxes = self._mapped_taxes(source_line, apply_surcharge=apply_surcharge)
                 applied_taxes = fiscal_position.map_tax(taxes) if fiscal_position else taxes
                 quantity = self.closeout_id._number(source_line.get("Quantity"), "Quantity")

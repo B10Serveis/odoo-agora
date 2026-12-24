@@ -1,7 +1,7 @@
 
-Versió 16.0.2.0.0
+Versió 16.0.2.0.1
 
-* Gestionar les talles, els formats i els afegits dels articles.
+* Gestionar les talles i els afegits dels articles.
 * Importar els afegits com a línies independents de comanda del TPV d'Odoo, conservant la identitat del producte i dels impostos de cada afegit.
 * Suport de menús - Importació de línies dels tiquets.
 * Exportar productes.

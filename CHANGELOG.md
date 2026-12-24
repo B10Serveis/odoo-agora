@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.0.2.0.1 — Correcció de formats de venda
+
+- Només els articles amb formats addicionals exportats per Àgora es tracten com a articles amb formats.
+- La migració restaura la sincronització i els preus dels articles simples afectats per la classificació anterior.
+
+## 16.0.2.0.0 — Formats de venda
+
+- Importació i sincronització dels formats d’Àgora com a productes Odoo independents.
+- Producte principal emmagatzemable i comprable; productes de format consumibles, venibles i no comprables.
+- Creació i actualització de BoM Kit amb ratios d’Àgora i preus de cada format per tarifa.
+- Importació de tiquets amb la resolució del producte segons `ProductId` i `SaleFormatId`.
+
 ## 16.0.1.0.0 — Primera versió funcional
 
 - Configuració segura de la connexió Àgora per TPV, amb comprovació de connexió i gestió de sessions exclusiva d’Àgora.
