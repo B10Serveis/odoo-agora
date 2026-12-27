@@ -281,11 +281,13 @@ class PosAgoraProduct(models.Model):
     )
     def _compute_needs_odoo_product_creation(self):
         for product in self:
-            if product.is_deleted or product.is_menu or (
-                product.uses_sale_formats and product.has_sizes_or_colors
+            if product.is_deleted or (
+                product.uses_sale_formats
+                and not product.is_menu
+                and product.has_sizes_or_colors
             ):
                 product.needs_odoo_product_creation = False
-            elif product.uses_sale_formats:
+            elif product.uses_sale_formats and not product.is_menu:
                 product.needs_odoo_product_creation = (
                     not product.product_id
                     or any(
@@ -297,7 +299,8 @@ class PosAgoraProduct(models.Model):
                 )
             else:
                 product.needs_odoo_product_creation = (
-                    not product.product_id and product.saleable_as_main
+                    not product.product_id
+                    and (product.saleable_as_main or product.is_menu)
                 )
 
     def _get_sync_warnings(self):
@@ -305,11 +308,9 @@ class PosAgoraProduct(models.Model):
         warnings = []
         if self.product_id and self.product_id.product_tmpl_id.product_variant_count != 1:
             warnings.append(_("The Odoo product has more than one variant."))
-        if self.uses_sale_formats:
+        if self.uses_sale_formats and not self.is_menu:
             if not self.product_id:
                 warnings.append(_("Map or create the Odoo stock product."))
-            if self.is_menu:
-                warnings.append(_("Agora menus are not supported in this import."))
             if self.has_sizes_or_colors:
                 warnings.append(_("Agora sizes and colors are not supported in this import."))
             if self.barcode_resolution in ("ambiguous", "variant"):
@@ -347,9 +348,7 @@ class PosAgoraProduct(models.Model):
             warnings.append(_(
                 "Agora reports sizes or colors, which are not supported in this version."
             ))
-        if self.is_menu:
-            warnings.append(_("Agora menus are not supported in this version."))
-        if not self.saleable_as_main:
+        if not self.saleable_as_main and not self.is_menu:
             warnings.append(_("This product cannot be sold as a main product in Agora."))
         has_any_fixed_price = any(not price.price_is_manual for price in self.price_ids)
         for price in self.price_ids:
@@ -473,7 +472,7 @@ class PosAgoraProduct(models.Model):
         try:
             response = requests.get(
                 endpoint,
-                params={"filter": "Products"},
+                params={"filter": "Products,Menus,SaleCenters"},
                 headers={"Api-Token": token, "Accept": "application/json"},
                 timeout=30,
                 allow_redirects=False,
@@ -507,15 +506,60 @@ class PosAgoraProduct(models.Model):
                 "The Agora response does not contain a valid JSON document."
             )) from error
 
-        rows = payload.get("Products") if isinstance(payload, dict) else None
-        if not isinstance(rows, list):
+        if not isinstance(payload, dict):
+            raise UserError(_(
+                "The Agora response does not contain a valid master-data document."
+            ))
+        product_rows = payload.get("Products")
+        menu_rows = payload.get("Menus", [])
+        sale_center_rows = payload.get("SaleCenters", [])
+        if menu_rows is None:
+            menu_rows = []
+        if not isinstance(product_rows, list):
             raise UserError(_(
                 "The Agora response does not contain the 'Products' list."
             ))
+        if not isinstance(menu_rows, list):
+            raise UserError(_(
+                "The Agora response does not contain the 'Menus' list."
+            ))
+        if not isinstance(sale_center_rows, list):
+            raise UserError(_(
+                "The Agora response contains an invalid 'SaleCenters' list."
+            ))
+
+        sale_center_price_list_ids = {}
+        for sale_center in sale_center_rows:
+            if not isinstance(sale_center, dict):
+                raise UserError(_(
+                    "Agora returned a sale center with an invalid format."
+                ))
+            sale_center_id = sale_center.get("Id")
+            if (
+                isinstance(sale_center_id, bool)
+                or not isinstance(sale_center_id, int)
+                or sale_center_id <= 0
+            ):
+                raise UserError(_(
+                    "Agora returned a sale center with an invalid ID."
+                ))
+            price_list_id = sale_center.get("CurrentPriceListId") or sale_center.get(
+                "PriceListId"
+            )
+            price_list_id = self._normalize_source_id(
+                price_list_id, "SaleCenters.PriceListId", sale_center_id,
+                required=True,
+            )
+            if sale_center_id in sale_center_price_list_ids:
+                raise UserError(_(
+                    "Agora returned sale center ID %(id)s more than once.",
+                    id=sale_center_id,
+                ))
+            sale_center_price_list_ids[sale_center_id] = price_list_id
 
         normalized_rows = []
         seen_ids = set()
-        for row in rows:
+        for row in product_rows:
             values, prices = self._normalize_agora_product(row)
             if values["agora_id"] in seen_ids:
                 raise UserError(_(
@@ -525,6 +569,17 @@ class PosAgoraProduct(models.Model):
             seen_ids.add(values["agora_id"])
             formats = self._normalize_agora_sale_formats(row, values, prices)
             normalized_rows.append((values, prices, formats))
+        for row in menu_rows:
+            values, prices = self._normalize_agora_menu(
+                row, sale_center_price_list_ids
+            )
+            if values["agora_id"] in seen_ids:
+                raise UserError(_(
+                    "Agora returned product or menu ID %(id)s more than once.",
+                    id=values["agora_id"],
+                ))
+            seen_ids.add(values["agora_id"])
+            normalized_rows.append((values, prices, []))
 
         Product = self.sudo().with_context(_agora_product_import=True)
         Price = self.env["pos.agora.product.price"].sudo().with_context(
@@ -623,6 +678,90 @@ class PosAgoraProduct(models.Model):
         return {"created": created_count, "updated": updated_count}
 
     @api.model
+    def _normalize_agora_menu(self, row, sale_center_price_list_ids):
+        if not isinstance(row, dict):
+            raise UserError(_("Agora returned a menu with an invalid format."))
+
+        menu_id = row.get("Id")
+        if isinstance(menu_id, bool) or not isinstance(menu_id, int) or menu_id <= 0:
+            raise UserError(_("The ID of a menu returned by Agora is invalid."))
+
+        normalized_row = dict(row)
+        normalized_row["IsMenu"] = True
+
+        raw_prices = row.get("Prices", [])
+        if raw_prices is None:
+            raw_prices = []
+        if not isinstance(raw_prices, list):
+            raise UserError(_(
+                "Prices of menu %(id)s are invalid.", id=menu_id
+            ))
+
+        prices_by_list = {}
+        for raw_price in raw_prices:
+            if not isinstance(raw_price, dict):
+                raise UserError(_(
+                    "Agora returned an invalid price for menu %(id)s.", id=menu_id
+                ))
+            if raw_price.get("SpecialPriceListId") not in (None, ""):
+                price_list_id = self._normalize_source_id(
+                    raw_price.get("SpecialPriceListId"),
+                    "Prices.SpecialPriceListId",
+                    menu_id,
+                    required=True,
+                )
+            elif raw_price.get("SaleCenterId") not in (None, ""):
+                sale_center_id = self._normalize_source_id(
+                    raw_price.get("SaleCenterId"),
+                    "Prices.SaleCenterId",
+                    menu_id,
+                    required=True,
+                )
+                price_list_id = sale_center_price_list_ids.get(sale_center_id)
+                if not price_list_id:
+                    raise UserError(_(
+                        "Menu %(menu)s has a price for sale center %(center)s, "
+                        "but Agora did not return that center's price list.",
+                        menu=menu_id,
+                        center=sale_center_id,
+                    ))
+            else:
+                # Keep compatibility with payloads that already use the product
+                # price-list field for menu prices.
+                price_list_id = self._normalize_source_id(
+                    raw_price.get("PriceListId"),
+                    "Prices.PriceListId",
+                    menu_id,
+                    required=True,
+                )
+            main_price = self._normalize_price(raw_price.get("MainPrice"), menu_id)
+            previous_price = prices_by_list.get(price_list_id)
+            if previous_price is not None:
+                previous_main_price = self._normalize_price(
+                    previous_price.get("MainPrice"), menu_id
+                )
+                if (
+                    (previous_main_price is False) != (main_price is False)
+                    or (
+                        previous_main_price is not False
+                        and previous_main_price != main_price
+                    )
+                ):
+                    raise UserError(_(
+                        "Menu %(menu)s has different prices for Agora pricelist %(pricelist)s.",
+                        menu=menu_id,
+                        pricelist=price_list_id,
+                    ))
+                continue
+            prices_by_list[price_list_id] = {
+                **raw_price,
+                "PriceListId": price_list_id,
+            }
+
+        normalized_row["Prices"] = list(prices_by_list.values())
+        return self._normalize_agora_product(normalized_row)
+
+    @api.model
     def _upsert_product_prices(self, Price, owner, source_prices, imported_at, pos_config):
         if owner._name == "pos.agora.product":
             owner_field = "agora_product_id"
@@ -696,14 +835,14 @@ class PosAgoraProduct(models.Model):
             raise UserError(_(
                 "Additional sale formats of product %(id)s are invalid.", id=agora_id
             ))
-        has_additional_formats = bool(raw_additional_formats)
-        # Every Agora product has a base sale format ID. Only the presence of
-        # additional sale formats means it must be represented by format products.
-        uses_sale_formats = has_additional_formats
         raw_is_menu = row.get("IsMenu")
         is_menu = self._normalize_boolean(
             False if raw_is_menu is None else raw_is_menu, "IsMenu", agora_id
         )
+        has_additional_formats = bool(raw_additional_formats)
+        # Menus are imported as one sellable item at their base price. Their
+        # composition and any format records do not become Odoo products.
+        uses_sale_formats = has_additional_formats and not is_menu
         raw_saleable_as_main = row.get("SaleableAsMain")
         saleable_as_main = self._normalize_boolean(
             True if raw_saleable_as_main is None else raw_saleable_as_main,
@@ -1048,9 +1187,9 @@ class PosAgoraProduct(models.Model):
     def _sync_to_odoo(self):
         ProductTemplate = self.env["product.template"].sudo()
         for record in self:
-            if record.is_deleted or record.is_menu:
+            if record.is_deleted:
                 continue
-            if record.uses_sale_formats:
+            if record.uses_sale_formats and not record.is_menu:
                 if record.product_id:
                     product = record.product_id.sudo()
                     template = product.product_tmpl_id
@@ -1077,7 +1216,9 @@ class PosAgoraProduct(models.Model):
                     sale_format._sync_to_odoo()
                 continue
 
-            if not record.product_id or not record.saleable_as_main:
+            if not record.product_id or (
+                not record.saleable_as_main and not record.is_menu
+            ):
                 continue
             product = record.product_id.sudo()
             template = product.product_tmpl_id
@@ -1177,9 +1318,13 @@ class PosAgoraProduct(models.Model):
         self._check_manager_access()
         if self.is_deleted:
             raise UserError(_("Products cannot be created for products archived in Agora."))
-        if self.uses_sale_formats and self.has_sizes_or_colors:
+        if self.uses_sale_formats and not self.is_menu and self.has_sizes_or_colors:
             raise UserError(_("Products with sizes or colors cannot be created as sale formats."))
-        if self.is_menu or (not self.uses_sale_formats and not self.saleable_as_main):
+        if (
+            not self.is_menu
+            and not self.uses_sale_formats
+            and not self.saleable_as_main
+        ):
             raise UserError(_("This product cannot be created as a simple POS product."))
         if not self.tax_id or self.tax_id.mapping_status != "mapped":
             raise UserError(_(
@@ -1194,7 +1339,7 @@ class PosAgoraProduct(models.Model):
             ))
 
         if not self.product_id:
-            if self.uses_sale_formats:
+            if self.uses_sale_formats and not self.is_menu:
                 template_values = {
                     "name": self.name,
                     "default_code": self.plu or False,
@@ -1233,7 +1378,7 @@ class PosAgoraProduct(models.Model):
                 "product_id": template.product_variant_id.id,
             })
 
-        if self.uses_sale_formats:
+        if self.uses_sale_formats and not self.is_menu:
             for sale_format in self.format_ids.filtered(
                 lambda item: item.saleable_as_main and not item.is_deleted
             ):

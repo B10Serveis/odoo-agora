@@ -3385,3 +3385,63 @@ msgstr "Con tallas o colores"
 #: code:addons/agora_integration/views/pos_agora_product_views.xml:0
 msgid "With Sale Formats"
 msgstr "Con formatos de venta"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora menu header product %(id)s is not mapped as a menu."
+msgstr "El producto de cabecera del menú de Ágora %(id)s no está mapeado como menú."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora menu %(id)s was exported as a non-header invoice line."
+msgstr "El menú de Ágora %(id)s se exportó como una línea que no es de cabecera."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "An Agora invoice line index is invalid."
+msgstr "El índice de una línea de factura de Ágora no es válido."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora invoice line type %(type)s is not supported."
+msgstr "No se admite el tipo de línea de factura de Ágora %(type)s."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora returned duplicate invoice line index %(index)s."
+msgstr "Ágora devolvió más de una vez el índice de línea de factura %(index)s."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Menu item at index %(index)s has no matching menu header."
+msgstr "El plato de menú en el índice %(index)s no tiene una cabecera de menú correspondiente."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Menu: %(menu)s; group: %(group)s"
+msgstr "Menú: %(menu)s; grupo: %(group)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Menu: %(menu)s"
+msgstr "Menú: %(menu)s"
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora menu %(name)s has unsupported sizes or colors."
+msgstr "El menú de Ágora %(name)s tiene tallas o colores no admitidos."
+
+#. module: agora_integration
+#. odoo-python
+#: code:addons/agora_integration/models/pos_agora_closeout.py:0
+msgid "Agora menu item %(name)s has unsupported sizes or colors."
+msgstr "El plato del menú de Ágora %(name)s tiene tallas o colores no admitidos."

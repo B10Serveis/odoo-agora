@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.0.2.1.0 — Importació de vendes de menús
+
+- Les línies `MenuHeader` s’importen com el producte menú i conserven el preu de la capçalera.
+- Les línies `MenuItem` s’importen com els articles triats, amb l’import exportat per Àgora, inclosos els plats a zero o amb recàrrec.
+- Es valida l’enllaç `ParentIndex` i es conserva el grup del menú a la nota de la línia.
+- Els imports per línia continuen subjectes a la verificació dels impostos i del total de la factura.
+
 ## 16.0.2.0.1 — Correcció de formats de venda
 
 - Només els articles amb formats addicionals exportats per Àgora es tracten com a articles amb formats.
