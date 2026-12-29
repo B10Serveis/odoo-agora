@@ -1,15 +1,16 @@
 # Integració del TPV amb Àgora
 
-Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.2.1.0** i depèn de `point_of_sale` i `mrp`.
+Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.2.2.0** i depèn de `point_of_sale` i `mrp`.
 
 ## Funcionalitats
 
 - Comprovació de la connexió amb l’API d’Àgora.
 - Importació i vinculació d’impostos, famílies, tarifes i formes de pagament.
+- Importació de clients d’Àgora i mapatge amb contactes d’Odoo, amb opció de crear els contactes pendents.
 - Importació i vinculació d’articles i menús com a articles únics, així com formats de venda amb productes de format, BoM Kit i preus per tarifa.
 - Creació massiva i sincronització de productes principals, formats, BoM Kit i tarifes d’Odoo.
 - Importació de tancaments de caixa, saldos per forma de pagament, factures simplificades i abonaments com a comandes natives del TPV d’Odoo.
-- Pestanya amb informació d’Àgora a la fitxa del producte d’Odoo.
+- Pestanyes amb informació d’Àgora a les fitxes dels productes i contactes d’Odoo.
 
 ## Requisits i instal·lació
 
@@ -40,10 +41,13 @@ Les eines són al menú **Punt de venda → Àgora**. El flux recomanat és:
 2. Importar i vincular famílies amb categories del TPV d’Odoo.
 3. Importar i vincular tarifes amb llistes de preus d’Odoo.
 4. Importar i vincular formes de pagament amb formes habilitades al TPV.
-5. Importar els articles; després crear els productes pendents o sincronitzar els productes vinculats.
-6. Importar els tancaments d’una data de negoci i, des de cada tancament, importar les factures simplificades i els abonaments.
+5. Importar els clients i mapar-los amb contactes d’Odoo o crear els contactes que falten.
+6. Importar els articles; després crear els productes pendents o sincronitzar els productes vinculats.
+7. Importar els tancaments d’una data de negoci i, des de cada tancament, importar les factures simplificades i els abonaments.
 
 Als catàlegs d’impostos, famílies, tarifes i formes de pagament, **Importar** recrea els registres locals i elimina les vinculacions; **Actualitzar** aplica els canvis d’Àgora i conserva les vinculacions que encara corresponen a registres existents.
+
+La importació de clients actualitza la còpia de les dades d’Àgora i conserva els mapatges existents. No sobreescriu les dades del contacte d’Odoo. El mateix contacte d’Odoo es pot vincular a clients d’Àgora de diversos punts de venda.
 
 ## Abast i limitacions
 
@@ -54,11 +58,13 @@ Als catàlegs d’impostos, famílies, tarifes i formes de pagament, **Importar*
 - Els articles amb talles/colors no es gestionen com a productes independents.
 - Les notes de venda es conserven a Customer Note. Cada afegit apareix com una línia de comentari independent; els imports i impostos continuen integrats a la línia del producte principal.
 - Els tiquets importats no generen moviments d’estoc. Els saldos del tancament es mostren sense crear assentaments per ajustar diferències de caixa.
+- Si una factura d’Àgora té client, el seu `Customer.Id` ha d’estar importat i mapat per al mateix TPV; si no, la factura queda amb error i es pot reintentar un cop resolt el mapatge. Les factures sense client s’importen sense contacte associat.
+- Els mètodes de pagament `pay_later` requereixen un client mapat. Els mètodes que fan servir transaccions dividides encara no s’admeten.
 - La importació de factures ordinàries i abonaments ordinaris queda per a una versió futura.
 
 ## Roadmap
 
-Les properes versions preveuen gestionar talles; definir una gestió dels afegits compatible amb l’estoc i l’exportació; exportar productes; importar clients, contactes i factures; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
+Les properes versions preveuen importar factures ordinàries i abonaments ordinaris, empleats, talles, colors i traçabilitat; definir una gestió dels afegits compatible amb l’estoc i l’exportació; exportar clients i productes; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
 
 ## Autoria i llicència
 

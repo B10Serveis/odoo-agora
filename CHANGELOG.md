@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.0.2.2.0 — Importació de clients d’Àgora
+
+- Importació i actualització de clients d’Àgora, incloses les dades fiscals, de contacte, els clients principals, els grups de TPV i les promocions.
+- Mapatge per punt de venda amb contactes d’Odoo. Un mateix contacte es pot reutilitzar en diversos punts de venda.
+- Creació individual o massiva de contactes d’Odoo, mantenint la jerarquia de clients i mostrant els mapatges a la pestanya Àgora del contacte.
+- Les factures amb client assignen el contacte mapat a la comanda del TPV; les factures sense client continuen sense contacte associat.
+- Els mètodes de pagament `pay_later` s’admeten quan la factura té un contacte mapat.
+
 ## 16.0.2.1.0 — Importació de vendes de menús
 
 - Les línies `MenuHeader` s’importen com el producte menú i conserven el preu de la capçalera.

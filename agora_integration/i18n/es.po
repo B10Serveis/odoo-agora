@@ -3445,3 +3445,192 @@ msgstr "El menú de Ágora %(name)s tiene tallas o colores no admitidos."
 #: code:addons/agora_integration/models/pos_agora_closeout.py:0
 msgid "Agora menu item %(name)s has unsupported sizes or colors."
 msgstr "El plato del menú de Ágora %(name)s tiene tallas o colores no admitidos."
+
+#. module: agora_integration
+#. odoo-python
+msgid "Agora Customers"
+msgstr "Clientes de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Agora Customer"
+msgstr "Cliente de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Customers"
+msgstr "Clientes"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Create Missing Odoo Contacts"
+msgstr "Crear los contactos de Odoo que faltan"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Create Odoo Contact"
+msgstr "Crear contacto de Odoo"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Contact Data from Agora"
+msgstr "Datos del contacto de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Fiscal Name in Agora"
+msgstr "Nombre fiscal en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Business Name in Agora"
+msgstr "Nombre comercial en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "CIF / DNI / NIE in Agora"
+msgstr "CIF / DNI / NIE en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Country Code in Agora"
+msgstr "Código de país en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Document ID Type in Agora"
+msgstr "Tipo de documento de identidad en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Street in Agora"
+msgstr "Calle en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "City in Agora"
+msgstr "Ciudad en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Region in Agora"
+msgstr "Provincia en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "ZIP Code in Agora"
+msgstr "Código postal en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Discount Rate in Agora"
+msgstr "Porcentaje de descuento en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Applies Surcharge in Agora"
+msgstr "Aplica recargo de equivalencia en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Card Number in Agora"
+msgstr "Número de tarjeta en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Requires Identification Card in Agora"
+msgstr "Requiere tarjeta de identificación en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Agora Customer Type ID"
+msgstr "ID del tipo de cliente de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Parent Customer ID in Agora"
+msgstr "ID del cliente principal en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Parent Customer in Agora"
+msgstr "Cliente principal en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Telephone in Agora"
+msgstr "Teléfono en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Email in Agora"
+msgstr "Correo electrónico en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Contact Person in Agora"
+msgstr "Persona de contacto en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Notes in Agora"
+msgstr "Notas en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Shows Notes in Agora"
+msgstr "Muestra las notas en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Receives Mailing in Agora"
+msgstr "Recibe comunicaciones comerciales de Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Account Code in Agora"
+msgstr "Código de cuenta en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Offers in Agora"
+msgstr "Promociones en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "POS Groups in Agora"
+msgstr "Grupos de puntos de venta en Ágora"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Bulk Contact Creation Complete"
+msgstr "Creación masiva de contactos completada"
+
+#. module: agora_integration
+#. odoo-python
+msgid "Odoo Contact"
+msgstr "Contacto de Odoo"
+
+#. module: agora_integration
+msgid "Select the Agora point of sale to retrieve or update customers and review their Odoo contact mappings. Existing mappings are kept, and imported data does not overwrite Odoo contact details."
+msgstr "Selecciona el punto de venta de Ágora para obtener o actualizar clientes y revisar sus asignaciones de contactos de Odoo. Se mantienen las asignaciones existentes y los datos importados no sobrescriben la información de los contactos de Odoo."
+
+#. module: agora_integration
+#. odoo-python
+msgid "Created %(created)s Odoo contacts; %(failed)s failed."
+msgstr "Se crearon %(created)s contactos de Odoo; fallaron %(failed)s."
+
+#. module: agora_integration
+#. odoo-python
+msgid "Skipped %(count)s mapped or archived customers."
+msgstr "Se omitieron %(count)s clientes ya asignados o archivados."
+
+#. module: agora_integration
+#. odoo-python
+msgid "Agora customer %(id)s has no mapped Odoo contact."
+msgstr "El cliente de Ágora %(id)s no tiene ningún contacto de Odoo asignado."
+
+#. module: agora_integration
+#. odoo-python
+msgid "Agora customer %(id)s has not been imported for this point of sale."
+msgstr "El cliente de Ágora %(id)s no se ha importado para este punto de venta."

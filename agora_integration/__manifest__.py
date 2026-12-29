@@ -1,7 +1,7 @@
 {
     "name": "Agora POS Integration",
     "summary": "Configure the Agora integration for a point of sale",
-    "version": "16.0.2.1.1",
+    "version": "16.0.2.2.0",
     "category": "Sales/Point of Sale",
     "author": "Batista10",
     "license": "AGPL-3",
@@ -16,6 +16,8 @@
         "views/pos_agora_tax_import_wizard_views.xml",
         "views/pos_agora_family_views.xml",
         "views/pos_agora_family_import_wizard_views.xml",
+        "views/pos_agora_customer_views.xml",
+        "views/pos_agora_customer_import_wizard_views.xml",
         "views/pos_agora_pricelist_views.xml",
         "views/pos_agora_pricelist_import_wizard_views.xml",
         "views/pos_agora_payment_method_views.xml",

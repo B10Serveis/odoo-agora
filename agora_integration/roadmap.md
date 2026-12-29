@@ -1,9 +1,7 @@
 
-Versió 16.0.2.1.0
+Versió 16.0.2.x
 
-* Gestionar les talles dels articles.
-* Importar clients i contactes.
-* Importar factures.
+* Importar factures ordinàries i abonaments ordinaris.
 * Importar empleats i associar-los a les vendes. Activar configuració Multiempleats per sessió
 * Importar talles i colors
 * Importar traçabilitat
@@ -11,6 +9,7 @@ Versió 16.0.2.1.0
 errors:
 * Marges al punt de venda no surten correctes TBD
 * Importació de caixes per rangs de dates
+* Revisar tot el codi amb la guia d'integració moderna.
 
 
 Versió 16.0.3.0.0

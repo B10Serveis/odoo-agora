@@ -1098,9 +1098,38 @@ class PosAgoraTicket(models.Model):
         items = payload.get("InvoiceItems")
         if not isinstance(items, list) or not items:
             raise UserError(_("The invoice does not contain any ticket lines."))
-        customer = payload.get("Customer") or {}
-        if not isinstance(customer, dict):
+        customer = payload.get("Customer")
+        customer_is_assigned = customer is not None
+        if customer_is_assigned and not isinstance(customer, dict):
             raise UserError(_("Agora returned invalid customer information for this invoice."))
+        if customer is None:
+            customer = {}
+        customer_partner = self.env["res.partner"]
+        if customer_is_assigned:
+            agora_customer_id = customer.get("Id")
+            if (
+                isinstance(agora_customer_id, bool)
+                or not isinstance(agora_customer_id, int)
+                or agora_customer_id <= 0
+            ):
+                raise UserError(_(
+                    "Agora returned an invalid customer ID for this invoice."
+                ))
+            customer_mapping = self.env["pos.agora.customer"].search([
+                ("pos_config_id", "=", self.pos_config_id.id),
+                ("agora_id", "=", agora_customer_id),
+            ], limit=1)
+            if not customer_mapping:
+                raise UserError(_(
+                    "Agora customer %(id)s has not been imported for this point of sale.",
+                    id=agora_customer_id,
+                ))
+            if not customer_mapping.partner_id:
+                raise UserError(_(
+                    "Agora customer %(id)s has no mapped Odoo contact.",
+                    id=agora_customer_id,
+                ))
+            customer_partner = customer_mapping.partner_id
         apply_surcharge = self.closeout_id._boolean(
             customer.get("ApplySurcharge", False), "Customer.ApplySurcharge",
         )
@@ -1354,9 +1383,14 @@ class PosAgoraTicket(models.Model):
                 or odoo_method not in config.payment_method_ids
             ):
                 raise UserError(_("Agora payment method %(id)s has no valid Odoo mapping on this POS.", id=agora_method_id))
-            if odoo_method.type == "pay_later" or odoo_method.split_transactions:
+            if odoo_method.type == "pay_later" and not customer_partner:
                 raise UserError(_(
-                    "Odoo payment method %(name)s requires a mapped customer and cannot be used for this import yet.",
+                    "Odoo payment method %(name)s requires an invoice with a mapped customer.",
+                    name=odoo_method.display_name,
+                ))
+            if odoo_method.split_transactions:
+                raise UserError(_(
+                    "Odoo payment method %(name)s uses split transactions, which are not supported for this import.",
                     name=odoo_method.display_name,
                 ))
             tip = self.closeout_id._number(payment.get("Tip"), "Payments.Tip", 0.0)
@@ -1379,6 +1413,7 @@ class PosAgoraTicket(models.Model):
             ))
 
         return {
+            "partner_id": customer_partner.id or False,
             "lines": line_values,
             "payment_ids": payment_values,
             "pricelist_id": config.pricelist_id.id,

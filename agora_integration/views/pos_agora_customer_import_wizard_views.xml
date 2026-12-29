@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_agora_customer_import_wizard_form" model="ir.ui.view">
+        <field name="name">pos.agora.customer.import.wizard.form</field>
+        <field name="model">pos.agora.customer.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Agora Customers">
+                <group>
+                    <field name="pos_config_id"
+                           domain="[('is_agora', '=', True)]"
+                           options="{'no_create': True}"/>
+                </group>
+                <div class="text-muted mb-3">
+                    Select the Agora point of sale to retrieve or update customers and review their Odoo contact mappings. Existing mappings are kept, and imported data does not overwrite Odoo contact details.
+                </div>
+                <footer>
+                    <button name="action_view_customers" type="object"
+                            string="View Mapping" class="btn-secondary"
+                            attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
+                    <button name="action_import_customers" type="object"
+                            string="Import / Update" class="btn-primary"
+                            attrs="{'invisible': [('pos_config_id', '=', False)]}"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_agora_customer_import_wizard" model="ir.actions.act_window">
+        <field name="name">Agora Customers</field>
+        <field name="res_model">pos.agora.customer.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_pos_agora_customer_import_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_pos_agora_customers"
+              name="Customers"
+              parent="agora_integration.menu_pos_agora_root"
+              action="action_pos_agora_customer_import_wizard"
+              sequence="25"
+              groups="point_of_sale.group_pos_manager,base.group_system"/>
+</odoo>

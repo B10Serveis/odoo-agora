@@ -73,4 +73,3 @@ class PosOrder(models.Model):
                 }))
 
         return invoice_lines
-* Definir la gestió dels afegits per al control d'estoc i l'exportació d'articles.
