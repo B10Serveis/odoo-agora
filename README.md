@@ -52,13 +52,13 @@ Als catàlegs d’impostos, famílies, tarifes i formes de pagament, **Importar*
 - Els menús s’importen com a articles únics amb els seus preus per tarifa; els grups i la composició del menú no s’importen.
 - Les vendes de menús creen una línia de capçalera amb el preu del menú i línies pels plats triats, a zero o amb el recàrrec del plat. Es conserva el grup del menú a la nota de cada plat.
 - Els articles amb talles/colors no es gestionen com a productes independents.
-- Les notes i els afegits s’importen com a comentaris a la línia principal; els seus imports i impostos queden integrats en aquesta línia.
+- Les notes de venda es conserven a Customer Note. Cada afegit apareix com una línia de comentari independent; els imports i impostos continuen integrats a la línia del producte principal.
 - Els tiquets importats no generen moviments d’estoc. Els saldos del tancament es mostren sense crear assentaments per ajustar diferències de caixa.
 - La importació de factures ordinàries i abonaments ordinaris queda per a una versió futura.
 
 ## Roadmap
 
-Les properes versions preveuen gestionar talles i afegits com a línies independents; exportar productes; importar clients, contactes i factures; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
+Les properes versions preveuen gestionar talles; definir una gestió dels afegits compatible amb l’estoc i l’exportació; exportar productes; importar clients, contactes i factures; gestionar estoc; i integrar-se amb ACMS i B10-PMS. El detall de les tasques és a [agora_integration/roadmap.md](agora_integration/roadmap.md).
 
 ## Autoria i llicència
 

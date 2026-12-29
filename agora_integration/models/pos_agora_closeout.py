@@ -1213,10 +1213,6 @@ class PosAgoraTicket(models.Model):
                         addin_name = product_name or sale_format_name
                     if addin_name:
                         addin_names.append(str(addin_name).strip())
-                if addin_names:
-                    customer_note_parts.append(_(
-                        "Add-ons: %(addins)s", addins=", ".join(addin_names),
-                    ))
                 if source_line.get("SizeId") or source_line.get("ColorId"):
                     raise UserError(_("Product sizes and colors are not supported in this import."))
                 sale_format_id = source_line.get("SaleFormatId")
@@ -1305,6 +1301,26 @@ class PosAgoraTicket(models.Model):
                     "price_subtotal_incl": computed["total_included"],
                     "customer_note": "; ".join(customer_note_parts) or False,
                 }))
+                # Odoo 16 requires product_id on every POS order line and has
+                # no native comment line type. Keep a zero-value line anchored
+                # to its parent product and mark it as a note for the UI.
+                for addin_name in addin_names:
+                    line_values.append((0, 0, {
+                        "display_type": "line_note",
+                        "product_id": product.id,
+                        "full_product_name": addin_name,
+                        "qty": 0.0,
+                        # Matching the parent price keeps POS sales detail
+                        # grouping unchanged; the zero quantity keeps amounts
+                        # and taxes unchanged.
+                        "price_unit": price_unit,
+                        "discount": 0.0,
+                        "tax_ids": [(6, 0, taxes.ids)],
+                        "price_subtotal": 0.0,
+                        "price_subtotal_incl": 0.0,
+                        "customer_note": False,
+                        "is_total_cost_computed": True,
+                    }))
                 calculated_total += computed["total_included"]
                 calculated_tax += computed["total_included"] - computed["total_excluded"]
 

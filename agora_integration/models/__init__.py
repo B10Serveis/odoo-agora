@@ -8,4 +8,5 @@ from . import pos_agora_product
 from . import product_template
 from . import pos_agora_terminal_lookup
 from . import pos_agora_closeout
+from . import pos_order
 from . import res_config_settings

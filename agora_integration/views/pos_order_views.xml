@@ -1,0 +1,73 @@
+<odoo>
+    <record id="view_pos_pos_form_agora_addin_comments" model="ir.ui.view">
+        <field name="name">pos.order.form.agora.addin.comments</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lines']/tree" position="attributes">
+                <attribute name="decoration-muted">display_type == 'line_note'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='full_product_name']" position="before">
+                <field name="display_type" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='pack_lot_ids']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='qty']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='customer_note']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='product_uom_id']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='price_unit']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='total_cost']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('display_type', '=', 'line_note'), ('is_total_cost_computed', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='margin']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('display_type', '=', 'line_note'), ('is_total_cost_computed', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='margin_percent']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('display_type', '=', 'line_note'), ('is_total_cost_computed', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='discount']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='tax_ids_after_fiscal_position']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='price_subtotal']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/tree/field[@name='price_subtotal_incl']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='lines']/form//field[@name='full_product_name']" position="before">
+                <field name="display_type" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='qty']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='discount']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='tax_ids_after_fiscal_position']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='pack_lot_ids']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='notice']" position="attributes">
+                <attribute name="attrs">{'invisible': [('display_type', '=', 'line_note')]}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
