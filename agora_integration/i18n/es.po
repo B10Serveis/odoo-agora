@@ -3634,3 +3634,75 @@ msgstr "El cliente de Ágora %(id)s no tiene ningún contacto de Odoo asignado."
 #. odoo-python
 msgid "Agora customer %(id)s has not been imported for this point of sale."
 msgstr "El cliente de Ágora %(id)s no se ha importado para este punto de venta."
+
+#. module: agora_integration
+msgid "Agora Users"
+msgstr "Usuarios de Ágora"
+
+#. module: agora_integration
+msgid "Agora User"
+msgstr "Usuario de Ágora"
+
+#. module: agora_integration
+msgid "Full Name in Agora"
+msgstr "Nombre completo en Ágora"
+
+#. module: agora_integration
+msgid "Profile in Agora"
+msgstr "Perfil en Ágora"
+
+#. module: agora_integration
+msgid "Trainee in Agora"
+msgstr "Aprendiz en Ágora"
+
+#. module: agora_integration
+msgid "Odoo Employee"
+msgstr "Empleado de Odoo"
+
+#. module: agora_integration
+msgid "Employees"
+msgstr "Empleados"
+
+#. module: agora_integration
+msgid "Multi Employees per Session"
+msgstr "Varios empleados por sesión"
+
+#. module: agora_integration
+msgid "Allowed Employees"
+msgstr "Empleados permitidos"
+
+#. module: agora_integration
+msgid "Allow to log and switch between selected Employees"
+msgstr "Permite iniciar sesión y cambiar entre los empleados seleccionados"
+
+#. module: agora_integration
+msgid "If this list is empty, all employees in the company can log in."
+msgstr "Si la lista está vacía, todos los empleados de la empresa pueden iniciar sesión."
+
+#. module: agora_integration
+msgid "Select the Agora point of sale to retrieve or update users and map them to Odoo employees. Existing employee mappings are kept."
+msgstr "Selecciona el punto de venta de Ágora para obtener o actualizar usuarios y asignarlos a empleados de Odoo. Se mantienen las asignaciones existentes."
+
+#. module: agora_integration
+msgid "Select the employees allowed to log in. Leave this list empty to allow all employees in the company."
+msgstr "Selecciona los empleados que pueden iniciar sesión. Deja la lista vacía para permitir el acceso a todos los empleados de la empresa."
+
+#. module: agora_integration
+msgid "Agora returned invalid user information for this invoice."
+msgstr "Ágora ha devuelto información de usuario no válida para esta factura."
+
+#. module: agora_integration
+msgid "Agora returned an invalid user ID for this invoice."
+msgstr "Ágora ha devuelto un ID de usuario no válido para esta factura."
+
+#. module: agora_integration
+msgid "Agora user %(id)s has no mapped Odoo employee."
+msgstr "El usuario de Ágora %(id)s no tiene ningún empleado de Odoo asignado."
+
+#. module: agora_integration
+msgid "Agora user %(id)s has not been imported for this point of sale."
+msgstr "El usuario de Ágora %(id)s no se ha importado para este punto de venta."
+
+#. module: agora_integration
+msgid "The Odoo employee must belong to the POS company."
+msgstr "El empleado de Odoo debe pertenecer a la empresa del TPV."

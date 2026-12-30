@@ -15,6 +15,11 @@
         <field name="model_id" ref="model_pos_agora_customer"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pos_agora_user_company_rule" model="ir.rule">
+        <field name="name">Agora Users by Active Company</field>
+        <field name="model_id" ref="model_pos_agora_user"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="pos_agora_pricelist_company_rule" model="ir.rule">
         <field name="name">Agora Pricelists by Active Company</field>
         <field name="model_id" ref="model_pos_agora_pricelist"/>

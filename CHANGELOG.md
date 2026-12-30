@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.0.2.3.0 — Importació de venedors d’Àgora
+
+- Importació i actualització de venedors d’Àgora i mapatge per punt de venda amb empleats d’Odoo.
+- Activació de **Multi Employees per Session** i configuració dels empleats permesos des de la fitxa del TPV d’Àgora.
+- Les factures simplificades i els abonaments assignen l’empleat segons el `User.Id` general de la factura. Els identificadors de venedor de les línies s’ignoren.
+- Pestanya Àgora a la fitxa de l’empleat amb els mapatges associats.
+- Afegida la dependència `pos_hr`.
+
 ## 16.0.2.2.0 — Importació de clients d’Àgora
 
 - Importació i actualització de clients d’Àgora, incloses les dades fiscals, de contacte, els clients principals, els grups de TPV i les promocions.

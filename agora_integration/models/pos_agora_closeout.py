@@ -1130,6 +1130,33 @@ class PosAgoraTicket(models.Model):
                     id=agora_customer_id,
                 ))
             customer_partner = customer_mapping.partner_id
+        agora_user = payload.get("User")
+        employee_id = False
+        if agora_user is not None:
+            if not isinstance(agora_user, dict):
+                raise UserError(_("Agora returned invalid user information for this invoice."))
+            agora_user_id = agora_user.get("Id")
+            if (
+                isinstance(agora_user_id, bool)
+                or not isinstance(agora_user_id, int)
+                or agora_user_id <= 0
+            ):
+                raise UserError(_("Agora returned an invalid user ID for this invoice."))
+            user_mapping = self.env["pos.agora.user"].search([
+                ("pos_config_id", "=", self.pos_config_id.id),
+                ("agora_id", "=", agora_user_id),
+            ], limit=1)
+            if not user_mapping:
+                raise UserError(_(
+                    "Agora user %(id)s has not been imported for this point of sale.",
+                    id=agora_user_id,
+                ))
+            if not user_mapping.employee_id:
+                raise UserError(_(
+                    "Agora user %(id)s has no mapped Odoo employee.",
+                    id=agora_user_id,
+                ))
+            employee_id = user_mapping.employee_id.id
         apply_surcharge = self.closeout_id._boolean(
             customer.get("ApplySurcharge", False), "Customer.ApplySurcharge",
         )
@@ -1414,6 +1441,7 @@ class PosAgoraTicket(models.Model):
 
         return {
             "partner_id": customer_partner.id or False,
+            "employee_id": employee_id,
             "lines": line_values,
             "payment_ids": payment_values,
             "pricelist_id": config.pricelist_id.id,

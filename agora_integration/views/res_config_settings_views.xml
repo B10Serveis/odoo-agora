@@ -14,6 +14,35 @@
             <xpath expr="//div[@id='pos_interface_section']/parent::div" position="after">
                 <div attrs="{'invisible': ['|', ('pos_config_id', '=', False), ('pos_config_is_agora', '=', False)]}">
                     <h2>Agora</h2>
+                    <div class="row mt16 o_settings_container" id="pos_agora_employees_section">
+                        <div class="col-12 col-lg-6 o_setting_box" id="pos_agora_multi_employees">
+                            <div class="o_setting_left_pane">
+                                <field name="pos_module_pos_hr"
+                                       attrs="{'readonly': [('pos_has_active_session', '=', True)]}"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Multi Employees per Session</span>
+                                <div class="text-muted">
+                                    Allow to log and switch between selected Employees
+                                </div>
+                                <div class="content-group mt16"
+                                     attrs="{'invisible': [('pos_module_pos_hr', '=', False)]}">
+                                    <div class="row">
+                                        <label for="pos_employee_ids" string="Allowed Employees"
+                                               class="col-lg-3 o_light_label"/>
+                                        <field name="pos_employee_ids"
+                                               widget="many2many_tags"
+                                               domain="[('company_id', '=', company_id)]"
+                                               attrs="{'readonly': [('pos_has_active_session', '=', True)]}"
+                                               options="{'no_create': True}"/>
+                                    </div>
+                                    <div class="text-muted">
+                                        If this list is empty, all employees in the company can log in.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row mt16 o_settings_container" id="pos_agora_payment_methods_section">
                         <div class="col-12 col-lg-6 o_setting_box" id="pos_agora_payment_methods">
                             <div class="o_setting_right_pane">

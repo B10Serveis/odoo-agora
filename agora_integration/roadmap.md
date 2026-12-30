@@ -2,7 +2,6 @@
 Versió 16.0.2.x
 
 * Importar factures ordinàries i abonaments ordinaris.
-* Importar empleats i associar-los a les vendes. Activar configuració Multiempleats per sessió
 * Importar talles i colors
 * Importar traçabilitat
 

@@ -30,6 +30,20 @@
                             icon="fa-plug"
                             class="btn-secondary"/>
                 </group>
+                <group string="Employees"
+                       attrs="{'invisible': [('is_agora', '=', False)]}">
+                    <field name="module_pos_hr"
+                           string="Multi Employees per Session"
+                           attrs="{'readonly': [('has_active_session', '=', True)]}"/>
+                    <field name="employee_ids"
+                           widget="many2many_tags"
+                           domain="[('company_id', '=', company_id)]"
+                           attrs="{'invisible': [('module_pos_hr', '=', False)], 'readonly': [('has_active_session', '=', True)]}"/>
+                    <div class="text-muted" colspan="2"
+                         attrs="{'invisible': [('module_pos_hr', '=', False)]}">
+                        Select the employees allowed to log in. Leave this list empty to allow all employees in the company.
+                    </div>
+                </group>
             </xpath>
             <xpath expr="//div[@id='other_devices']/ancestor::div[hasclass('o_settings_container')][1]"
                    position="attributes">
