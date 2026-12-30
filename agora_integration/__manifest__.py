@@ -1,11 +1,11 @@
 {
     "name": "Agora POS Integration",
     "summary": "Configure the Agora integration for a point of sale",
-    "version": "16.0.2.3.0",
+    "version": "16.0.2.4.1",
     "category": "Sales/Point of Sale",
     "author": "Batista10",
     "license": "AGPL-3",
-    "depends": ["point_of_sale", "mrp", "pos_hr"],
+    "depends": ["product", "point_of_sale", "mrp", "pos_hr"],
     "data": [
         "security/ir.model.access.csv",
         "security/pos_agora_security.xml",
@@ -26,6 +26,7 @@
         "views/pos_agora_payment_method_import_wizard_views.xml",
         "views/pos_agora_payment_method_create_wizard_views.xml",
         "views/pos_agora_product_views.xml",
+        "views/pos_agora_product_attribute_views.xml",
         "views/pos_agora_product_import_wizard_views.xml",
         "views/pos_agora_closeout_import_wizard_views.xml",
         "views/pos_agora_closeout_views.xml",

@@ -943,7 +943,10 @@ class PosAgoraTicket(models.Model):
             raise UserError(_("The stored Agora invoice data is invalid."))
         return payload
 
-    def _mapped_product(self, agora_product_id, sale_format_id=None, line_type="Standard"):
+    def _mapped_product(
+        self, agora_product_id, sale_format_id=None, line_type="Standard",
+        size_id=None, color_id=None,
+    ):
         self.ensure_one()
         try:
             agora_product_id = int(agora_product_id)
@@ -967,6 +970,32 @@ class PosAgoraTicket(models.Model):
             # Agora gives menu headers their own SaleFormatId. Menus are mapped
             # as single products, so resolve the header by ProductId only.
             product = product_mapping.product_id
+        elif product_mapping.has_sizes_or_colors:
+            if product_mapping.is_menu or product_mapping.uses_sale_formats:
+                raise UserError(_(
+                    "Agora product %(id)s cannot combine menus or sale formats with sizes or colors.",
+                    id=agora_product_id,
+                ))
+            if sale_format_id not in (None, "", 0, "0"):
+                try:
+                    variant_sale_format_id = int(sale_format_id)
+                except (TypeError, ValueError) as error:
+                    raise UserError(_(
+                        "An invoice line has an invalid Agora sale format ID."
+                    )) from error
+                if variant_sale_format_id not in (
+                    product_mapping.base_sale_format_id or product_mapping.agora_id,
+                    product_mapping.agora_id,
+                ):
+                    raise UserError(_(
+                        "Agora sale format %(format)s does not belong to variant product %(product)s.",
+                        format=variant_sale_format_id,
+                        product=agora_product_id,
+                    ))
+            product = product_mapping._get_variant_product(
+                size_id=size_id,
+                color_id=color_id,
+            )
         else:
             if product_mapping.is_menu:
                 raise UserError(_(
@@ -1002,6 +1031,10 @@ class PosAgoraTicket(models.Model):
                     ))
                 product = format_mapping.product_id
             else:
+                if size_id not in (None, "") or color_id not in (None, ""):
+                    raise UserError(_(
+                        "Agora invoice line contains size or color values for a product without variants."
+                    ))
                 if sale_format_id not in (None, "", 0, "0"):
                     try:
                         agora_format_id = int(sale_format_id)
@@ -1269,13 +1302,13 @@ class PosAgoraTicket(models.Model):
                         addin_name = product_name or sale_format_name
                     if addin_name:
                         addin_names.append(str(addin_name).strip())
-                if source_line.get("SizeId") or source_line.get("ColorId"):
-                    raise UserError(_("Product sizes and colors are not supported in this import."))
                 sale_format_id = source_line.get("SaleFormatId")
                 product_mapping, product = self._mapped_product(
                     source_line.get("ProductId"),
                     sale_format_id,
                     line_type=line_type,
+                    size_id=source_line.get("SizeId"),
+                    color_id=source_line.get("ColorId"),
                 )
                 if line_type == "MenuItem":
                     parent_index = self._source_line_index(
@@ -1297,24 +1330,11 @@ class PosAgoraTicket(models.Model):
                             "Menu: %(menu)s", menu=parent_menu_name,
                         ))
                 elif line_type == "Standard" and (
-                    product_mapping.has_sizes_or_colors
-                    or (
-                        not product_mapping.uses_sale_formats
-                        and not product_mapping.saleable_as_main
-                    )
+                    not product_mapping.uses_sale_formats
+                    and not product_mapping.saleable_as_main
                 ):
                     raise UserError(_(
-                        "Agora product %(name)s uses menus, variants, or cannot be sold directly.",
-                        name=product_mapping.name,
-                    ))
-                elif line_type == "MenuHeader" and product_mapping.has_sizes_or_colors:
-                    raise UserError(_(
-                        "Agora menu %(name)s has unsupported sizes or colors.",
-                        name=product_mapping.name,
-                    ))
-                elif line_type == "MenuItem" and product_mapping.has_sizes_or_colors:
-                    raise UserError(_(
-                        "Agora menu item %(name)s has unsupported sizes or colors.",
+                        "Agora product %(name)s uses menus or cannot be sold directly.",
                         name=product_mapping.name,
                     ))
                 taxes = self._mapped_taxes(source_line, apply_surcharge=apply_surcharge)

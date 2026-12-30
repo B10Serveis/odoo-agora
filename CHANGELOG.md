@@ -1,5 +1,20 @@
 # Changelog
 
+## 16.0.2.4.1 — Correcció de la importació inicial de talles i colors
+
+- Permet importar el catàleg d’Àgora abans de seleccionar atributs d’Odoo; la validació només exigeix atributs diferents quan tots dos estan configurats.
+- Documenta que la pantalla de talles i colors s’omple després d’importar els articles i que els atributs es trien a la configuració del TPV.
+
+## 16.0.2.4.0 — Variants de talles i colors
+
+- Importació de talles i colors d’Àgora i vinculació dels valors amb atributs d’Odoo seleccionats a la configuració del TPV.
+- Dependència explícita de `product` i activació de la funció nativa de variants per als usuaris interns.
+- Creació i sincronització de plantilles amb totes les combinacions talla × color com a variants d’Odoo.
+- Assignació de codis de barres a les variants quan Àgora identifica una combinació única.
+- Importació de línies de venda i abonament a la variant identificada per `SizeId` i `ColorId`.
+- Rebuig de combinacions de talles/colors amb formats addicionals de venda, que Àgora no admet.
+- Límit de 1000 variants per plantilla, d’acord amb el límit de generació d’Odoo.
+
 ## 16.0.2.3.0 — Importació de venedors d’Àgora
 
 - Importació i actualització de venedors d’Àgora i mapatge per punt de venda amb empleats d’Odoo.

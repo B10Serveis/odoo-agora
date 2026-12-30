@@ -3694,3 +3694,223 @@ msgstr "L'usuari d'Àgora %(id)s no s'ha importat per a aquest punt de venda."
 #. module: agora_integration
 msgid "The Odoo employee must belong to the POS company."
 msgstr "L'empleat d'Odoo ha de pertànyer a l'empresa del TPV."
+
+#. module: agora_integration
+msgid "Agora Size Attribute"
+msgstr "Atribut de talla d'Àgora"
+
+#. module: agora_integration
+msgid "Agora Color Attribute"
+msgstr "Atribut de color d'Àgora"
+
+#. module: agora_integration
+msgid "Attribute Type"
+msgstr "Tipus d'atribut"
+
+#. module: agora_integration
+msgid "Priority in Agora"
+msgstr "Prioritat a Àgora"
+
+#. module: agora_integration
+msgid "Odoo Attribute Value"
+msgstr "Valor de l'atribut d'Odoo"
+
+#. module: agora_integration
+msgid "Odoo Variant Template"
+msgstr "Plantilla de variants d'Odoo"
+
+#. module: agora_integration
+msgid "Product Sizes and Colors"
+msgstr "Talles i colors dels articles"
+
+#. module: agora_integration
+msgid "Sizes and Colors"
+msgstr "Talles i colors"
+
+#. module: agora_integration
+msgid "Agora Product Attributes"
+msgstr "Atributs d'article d'Àgora"
+
+#. module: agora_integration
+msgid "Agora Product Attribute"
+msgstr "Atribut d'article d'Àgora"
+
+#. module: agora_integration
+msgid "Agora Attribute"
+msgstr "Atribut d'Àgora"
+
+#. module: agora_integration
+msgid "This Agora attribute already exists for this point of sale."
+msgstr "Aquest atribut d'Àgora ja existeix per a aquest punt de venda."
+
+#. module: agora_integration
+msgid "An Agora attribute ID must be greater than zero."
+msgstr "L'identificador de l'atribut d'Àgora ha de ser superior a zero."
+
+#. module: agora_integration
+msgid "Agora returned an invalid product attribute."
+msgstr "Àgora ha retornat un atribut d'article no vàlid."
+
+#. module: agora_integration
+msgid "Agora returned a product attribute with an invalid ID."
+msgstr "Àgora ha retornat un atribut d'article amb un identificador no vàlid."
+
+#. module: agora_integration
+msgid "Agora product attribute %(id)s has an invalid name."
+msgstr "L'atribut d'article d'Àgora %(id)s té un nom no vàlid."
+
+#. module: agora_integration
+msgid "Priority of Agora product attribute %(id)s is invalid."
+msgstr "La prioritat de l'atribut d'article d'Àgora %(id)s no és vàlida."
+
+#. module: agora_integration
+msgid "Odoo product attribute %(attribute)s must create variants instantly."
+msgstr "L'atribut d'Odoo %(attribute)s ha de crear les variants immediatament."
+
+#. module: agora_integration
+msgid "Imported Agora attribute values can only be changed by updating the import."
+msgstr "Els valors d'atribut importats d'Àgora només es poden modificar actualitzant la importació."
+
+#. module: agora_integration
+msgid "An Agora attribute used by a product cannot be deleted."
+msgstr "No es pot eliminar un atribut d'Àgora utilitzat per un article."
+
+#. module: agora_integration
+msgid "Color value of Agora color %(id)s is invalid."
+msgstr "El color d'Àgora %(id)s no té un valor vàlid."
+
+#. module: agora_integration
+msgid "Archive date of Agora product attribute %(id)s is invalid."
+msgstr "La data de baixa de l'atribut d'article d'Àgora %(id)s no és vàlida."
+
+#. module: agora_integration
+msgid "Agora returned an invalid product attribute list."
+msgstr "Àgora ha retornat una llista d'atributs d'article no vàlida."
+
+#. module: agora_integration
+msgid "Select different Odoo attributes for Agora sizes and colors."
+msgstr "Selecciona atributs d'Odoo diferents per a les talles i els colors d'Àgora."
+
+#. module: agora_integration
+msgid "The Odoo attribute value must belong to the configured attribute."
+msgstr "El valor d'atribut d'Odoo ha de pertànyer a l'atribut configurat."
+
+#. module: agora_integration
+msgid "Agora returned %(type)s ID %(id)s more than once."
+msgstr "Àgora ha retornat més d'una vegada l'identificador %(id)s de %(type)s."
+
+#. module: agora_integration
+msgid "Agora does not allow sale formats together with sizes or colors."
+msgstr "Àgora no permet combinar formats de venda amb talles o colors."
+
+#. module: agora_integration
+msgid "Agora menus cannot use product sizes or colors."
+msgstr "Els menús d'Àgora no poden utilitzar talles o colors d'article."
+
+#. module: agora_integration
+msgid "Map or create an Odoo product template with variants."
+msgstr "Vincula o crea una plantilla d'article d'Odoo amb variants."
+
+#. module: agora_integration
+msgid "The Agora product has no imported size or color values."
+msgstr "L'article d'Àgora no té valors de talla o color importats."
+
+#. module: agora_integration
+msgid "Map all Agora size and color values to Odoo attributes."
+msgstr "Vincula tots els valors de talla i color d'Àgora amb atributs d'Odoo."
+
+#. module: agora_integration
+msgid "Agora invoice line is missing the product %(type) ID."
+msgstr "A la línia de factura d'Àgora li falta l'identificador de %(type) de l'article."
+
+#. module: agora_integration
+msgid "Agora invoice line has an invalid product %(type) ID."
+msgstr "La línia de factura d'Àgora té un identificador de %(type) d'article no vàlid."
+
+#. module: agora_integration
+msgid "Agora product %(product)s does not have mapped %(type)s ID %(id)s."
+msgstr "L'article d'Àgora %(product)s no té vinculat l'identificador %(id)s de %(type)s."
+
+#. module: agora_integration
+msgid "Agora %(type)s %(name)s has no mapped Odoo attribute value."
+msgstr "La %(type)s d'Àgora %(name)s no té cap valor d'atribut d'Odoo vinculat."
+
+#. module: agora_integration
+msgid "Agora product %(product)s has no mapped Odoo variant template."
+msgstr "L'article d'Àgora %(product)s no té vinculada cap plantilla de variants d'Odoo."
+
+#. module: agora_integration
+msgid "Could not identify one Odoo variant for Agora product %(product)s."
+msgstr "No s'ha pogut identificar una variant d'Odoo per a l'article d'Àgora %(product)s."
+
+#. module: agora_integration
+msgid "Agora product %(product)s cannot combine menus or sale formats with sizes or colors."
+msgstr "L'article d'Àgora %(product)s no pot combinar menús o formats de venda amb talles o colors."
+
+#. module: agora_integration
+msgid "The size and color combination of product %(product)s would create more than 1000 variants."
+msgstr "La combinació de talles i colors de l'article %(product)s crearia més de 1000 variants."
+
+#. module: agora_integration
+msgid "The Odoo product template has other variant attributes that Agora cannot identify."
+msgstr "La plantilla d'article d'Odoo té altres atributs de variant que Àgora no pot identificar."
+
+#. module: agora_integration
+msgid "The Odoo product template is missing one or more imported size or color values."
+msgstr "A la plantilla d'article d'Odoo li falten un o més valors de talla o color importats."
+
+#. module: agora_integration
+msgid "The size and color combination would create more than 1000 Odoo variants."
+msgstr "La combinació de talles i colors crearia més de 1000 variants d'Odoo."
+
+#. module: agora_integration
+msgid "Some Agora barcodes could not be assigned to an Odoo variant."
+msgstr "No s'han pogut assignar alguns codis de barres d'Àgora a una variant d'Odoo."
+
+#. module: agora_integration
+msgid "Agora invoice line contains a size for product %(product)s that has no sizes."
+msgstr "La línia de factura d'Àgora conté una talla per a l'article %(product)s, que no en té."
+
+#. module: agora_integration
+msgid "Agora invoice line contains a color for product %(product)s that has no colors."
+msgstr "La línia de factura d'Àgora conté un color per a l'article %(product)s, que no en té."
+
+#. module: agora_integration
+msgid "Select an Odoo size attribute that creates variants instantly in POS settings."
+msgstr "Selecciona a la configuració del TPV un atribut de talla d'Odoo que creï les variants immediatament."
+
+#. module: agora_integration
+msgid "Map all Agora sizes to values of the configured Odoo size attribute."
+msgstr "Vincula totes les talles d'Àgora amb valors de l'atribut de talla d'Odoo configurat."
+
+#. module: agora_integration
+msgid "Select an Odoo color attribute that creates variants instantly in POS settings."
+msgstr "Selecciona a la configuració del TPV un atribut de color d'Odoo que creï les variants immediatament."
+
+#. module: agora_integration
+msgid "Map all Agora colors to values of the configured Odoo color attribute."
+msgstr "Vincula tots els colors d'Àgora amb valors de l'atribut de color d'Odoo configurat."
+
+#. module: agora_integration
+msgid "Product Variants"
+msgstr "Variants d'article"
+
+#. module: agora_integration
+msgid "Odoo Product Attributes"
+msgstr "Atributs d'article d'Odoo"
+
+#. module: agora_integration
+msgid "Select the Odoo attributes used for Agora sizes and colors. Missing values are created during product import."
+msgstr "Selecciona els atributs d'Odoo per a les talles i els colors d'Àgora. Els valors que falten es creen en importar els articles."
+
+#. module: agora_integration
+msgid "Size Attribute"
+msgstr "Atribut de talla"
+
+#. module: agora_integration
+msgid "Color Attribute"
+msgstr "Atribut de color"
+
+#. module: agora_integration
+msgid "Odoo Product Variants"
+msgstr "Variants d'article d'Odoo"

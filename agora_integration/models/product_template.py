@@ -16,10 +16,17 @@ class ProductTemplate(models.Model):
         mappings_by_template = {template.id: self.env["pos.agora.product"] for template in self}
         variant_ids = self.mapped("product_variant_ids").ids
         mappings = self.env["pos.agora.product"].search([
+            "|",
             ("product_id", "in", variant_ids),
-        ]) if variant_ids else self.env["pos.agora.product"]
+            ("product_template_id", "in", self.ids),
+        ]) if variant_ids else self.env["pos.agora.product"].search([
+            ("product_template_id", "in", self.ids),
+        ])
         for mapping in mappings:
-            template_id = mapping.product_id.product_tmpl_id.id
+            template_id = (
+                mapping.product_template_id.id
+                or mapping.product_id.product_tmpl_id.id
+            )
             mappings_by_template[template_id] |= mapping
         format_mappings = self.env["pos.agora.product.format"].search([
             ("product_id", "in", variant_ids),

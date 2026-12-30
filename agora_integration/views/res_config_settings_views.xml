@@ -43,6 +43,34 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row mt16 o_settings_container" id="pos_agora_product_attributes_section">
+                        <div class="col-12 col-lg-6 o_setting_box" id="pos_agora_product_attributes">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Odoo Product Attributes</span>
+                                <div class="text-muted">
+                                    Select the Odoo attributes used for Agora sizes and colors. Missing values are created during product import.
+                                </div>
+                                <div class="content-group mt16">
+                                    <div class="row">
+                                        <label for="pos_agora_size_attribute_id" string="Size Attribute"
+                                               class="col-lg-3 o_light_label"/>
+                                        <field name="pos_agora_size_attribute_id"
+                                               domain="[('create_variant', '=', 'always')]"
+                                               options="{'no_create': True}"
+                                               attrs="{'readonly': [('pos_has_active_session', '=', True)]}"/>
+                                    </div>
+                                    <div class="row mt8">
+                                        <label for="pos_agora_color_attribute_id" string="Color Attribute"
+                                               class="col-lg-3 o_light_label"/>
+                                        <field name="pos_agora_color_attribute_id"
+                                               domain="[('create_variant', '=', 'always')]"
+                                               options="{'no_create': True}"
+                                               attrs="{'readonly': [('pos_has_active_session', '=', True)]}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row mt16 o_settings_container" id="pos_agora_payment_methods_section">
                         <div class="col-12 col-lg-6 o_setting_box" id="pos_agora_payment_methods">
                             <div class="o_setting_right_pane">

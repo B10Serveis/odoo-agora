@@ -44,6 +44,17 @@
                         Select the employees allowed to log in. Leave this list empty to allow all employees in the company.
                     </div>
                 </group>
+                <group string="Product Variants"
+                       attrs="{'invisible': [('is_agora', '=', False)]}">
+                    <field name="agora_size_attribute_id"
+                           domain="[('create_variant', '=', 'always')]"
+                           options="{'no_create': True}"
+                           attrs="{'readonly': [('has_active_session', '=', True)]}"/>
+                    <field name="agora_color_attribute_id"
+                           domain="[('create_variant', '=', 'always')]"
+                           options="{'no_create': True}"
+                           attrs="{'readonly': [('has_active_session', '=', True)]}"/>
+                </group>
             </xpath>
             <xpath expr="//div[@id='other_devices']/ancestor::div[hasclass('o_settings_container')][1]"
                    position="attributes">

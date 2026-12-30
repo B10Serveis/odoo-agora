@@ -37,6 +37,8 @@ class PosAgoraProduct(models.Model):
         "stock_control_mode_known",
         "stock_controlled",
         "has_sizes_or_colors",
+        "size_ids",
+        "color_ids",
         "has_additional_formats",
         "deletion_date",
         "last_imported_at",
@@ -141,6 +143,24 @@ class PosAgoraProduct(models.Model):
         string="Has Sizes or Colors in Agora",
         readonly=True,
     )
+    size_ids = fields.Many2many(
+        "pos.agora.product.attribute",
+        "pos_agora_product_size_rel",
+        "product_id",
+        "attribute_value_id",
+        string="Agora Sizes",
+        readonly=True,
+        domain="[('pos_config_id', '=', pos_config_id), ('attribute_type', '=', 'size')]",
+    )
+    color_ids = fields.Many2many(
+        "pos.agora.product.attribute",
+        "pos_agora_product_color_rel",
+        "product_id",
+        "attribute_value_id",
+        string="Agora Colors",
+        readonly=True,
+        domain="[('pos_config_id', '=', pos_config_id), ('attribute_type', '=', 'color')]",
+    )
     has_additional_formats = fields.Boolean(
         string="Has Additional Formats in Agora",
         readonly=True,
@@ -173,6 +193,13 @@ class PosAgoraProduct(models.Model):
         ondelete="set null",
         domain="[('product_tmpl_id.company_id', 'in', [False, company_id]) ]",
         help="For an article with sale formats, this is the non-saleable stock product used as the Kit BoM component. For a simple article, it is the sellable Odoo product.",
+    )
+    product_template_id = fields.Many2one(
+        "product.template",
+        string="Odoo Variant Template",
+        ondelete="set null",
+        domain="[('company_id', 'in', [False, company_id])]",
+        help="Odoo product template whose size and color combinations represent this Agora product.",
     )
     mapping_status = fields.Selection(
         [
@@ -210,6 +237,11 @@ class PosAgoraProduct(models.Model):
             "unique(product_id)",
             _("An Odoo product cannot be linked to more than one Agora product."),
         ),
+        (
+            "pos_agora_product_odoo_template_unique",
+            "unique(product_template_id)",
+            _("An Odoo product template cannot be linked to more than one Agora product."),
+        ),
     ]
 
     @api.depends("deletion_date")
@@ -227,6 +259,9 @@ class PosAgoraProduct(models.Model):
 
     @api.depends(
         "product_id",
+        "product_template_id",
+        "size_ids",
+        "color_ids",
         "product_id.product_tmpl_id.product_variant_count",
         "family_id",
         "family_id.pos_category_id",
@@ -241,6 +276,12 @@ class PosAgoraProduct(models.Model):
         "price_ids.odoo_pricelist_item_id",
         "price_ids.odoo_pricelist_item_id.pricelist_id",
         "price_ids.odoo_pricelist_item_id.product_id",
+        "price_ids.odoo_pricelist_item_id.product_tmpl_id",
+        "price_ids.odoo_pricelist_item_id.applied_on",
+        "pos_config_id.agora_size_attribute_id",
+        "pos_config_id.agora_color_attribute_id",
+        "product_template_id.attribute_line_ids.attribute_id",
+        "product_template_id.attribute_line_ids.value_ids",
         "uses_sale_formats",
         "format_ids",
         "format_ids.product_id",
@@ -249,7 +290,10 @@ class PosAgoraProduct(models.Model):
         "format_ids.mapping_status",
         "format_ids.sync_warnings",
         "barcode_resolution",
+        "barcode_values_json",
         "has_sizes_or_colors",
+        "size_ids.attribute_value_id",
+        "color_ids.attribute_value_id",
         "has_additional_formats",
         "is_menu",
         "saleable_as_main",
@@ -261,7 +305,7 @@ class PosAgoraProduct(models.Model):
             product.sync_warnings = "\n".join(warnings)
             if product.is_deleted:
                 product.mapping_status = "deleted"
-            elif not product.product_id:
+            elif not product._has_odoo_mapping():
                 product.mapping_status = "unmapped"
             elif warnings:
                 product.mapping_status = "pending"
@@ -270,6 +314,7 @@ class PosAgoraProduct(models.Model):
 
     @api.depends(
         "product_id",
+        "product_template_id",
         "is_deleted",
         "is_menu",
         "saleable_as_main",
@@ -281,12 +326,10 @@ class PosAgoraProduct(models.Model):
     )
     def _compute_needs_odoo_product_creation(self):
         for product in self:
-            if product.is_deleted or (
-                product.uses_sale_formats
-                and not product.is_menu
-                and product.has_sizes_or_colors
-            ):
+            if product.is_deleted:
                 product.needs_odoo_product_creation = False
+            elif product.has_sizes_or_colors:
+                product.needs_odoo_product_creation = not product.product_template_id
             elif product.uses_sale_formats and not product.is_menu:
                 product.needs_odoo_product_creation = (
                     not product.product_id
@@ -303,16 +346,398 @@ class PosAgoraProduct(models.Model):
                     and (product.saleable_as_main or product.is_menu)
                 )
 
+    def _has_odoo_mapping(self):
+        self.ensure_one()
+        return bool(
+            self.product_template_id if self.has_sizes_or_colors else self.product_id
+        )
+
+    def _get_variant_sync_warnings(self):
+        self.ensure_one()
+        warnings = []
+        if self.uses_sale_formats:
+            warnings.append(_(
+                "Agora does not allow sale formats together with sizes or colors."
+            ))
+        if self.is_menu:
+            warnings.append(_("Agora menus cannot use product sizes or colors."))
+        if not self.product_template_id:
+            warnings.append(_("Map or create an Odoo product template with variants."))
+        if not self.size_ids and not self.color_ids:
+            warnings.append(_("The Agora product has no imported size or color values."))
+        unmapped_size = any(
+            not value.attribute_value_id
+            or value.attribute_value_id.attribute_id
+            != self.pos_config_id.agora_size_attribute_id
+            for value in self.size_ids
+        )
+        unmapped_color = any(
+            not value.attribute_value_id
+            or value.attribute_value_id.attribute_id
+            != self.pos_config_id.agora_color_attribute_id
+            for value in self.color_ids
+        )
+        if unmapped_size or unmapped_color:
+            warnings.append(_("Map all Agora size and color values to Odoo attributes."))
+        if self.product_template_id:
+            template = self.product_template_id
+            extra_variant_lines = template.attribute_line_ids.filtered(
+                lambda line: (
+                    line.attribute_id.create_variant != "no_variant"
+                    and line.attribute_id not in (
+                        self.pos_config_id.agora_size_attribute_id,
+                        self.pos_config_id.agora_color_attribute_id,
+                    )
+                    and len(line.value_ids) > 1
+                )
+            )
+            if extra_variant_lines:
+                warnings.append(_(
+                    "The Odoo product template has other variant attributes that Agora cannot identify."
+                ))
+            expected_values = self.size_ids.mapped("attribute_value_id") | self.color_ids.mapped(
+                "attribute_value_id"
+            )
+            template_values = template.attribute_line_ids.mapped("value_ids")
+            if any(value not in template_values for value in expected_values):
+                warnings.append(_(
+                    "The Odoo product template is missing one or more imported size or color values."
+                ))
+            size_count = len(self.size_ids.mapped("attribute_value_id")) or 1
+            color_count = len(self.color_ids.mapped("attribute_value_id")) or 1
+            if size_count * color_count > 1000:
+                warnings.append(_(
+                    "The size and color combination would create more than 1000 Odoo variants."
+                ))
+        if not self.tax_id or self.tax_id.mapping_status != "mapped":
+            warnings.append(_("Map the Agora tax to an Odoo tax."))
+        if self.agora_family_id and (
+            not self.family_id or not self.family_id.pos_category_id
+        ):
+            warnings.append(_("Map the Agora family to a POS category."))
+        if not self.saleable_as_main:
+            warnings.append(_("This product cannot be sold as a main product in Agora."))
+        if self.barcode_values_json and self.barcode_values_json != "[]":
+            _assignments, unresolved = self._variant_barcode_assignments()
+            if unresolved:
+                warnings.append(_(
+                    "Some Agora barcodes could not be assigned to an Odoo variant."
+                ))
+        has_any_fixed_price = any(not price.price_is_manual for price in self.price_ids)
+        for price in self.price_ids:
+            if price.price_is_manual:
+                if has_any_fixed_price:
+                    warnings.append(_(
+                        "Agora pricelist %(id)s requires entering the price at the point of sale.",
+                        id=price.agora_pricelist_id,
+                    ))
+            elif not price.pricelist_id or not price.pricelist_id.odoo_pricelist_id:
+                warnings.append(_(
+                    "Map Agora pricelist %(id)s to an Odoo pricelist.",
+                    id=price.agora_pricelist_id,
+                ))
+            elif (
+                not price.odoo_pricelist_item_id
+                or price.odoo_pricelist_item_id.pricelist_id
+                != price.pricelist_id.odoo_pricelist_id
+                or price.odoo_pricelist_item_id.product_tmpl_id
+                != self.product_template_id
+            ):
+                warnings.append(_(
+                    "The product price has not yet been synchronized to pricelist %(name)s.",
+                    name=price.pricelist_id.name,
+                ))
+        return warnings
+
+    def _variant_value_for_source_id(self, attribute_type, source_id):
+        self.ensure_one()
+        source_values = self.size_ids if attribute_type == "size" else self.color_ids
+        if source_id is False:
+            source_id = None
+        if source_id in (None, ""):
+            if source_values:
+                raise UserError(_(
+                    "Agora invoice line is missing the product %(type) ID.",
+                    type=_(attribute_type),
+                ))
+            return self.env["product.attribute.value"]
+        if isinstance(source_id, bool):
+            raise UserError(_(
+                "Agora invoice line has an invalid product %(type) ID.",
+                type=_(attribute_type),
+            ))
+        try:
+            source_id = int(source_id)
+        except (TypeError, ValueError) as error:
+            raise UserError(_(
+                "Agora invoice line has an invalid product %(type) ID.",
+                type=_(attribute_type),
+            )) from error
+        if source_id <= 0:
+            raise UserError(_(
+                "Agora invoice line has an invalid product %(type) ID.",
+                type=_(attribute_type),
+            ))
+        source_value = source_values.filtered(lambda value: value.agora_id == source_id)[:1]
+        if not source_value:
+            raise UserError(_(
+                "Agora product %(product)s does not have mapped %(type)s ID %(id)s.",
+                product=self.name,
+                type=_(attribute_type),
+                id=source_id,
+            ))
+        if not source_value.attribute_value_id:
+            raise UserError(_(
+                "Agora %(type)s %(name)s has no mapped Odoo attribute value.",
+                type=_(attribute_type),
+                name=source_value.name,
+            ))
+        return source_value.attribute_value_id
+
+    def _get_variant_product(self, size_id=None, color_id=None):
+        self.ensure_one()
+        if size_id is False:
+            size_id = None
+        if color_id is False:
+            color_id = None
+        if not self.product_template_id:
+            raise UserError(_(
+                "Agora product %(product)s has no mapped Odoo variant template.",
+                product=self.name,
+            ))
+        required_values = self.env["product.attribute.value"]
+        if self.size_ids:
+            required_values |= self._variant_value_for_source_id("size", size_id)
+        elif size_id not in (None, ""):
+            raise UserError(_(
+                "Agora invoice line contains a size for product %(product)s that has no sizes.",
+                product=self.name,
+            ))
+        if self.color_ids:
+            required_values |= self._variant_value_for_source_id("color", color_id)
+        elif color_id not in (None, ""):
+            raise UserError(_(
+                "Agora invoice line contains a color for product %(product)s that has no colors.",
+                product=self.name,
+            ))
+
+        required_ids = set(required_values.ids)
+        variants = self.product_template_id.with_context(active_test=False).product_variant_ids.filtered(
+            lambda variant: required_ids.issubset(set(
+                variant.product_template_attribute_value_ids.mapped(
+                    "product_attribute_value_id"
+                ).ids
+            ))
+        ).filtered("active")
+        if len(variants) != 1:
+            raise UserError(_(
+                "Could not identify one Odoo variant for Agora product %(product)s.",
+                product=self.name,
+            ))
+        return variants
+
+    def _variant_barcode_assignments(self):
+        self.ensure_one()
+        try:
+            barcode_rows = json.loads(self.barcode_values_json or "[]")
+        except (TypeError, ValueError):
+            return {}, 1
+        if not isinstance(barcode_rows, list):
+            return {}, 1
+        template = self.product_template_id
+        if not template:
+            return {}, len(barcode_rows)
+
+        assignments = {}
+        unresolved = 0
+        duplicate_variants = set()
+        barcode_owners = {}
+        variants = template.with_context(active_test=False).product_variant_ids.filtered("active")
+        for row in barcode_rows:
+            if not isinstance(row, dict) or not row.get("value"):
+                unresolved += 1
+                continue
+            candidates = variants
+            for source_id, source_values in (
+                (row.get("size_id"), self.size_ids),
+                (row.get("color_id"), self.color_ids),
+            ):
+                if source_id in (None, False, ""):
+                    continue
+                if isinstance(source_id, bool):
+                    candidates = self.env["product.product"]
+                    break
+                try:
+                    source_id = int(source_id)
+                except (TypeError, ValueError):
+                    candidates = self.env["product.product"]
+                    break
+                source_value = source_values.filtered(
+                    lambda value: value.agora_id == source_id
+                )[:1]
+                if not source_value or not source_value.attribute_value_id:
+                    candidates = self.env["product.product"]
+                    break
+                value_id = source_value.attribute_value_id.id
+                candidates = candidates.filtered(
+                    lambda variant: value_id in variant.product_template_attribute_value_ids.mapped(
+                        "product_attribute_value_id"
+                    ).ids
+                )
+            if len(candidates) != 1:
+                unresolved += 1
+                continue
+            variant_id = candidates.id
+            if variant_id in assignments:
+                if assignments[variant_id] != row["value"]:
+                    duplicate_variants.add(variant_id)
+            else:
+                assignments[variant_id] = row["value"]
+            previous_variant_id = barcode_owners.get(row["value"])
+            if previous_variant_id and previous_variant_id != variant_id:
+                duplicate_variants.update((previous_variant_id, variant_id))
+            else:
+                barcode_owners[row["value"]] = variant_id
+        for variant_id in duplicate_variants:
+            assignments.pop(variant_id, None)
+            unresolved += 1
+
+        if assignments:
+            company_domain = (
+                ["|", ("company_id", "=", False), ("company_id", "=", self.company_id.id)]
+                if self.company_id
+                else []
+            )
+            existing_products = self.env["product.product"].sudo().search(
+                [("barcode", "in", list(assignments.values()))] + company_domain
+            )
+            current_variant_ids = set(
+                template.with_context(active_test=False).product_variant_ids.ids
+            )
+            for existing_product in existing_products:
+                if existing_product.id in current_variant_ids:
+                    continue
+                for variant_id, barcode in list(assignments.items()):
+                    if barcode == existing_product.barcode:
+                        assignments.pop(variant_id)
+                        unresolved += 1
+        return assignments, unresolved
+
+    def _sync_variant_barcodes(self):
+        self.ensure_one()
+        if not self.product_template_id:
+            return
+        assignments, _unresolved = self._variant_barcode_assignments()
+        variants = self.product_template_id.with_context(
+            active_test=False
+        ).product_variant_ids
+        target_by_barcode = {
+            barcode: variant_id for variant_id, barcode in assignments.items()
+        }
+        for variant in variants:
+            target_variant_id = target_by_barcode.get(variant.barcode)
+            if target_variant_id and target_variant_id != variant.id:
+                variant.sudo().write({"barcode": False})
+        for variant_id, barcode in assignments.items():
+            variant = variants.filtered(lambda item: item.id == variant_id)
+            if variant and variant.barcode != barcode:
+                variant.sudo().write({"barcode": barcode})
+
+    def _sync_variant_template_attributes(self, template):
+        self.ensure_one()
+        if self.uses_sale_formats or self.is_menu:
+            raise UserError(_(
+                "Agora product %(product)s cannot combine menus or sale formats with sizes or colors.",
+                product=self.name,
+            ))
+        size_count = len(self.size_ids.mapped("attribute_value_id")) or 1
+        color_count = len(self.color_ids.mapped("attribute_value_id")) or 1
+        if size_count * color_count > 1000:
+            raise UserError(_(
+                "The size and color combination of product %(product)s would create more than 1000 variants.",
+                product=self.name,
+            ))
+
+        expected = {}
+        if self.size_ids:
+            attribute = self.pos_config_id.agora_size_attribute_id
+            if not attribute or attribute.create_variant != "always":
+                raise UserError(_(
+                    "Select an Odoo size attribute that creates variants instantly in POS settings."
+                ))
+            size_values = self.size_ids.mapped("attribute_value_id")
+            if any(
+                value.attribute_id != attribute for value in size_values
+            ):
+                raise UserError(_(
+                    "Map all Agora sizes to values of the configured Odoo size attribute."
+                ))
+            expected[attribute.id] = size_values
+        if self.color_ids:
+            attribute = self.pos_config_id.agora_color_attribute_id
+            if not attribute or attribute.create_variant != "always":
+                raise UserError(_(
+                    "Select an Odoo color attribute that creates variants instantly in POS settings."
+                ))
+            color_values = self.color_ids.mapped("attribute_value_id")
+            if any(
+                value.attribute_id != attribute for value in color_values
+            ):
+                raise UserError(_(
+                    "Map all Agora colors to values of the configured Odoo color attribute."
+                ))
+            expected[attribute.id] = color_values
+
+        managed_attribute_ids = {
+            attribute.id
+            for attribute in (
+                self.pos_config_id.agora_size_attribute_id,
+                self.pos_config_id.agora_color_attribute_id,
+            ) if attribute
+        }
+        extra_variant_lines = template.attribute_line_ids.filtered(
+            lambda line: (
+                line.attribute_id.id not in managed_attribute_ids
+                and line.attribute_id.create_variant != "no_variant"
+                and len(line.value_ids) > 1
+            )
+        )
+        if extra_variant_lines:
+            raise UserError(_(
+                "The Odoo product template has other variant attributes that Agora cannot identify."
+            ))
+
+        lines_by_attribute = {
+            line.attribute_id.id: line for line in template.attribute_line_ids
+        }
+        AttributeLine = self.env["product.template.attribute.line"].sudo()
+        for attribute_id in managed_attribute_ids - set(expected):
+            line = lines_by_attribute.get(attribute_id)
+            if line:
+                line.unlink()
+        for attribute_id, values in expected.items():
+            line = lines_by_attribute.get(attribute_id)
+            line_values = [(6, 0, values.ids)]
+            if line:
+                if set(line.value_ids.ids) != set(values.ids):
+                    line.write({"value_ids": line_values})
+            else:
+                AttributeLine.create({
+                    "product_tmpl_id": template.id,
+                    "attribute_id": attribute_id,
+                    "value_ids": line_values,
+                })
+
     def _get_sync_warnings(self):
         self.ensure_one()
         warnings = []
+        if self.has_sizes_or_colors:
+            return self._get_variant_sync_warnings()
         if self.product_id and self.product_id.product_tmpl_id.product_variant_count != 1:
             warnings.append(_("The Odoo product has more than one variant."))
         if self.uses_sale_formats and not self.is_menu:
             if not self.product_id:
                 warnings.append(_("Map or create the Odoo stock product."))
-            if self.has_sizes_or_colors:
-                warnings.append(_("Agora sizes and colors are not supported in this import."))
             if self.barcode_resolution in ("ambiguous", "variant"):
                 warnings.append(_(
                     "Barcodes were not synchronized because there is no unique base barcode."
@@ -344,10 +769,6 @@ class PosAgoraProduct(models.Model):
             warnings.append(_(
                 "The barcode was not synchronized because it is not unique for the base product."
             ))
-        if self.has_sizes_or_colors:
-            warnings.append(_(
-                "Agora reports sizes or colors, which are not supported in this version."
-            ))
         if not self.saleable_as_main and not self.is_menu:
             warnings.append(_("This product cannot be sold as a main product in Agora."))
         has_any_fixed_price = any(not price.price_is_manual for price in self.price_ids)
@@ -375,7 +796,10 @@ class PosAgoraProduct(models.Model):
                 ))
         return warnings
 
-    @api.constrains("family_id", "tax_id", "pos_config_id", "product_id")
+    @api.constrains(
+        "family_id", "tax_id", "pos_config_id", "product_id", "product_template_id",
+        "has_sizes_or_colors",
+    )
     def _check_mapping_relations(self):
         for record in self:
             if record.family_id and record.family_id.pos_config_id != record.pos_config_id:
@@ -387,6 +811,14 @@ class PosAgoraProduct(models.Model):
                     "The imported tax must belong to the same Agora point of sale."
                 ))
             if record.product_id:
+                if record.product_template_id:
+                    raise ValidationError(_(
+                        "Map an Agora product either to one Odoo product or to an Odoo variant template, not both."
+                    ))
+                if record.has_sizes_or_colors:
+                    raise ValidationError(_(
+                        "Agora products with sizes or colors must map to an Odoo product template."
+                    ))
                 template = record.product_id.product_tmpl_id
                 if template.product_variant_count != 1:
                     raise ValidationError(_(
@@ -402,6 +834,28 @@ class PosAgoraProduct(models.Model):
                     raise ValidationError(_(
                         "An Odoo product cannot be linked to both an Agora product and a sale format."
                     ))
+            if record.product_template_id:
+                if not record.has_sizes_or_colors:
+                    raise ValidationError(_(
+                        "Only Agora products with sizes or colors can map to an Odoo variant template."
+                    ))
+                template = record.product_template_id
+                if template.company_id and template.company_id != record.company_id:
+                    raise ValidationError(_(
+                        "The Odoo product template must be shared or belong to the POS company."
+                    ))
+                if self.env["pos.agora.product"].sudo().search_count([
+                    ("product_id", "in", template.product_variant_ids.ids),
+                ]):
+                    raise ValidationError(_(
+                        "An Odoo product template cannot be linked to an Agora product that already maps one of its variants."
+                    ))
+                if self.env["pos.agora.product.format"].sudo().search_count([
+                    ("product_id", "in", template.product_variant_ids.ids),
+                ]):
+                    raise ValidationError(_(
+                        "An Odoo product template cannot be linked to an Agora product when one of its variants is mapped to a sale format."
+                    ))
 
     def write(self, values):
         if (
@@ -412,14 +866,17 @@ class PosAgoraProduct(models.Model):
                 "Imported Agora data can only be changed by updating the import."
             ))
         result = super().write(values)
-        if "product_id" in values and not self.env.context.get("_agora_product_sync"):
+        if (
+            {"product_id", "product_template_id"}.intersection(values)
+            and not self.env.context.get("_agora_product_sync")
+        ):
             self._sync_to_odoo()
         return result
 
     def unlink(self):
         """Allow deleting only imported products without an Odoo mapping."""
         if any(
-            product.product_id or any(
+            product.product_id or product.product_template_id or any(
                 sale_format.product_id or sale_format.sudo().bom_ids
                 for sale_format in product.format_ids
             )
@@ -472,7 +929,7 @@ class PosAgoraProduct(models.Model):
         try:
             response = requests.get(
                 endpoint,
-                params={"filter": "Products,Menus,SaleCenters"},
+                params={"filter": "Products,Menus,SaleCenters,Sizes,Colors"},
                 headers={"Api-Token": token, "Accept": "application/json"},
                 timeout=30,
                 allow_redirects=False,
@@ -513,8 +970,14 @@ class PosAgoraProduct(models.Model):
         product_rows = payload.get("Products")
         menu_rows = payload.get("Menus", [])
         sale_center_rows = payload.get("SaleCenters", [])
+        size_rows = payload.get("Sizes", [])
+        color_rows = payload.get("Colors", [])
         if menu_rows is None:
             menu_rows = []
+        if size_rows is None:
+            size_rows = []
+        if color_rows is None:
+            color_rows = []
         if not isinstance(product_rows, list):
             raise UserError(_(
                 "The Agora response does not contain the 'Products' list."
@@ -527,6 +990,15 @@ class PosAgoraProduct(models.Model):
             raise UserError(_(
                 "The Agora response contains an invalid 'SaleCenters' list."
             ))
+        if not isinstance(size_rows, list) or not isinstance(color_rows, list):
+            raise UserError(_(
+                "The Agora response contains invalid size or color lists."
+            ))
+
+        imported_at = fields.Datetime.now()
+        self.env["pos.agora.product.attribute"].sudo().import_catalog(
+            pos_config, size_rows, color_rows, imported_at,
+        )
 
         sale_center_price_list_ids = {}
         for sale_center in sale_center_rows:
@@ -589,13 +1061,53 @@ class PosAgoraProduct(models.Model):
         existing_by_id = {product.agora_id: product for product in existing}
         Family = self.env["pos.agora.family"].sudo()
         Tax = self.env["pos.agora.tax"].sudo()
-        imported_at = fields.Datetime.now()
         created_count = 0
         updated_count = 0
         imported_products = Product.browse()
 
         for values, price_values, format_values in normalized_rows:
             product_values = dict(values)
+            size_source_ids = product_values.pop("agora_size_ids")
+            color_source_ids = product_values.pop("agora_color_ids")
+            imported_attributes = self.env["pos.agora.product.attribute"].sudo().search([
+                ("pos_config_id", "=", pos_config.id),
+                ("attribute_type", "in", ["size", "color"]),
+                ("agora_id", "in", size_source_ids + color_source_ids),
+            ]) if size_source_ids or color_source_ids else self.env[
+                "pos.agora.product.attribute"
+            ]
+            size_values = imported_attributes.filtered(
+                lambda value: value.attribute_type == "size"
+            )
+            color_values = imported_attributes.filtered(
+                lambda value: value.attribute_type == "color"
+            )
+            if len(size_values) != len(size_source_ids):
+                raise UserError(_(
+                    "Product %(product)s references a size that was not imported from Agora.",
+                    product=values["agora_id"],
+                ))
+            if len(color_values) != len(color_source_ids):
+                raise UserError(_(
+                    "Product %(product)s references a color that was not imported from Agora.",
+                    product=values["agora_id"],
+                ))
+            product_values.update({
+                "size_ids": [(6, 0, size_values.ids)],
+                "color_ids": [(6, 0, color_values.ids)],
+            })
+            product = existing_by_id.get(values["agora_id"])
+            if values["has_sizes_or_colors"] and product and product.product_id:
+                # Product and template mappings are mutually exclusive. If
+                # Agora changes an article's variant mode, leave its previous
+                # Odoo product untouched but release the obsolete mapping.
+                product_values["product_id"] = False
+            elif (
+                not values["has_sizes_or_colors"]
+                and product
+                and product.product_template_id
+            ):
+                product_values["product_template_id"] = False
             product_values.update({
                 "pos_config_id": pos_config.id,
                 "family_id": Family.search([
@@ -608,7 +1120,6 @@ class PosAgoraProduct(models.Model):
                 ], limit=1).id,
                 "last_imported_at": imported_at,
             })
-            product = existing_by_id.get(values["agora_id"])
             if product:
                 product.write(product_values)
                 updated_count += 1
@@ -827,7 +1338,13 @@ class PosAgoraProduct(models.Model):
             raise UserError(_("PLU of product %(id)s is invalid.", id=agora_id))
 
         barcode, barcode_resolution, barcode_values = self._normalize_barcodes(row, agora_id)
-        has_sizes_or_colors = bool(row.get("Sizes") or row.get("Colors"))
+        size_ids = self._normalize_variant_attribute_ids(
+            row.get("Sizes"), "Sizes", agora_id,
+        )
+        color_ids = self._normalize_variant_attribute_ids(
+            row.get("Colors"), "Colors", agora_id,
+        )
+        has_sizes_or_colors = bool(size_ids or color_ids)
         raw_additional_formats = row.get("AdditionalSaleFormats")
         if raw_additional_formats is None:
             raw_additional_formats = []
@@ -843,6 +1360,11 @@ class PosAgoraProduct(models.Model):
         # Menus are imported as one sellable item at their base price. Their
         # composition and any format records do not become Odoo products.
         uses_sale_formats = has_additional_formats and not is_menu
+        if uses_sale_formats and has_sizes_or_colors:
+            raise UserError(_(
+                "Agora product %(id)s cannot use sale formats together with sizes or colors.",
+                id=agora_id,
+            ))
         raw_saleable_as_main = row.get("SaleableAsMain")
         saleable_as_main = self._normalize_boolean(
             True if raw_saleable_as_main is None else raw_saleable_as_main,
@@ -905,6 +1427,8 @@ class PosAgoraProduct(models.Model):
             "saleable_as_main": saleable_as_main,
             "is_sold_by_weight": is_sold_by_weight,
             "has_sizes_or_colors": has_sizes_or_colors,
+            "agora_size_ids": size_ids,
+            "agora_color_ids": color_ids,
             "has_additional_formats": has_additional_formats,
             "deletion_date": deletion_date,
         }
@@ -914,6 +1438,35 @@ class PosAgoraProduct(models.Model):
                 "stock_control_mode_known": True,
             })
         return values, prices
+
+    @api.model
+    def _normalize_variant_attribute_ids(self, rows, field_name, product_id):
+        if rows is None:
+            return []
+        if not isinstance(rows, list):
+            raise UserError(_(
+                "%(field)s of product %(product)s is invalid.",
+                field=field_name, product=product_id,
+            ))
+        result = []
+        seen_ids = set()
+        for row in rows:
+            if not isinstance(row, dict):
+                raise UserError(_(
+                    "%(field)s of product %(product)s contains an invalid value.",
+                    field=field_name, product=product_id,
+                ))
+            attribute_id = self._normalize_source_id(
+                row.get("Id"), field_name, product_id, required=True,
+            )
+            if attribute_id in seen_ids:
+                raise UserError(_(
+                    "Product %(product)s repeats %(field)s ID %(id)s.",
+                    product=product_id, field=field_name, id=attribute_id,
+                ))
+            seen_ids.add(attribute_id)
+            result.append(attribute_id)
+        return result
 
     @api.model
     def _normalize_agora_sale_formats(self, row, product_values, base_prices):
@@ -1115,7 +1668,6 @@ class PosAgoraProduct(models.Model):
             primary = primary.strip()
             if primary:
                 values.append({"value": primary, "size_id": False, "color_id": False})
-                return primary, "unique", values
 
         for raw_barcode in raw_barcodes:
             if not isinstance(raw_barcode, dict):
@@ -1133,8 +1685,18 @@ class PosAgoraProduct(models.Model):
             value = value.strip()
             if not value:
                 continue
-            size_id = raw_barcode.get("SizeId") or False
-            color_id = raw_barcode.get("ColorId") or False
+            size_id = raw_barcode.get("SizeId")
+            color_id = raw_barcode.get("ColorId")
+            if size_id is False:
+                size_id = None
+            if color_id is False:
+                color_id = None
+            size_id = self._normalize_source_id(
+                size_id, "Barcodes.SizeId", product_id, required=False,
+            )
+            color_id = self._normalize_source_id(
+                color_id, "Barcodes.ColorId", product_id, required=False,
+            )
             barcode_entry = {
                 "value": value,
                 "size_id": size_id,
@@ -1188,6 +1750,34 @@ class PosAgoraProduct(models.Model):
         ProductTemplate = self.env["product.template"].sudo()
         for record in self:
             if record.is_deleted:
+                continue
+            if record.has_sizes_or_colors:
+                template = record.product_template_id.sudo()
+                if not template:
+                    continue
+                record._sync_variant_template_attributes(template)
+                template_values = {
+                    "name": record.name,
+                    "sale_ok": True,
+                    "purchase_ok": True,
+                    "available_in_pos": True,
+                    "to_weight": False,
+                }
+                if record.stock_control_mode_known:
+                    target_type = "product" if record.stock_controlled else "consu"
+                    variant = template.product_variant_id
+                    if record._can_change_product_type(variant, target_type):
+                        template_values["detailed_type"] = target_type
+                if record.family_id and record.family_id.pos_category_id:
+                    template_values["pos_categ_id"] = record.family_id.pos_category_id.id
+                else:
+                    template_values["pos_categ_id"] = False
+                if record.tax_id and record.tax_id.mapping_status == "mapped":
+                    template_values["taxes_id"] = [(6, 0, record.tax_id.odoo_tax_id.ids)]
+                template.with_context(_agora_product_sync=True).write(template_values)
+                record._sync_variant_default_codes()
+                record._sync_variant_barcodes()
+                record._sync_price_lines(template)
                 continue
             if record.uses_sale_formats and not record.is_menu:
                 if record.product_id:
@@ -1257,6 +1847,33 @@ class PosAgoraProduct(models.Model):
 
             record._sync_price_lines(product)
 
+    def _sync_variant_default_codes(self):
+        self.ensure_one()
+        if not self.product_template_id or not self.plu:
+            return
+        size_by_value_id = {
+            source_value.attribute_value_id.id: source_value.agora_id
+            for source_value in self.size_ids if source_value.attribute_value_id
+        }
+        color_by_value_id = {
+            source_value.attribute_value_id.id: source_value.agora_id
+            for source_value in self.color_ids if source_value.attribute_value_id
+        }
+        for variant in self.product_template_id.product_variant_ids:
+            value_ids = set(variant.product_template_attribute_value_ids.mapped(
+                "product_attribute_value_id"
+            ).ids)
+            suffixes = []
+            size_id = next((value_id for value_id in value_ids if value_id in size_by_value_id), None)
+            color_id = next((value_id for value_id in value_ids if value_id in color_by_value_id), None)
+            if size_id:
+                suffixes.append("S%s" % size_by_value_id[size_id])
+            if color_id:
+                suffixes.append("C%s" % color_by_value_id[color_id])
+            default_code = "%s-%s" % (self.plu, "-".join(suffixes)) if suffixes else self.plu
+            if variant.default_code != default_code:
+                variant.sudo().write({"default_code": default_code})
+
     def _can_change_product_type(self, product, target_type):
         self.ensure_one()
         template = product.product_tmpl_id
@@ -1286,6 +1903,8 @@ class PosAgoraProduct(models.Model):
 
     def _sync_price_lines(self, product, price_lines=None):
         PricelistItem = self.env["product.pricelist.item"].sudo()
+        is_template = product._name == "product.template"
+        price_product = product.product_variant_id if is_template else product
         for line in price_lines if price_lines is not None else self.price_ids:
             mapped_pricelist = line.pricelist_id.odoo_pricelist_id
             if line.price_is_manual or not mapped_pricelist:
@@ -1295,11 +1914,14 @@ class PosAgoraProduct(models.Model):
                 continue
 
             taxes = self.tax_id.odoo_tax_id | self.tax_id.odoo_surcharge_tax_id
-            fixed_price = line._get_odoo_fixed_price(product, taxes, mapped_pricelist.currency_id)
+            fixed_price = line._get_odoo_fixed_price(
+                price_product, taxes, mapped_pricelist.currency_id,
+            )
             item_values = {
                 "pricelist_id": mapped_pricelist.id,
-                "applied_on": "0_product_variant",
-                "product_id": product.id,
+                "applied_on": "1_product" if is_template else "0_product_variant",
+                "product_id": False if is_template else product.id,
+                "product_tmpl_id": product.id if is_template else False,
                 "compute_price": "fixed",
                 "fixed_price": fixed_price,
                 "min_quantity": 0,
@@ -1318,8 +1940,8 @@ class PosAgoraProduct(models.Model):
         self._check_manager_access()
         if self.is_deleted:
             raise UserError(_("Products cannot be created for products archived in Agora."))
-        if self.uses_sale_formats and not self.is_menu and self.has_sizes_or_colors:
-            raise UserError(_("Products with sizes or colors cannot be created as sale formats."))
+        if self.has_sizes_or_colors and self.is_menu:
+            raise UserError(_("Agora menus cannot use product sizes or colors."))
         if (
             not self.is_menu
             and not self.uses_sale_formats
@@ -1337,6 +1959,35 @@ class PosAgoraProduct(models.Model):
             raise UserError(_(
                 "Before creating the product, map the Agora family to a POS category."
             ))
+
+        if self.has_sizes_or_colors and not self.product_template_id:
+            template_values = {
+                "name": self.name,
+                "detailed_type": "product" if self.stock_controlled else "consu",
+                "sale_ok": True,
+                "purchase_ok": True,
+                "available_in_pos": True,
+                "to_weight": False,
+                "list_price": 0.0,
+                "company_id": False,
+                "taxes_id": [(6, 0, self.tax_id.odoo_tax_id.ids)],
+            }
+            if self.family_id and self.family_id.pos_category_id:
+                template_values["pos_categ_id"] = self.family_id.pos_category_id.id
+            template = self.env["product.template"].sudo().with_company(
+                self.company_id
+            ).create(template_values)
+            self.write({"product_template_id": template.id})
+            product = template.product_variant_id
+            action = {
+                "type": "ir.actions.act_window",
+                "name": _("Odoo Product Variants"),
+                "res_model": "product.template",
+                "res_id": template.id,
+                "view_mode": "form",
+                "target": "current",
+            }
+            return action
 
         if not self.product_id:
             if self.uses_sale_formats and not self.is_menu:
@@ -1397,7 +2048,7 @@ class PosAgoraProduct(models.Model):
 
     def action_sync_to_odoo(self):
         self._check_manager_access()
-        if any(not record.product_id for record in self):
+        if any(not record._has_odoo_mapping() for record in self):
             raise UserError(_("Map the products to Odoo products first."))
         self._sync_to_odoo()
 
@@ -1503,7 +2154,7 @@ class PosAgoraProduct(models.Model):
     def action_sync_all_to_odoo(self):
         records = self._get_products_for_bulk_action()
         candidates = records.filtered(
-            lambda record: record.product_id or record.uses_sale_formats
+            lambda record: record._has_odoo_mapping() or record.uses_sale_formats
         )
         skipped = len(records) - len(candidates)
         processed = 0
@@ -2096,7 +2747,22 @@ class PosAgoraProductPrice(models.Model):
         self.ensure_one()
         if self.agora_product_format_id:
             return self.agora_product_format_id.product_id
+        if self.agora_product_id.product_template_id:
+            return self.agora_product_id.product_template_id.product_variant_id
         return self.agora_product_id.product_id
+
+    def _odoo_rule_matches_target(self):
+        self.ensure_one()
+        item = self.odoo_pricelist_item_id
+        if not item:
+            return False
+        if self.agora_product_id and self.agora_product_id.product_template_id:
+            return (
+                item.applied_on == "1_product"
+                and item.product_tmpl_id == self.agora_product_id.product_template_id
+            )
+        target = self._get_target_product()
+        return item.applied_on == "0_product_variant" and item.product_id == target
 
     def _get_source_product_name(self):
         self.ensure_one()
@@ -2111,7 +2777,10 @@ class PosAgoraProductPrice(models.Model):
         "odoo_pricelist_item_id",
         "odoo_pricelist_item_id.pricelist_id",
         "odoo_pricelist_item_id.product_id",
+        "odoo_pricelist_item_id.product_tmpl_id",
+        "odoo_pricelist_item_id.applied_on",
         "agora_product_id.product_id",
+        "agora_product_id.product_template_id",
         "agora_product_format_id.product_id",
     )
     def _compute_mapping_status(self):
@@ -2124,7 +2793,7 @@ class PosAgoraProductPrice(models.Model):
                 not line.odoo_pricelist_item_id
                 or line.odoo_pricelist_item_id.pricelist_id
                 != line.pricelist_id.odoo_pricelist_id
-                or line.odoo_pricelist_item_id.product_id != line._get_target_product()
+                or not line._odoo_rule_matches_target()
             ):
                 line.mapping_status = "pending"
             else:

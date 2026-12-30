@@ -12,6 +12,18 @@ class PosConfig(models.Model):
     _inherit = "pos.config"
 
     is_agora = fields.Boolean(string="Agora Point of Sale")
+    agora_size_attribute_id = fields.Many2one(
+        "product.attribute",
+        string="Agora Size Attribute",
+        domain=[("create_variant", "=", "always")],
+        help="Odoo attribute used for sizes imported from Agora.",
+    )
+    agora_color_attribute_id = fields.Many2one(
+        "product.attribute",
+        string="Agora Color Attribute",
+        domain=[("create_variant", "=", "always")],
+        help="Odoo attribute used for colors imported from Agora.",
+    )
     agora_api_url = fields.Char(
         string="Agora API URL",
         groups="base.group_system",
@@ -35,6 +47,26 @@ class PosConfig(models.Model):
             _("This Agora connection is already assigned to another point of sale."),
         ),
     ]
+
+    @api.constrains("agora_size_attribute_id", "agora_color_attribute_id")
+    def _check_agora_product_attributes(self):
+        for config in self:
+            if (
+                config.agora_size_attribute_id
+                and config.agora_size_attribute_id == config.agora_color_attribute_id
+            ):
+                raise ValidationError(_(
+                    "Select different Odoo attributes for Agora sizes and colors."
+                ))
+            for attribute in (
+                config.agora_size_attribute_id,
+                config.agora_color_attribute_id,
+            ):
+                if attribute and attribute.create_variant != "always":
+                    raise ValidationError(_(
+                        "Odoo product attribute %(attribute)s must create variants instantly.",
+                        attribute=attribute.display_name,
+                    ))
 
     def open_ui(self):
         self.ensure_one()

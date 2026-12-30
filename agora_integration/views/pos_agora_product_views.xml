@@ -77,6 +77,7 @@
                 <field name="is_menu" invisible="1"/>
                 <field name="saleable_as_main" invisible="1"/>
                 <field name="uses_sale_formats" invisible="1"/>
+                <field name="has_sizes_or_colors" invisible="1"/>
                 <field name="needs_odoo_product_creation" invisible="1"/>
                 <field name="pos_config_id" readonly="1"/>
                 <field name="agora_id" string="Agora ID" readonly="1" optional="hide"/>
@@ -89,14 +90,17 @@
                 <field name="stock_control_mode" optional="hide" readonly="1"
                        attrs="{'invisible': [('stock_control_mode_known', '=', False)]}"/>
                 <field name="stock_controlled" optional="hide" readonly="1"/>
-                <field name="product_id" options="{'no_create': True}"/>
+                <field name="product_id" options="{'no_create': True}"
+                       attrs="{'invisible': [('has_sizes_or_colors', '=', True)]}"/>
+                <field name="product_template_id" options="{'no_create': True}"
+                       attrs="{'invisible': [('has_sizes_or_colors', '=', False)]}"/>
                 <field name="mapping_status"/>
                 <button name="action_create_odoo_product" type="object"
                         string="Create Odoo Product" icon="fa-plus"
                         attrs="{'invisible': [('needs_odoo_product_creation', '=', False)]}"/>
                 <button name="action_sync_to_odoo" type="object"
                         string="Synchronize" icon="fa-refresh"
-                        attrs="{'invisible': [('product_id', '=', False)]}"/>
+                        attrs="{'invisible': ['&amp;', ('product_id', '=', False), ('product_template_id', '=', False)]}"/>
                 <field name="last_imported_at" optional="hide" readonly="1"/>
             </tree>
         </field>
@@ -113,7 +117,7 @@
                             attrs="{'invisible': [('needs_odoo_product_creation', '=', False)]}"/>
                     <button name="action_sync_to_odoo" type="object"
                             string="Synchronize with Odoo" class="btn-primary"
-                            attrs="{'invisible': [('product_id', '=', False)]}"/>
+                            attrs="{'invisible': ['&amp;', ('product_id', '=', False), ('product_template_id', '=', False)]}"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -138,11 +142,34 @@
                             <field name="stock_controlled"/>
                             <field name="is_menu"/>
                             <field name="has_sizes_or_colors"/>
+                            <field name="size_ids"
+                                   attrs="{'invisible': [('has_sizes_or_colors', '=', False)]}">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="agora_id" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="priority" optional="hide"/>
+                                    <field name="attribute_value_id"/>
+                                    <field name="is_deleted" optional="hide"/>
+                                </tree>
+                            </field>
+                            <field name="color_ids"
+                                   attrs="{'invisible': [('has_sizes_or_colors', '=', False)]}">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="agora_id" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="color_value" optional="hide"/>
+                                    <field name="attribute_value_id"/>
+                                    <field name="is_deleted" optional="hide"/>
+                                </tree>
+                            </field>
                             <field name="has_additional_formats"/>
                             <field name="deletion_date"/>
                         </group>
                         <group string="Odoo Mapping">
-                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="product_id" options="{'no_create': True}"
+                                   attrs="{'invisible': [('has_sizes_or_colors', '=', True)]}"/>
+                            <field name="product_template_id" options="{'no_create': True}"
+                                   attrs="{'invisible': [('has_sizes_or_colors', '=', False)]}"/>
                             <field name="mapping_status" readonly="1"/>
                             <field name="sync_warnings" readonly="1" attrs="{'invisible': [('sync_warnings', '=', False)]}"/>
                             <field name="last_imported_at"/>
@@ -198,6 +225,7 @@
                 <field name="barcode"/>
                 <field name="pos_config_id"/>
                 <field name="product_id"/>
+                <field name="product_template_id"/>
                 <filter name="unmapped" string="Pending Mapping"
                         domain="[('mapping_status', '=', 'unmapped')]"/>
                 <filter name="pending" string="Synchronization Pending"

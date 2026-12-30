@@ -7,6 +7,7 @@ from . import pos_agora_customer
 from . import pos_agora_user
 from . import hr_employee
 from . import pos_agora_session
+from . import pos_agora_product_attribute
 from . import pos_agora_product
 from . import product_template
 from . import res_partner

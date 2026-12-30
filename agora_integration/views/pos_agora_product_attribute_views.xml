@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_agora_product_attribute_tree" model="ir.ui.view">
+        <field name="name">pos.agora.product.attribute.tree</field>
+        <field name="model">pos.agora.product.attribute</field>
+        <field name="arch" type="xml">
+            <tree string="Agora Product Attributes" create="false" edit="false"
+                  delete="false" decoration-muted="is_deleted">
+                <field name="company_id" invisible="1"/>
+                <field name="is_deleted" invisible="1"/>
+                <field name="pos_config_id"/>
+                <field name="attribute_type"/>
+                <field name="agora_id" optional="hide"/>
+                <field name="name"/>
+                <field name="priority" optional="hide"/>
+                <field name="color_value" optional="hide"/>
+                <field name="attribute_value_id"/>
+                <field name="last_imported_at" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_product_attribute_form" model="ir.ui.view">
+        <field name="name">pos.agora.product.attribute.form</field>
+        <field name="model">pos.agora.product.attribute</field>
+        <field name="arch" type="xml">
+            <form string="Agora Product Attribute">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="is_deleted" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Agora Attribute"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Agora Data">
+                            <field name="pos_config_id" readonly="1"/>
+                            <field name="attribute_type" readonly="1"/>
+                            <field name="agora_id" readonly="1"/>
+                            <field name="priority" readonly="1"/>
+                            <field name="color_value" readonly="1"
+                                   attrs="{'invisible': [('attribute_type', '!=', 'color')]}"/>
+                            <field name="deletion_date" readonly="1"/>
+                            <field name="last_imported_at" readonly="1"/>
+                        </group>
+                        <group string="Odoo Mapping">
+                            <field name="attribute_value_id" readonly="1"/>
+                            <field name="is_deleted" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_agora_product_attribute_search" model="ir.ui.view">
+        <field name="name">pos.agora.product.attribute.search</field>
+        <field name="model">pos.agora.product.attribute</field>
+        <field name="arch" type="xml">
+            <search string="Agora Product Attributes">
+                <field name="name"/>
+                <field name="agora_id"/>
+                <field name="attribute_type"/>
+                <field name="pos_config_id"/>
+                <field name="attribute_value_id"/>
+                <filter name="sizes" string="Sizes"
+                        domain="[('attribute_type', '=', 'size')]"/>
+                <filter name="colors" string="Colors"
+                        domain="[('attribute_type', '=', 'color')]"/>
+                <filter name="deleted" string="Archived in Agora"
+                        domain="[('is_deleted', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_pos_config" string="Point of Sale"
+                            context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_by_type" string="Attribute Type"
+                            context="{'group_by': 'attribute_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_agora_product_attribute" model="ir.actions.act_window">
+        <field name="name">Product Sizes and Colors</field>
+        <field name="res_model">pos.agora.product.attribute</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pos_agora_product_attribute_search"/>
+        <field name="context">{'search_default_group_by_pos_config': 1}</field>
+    </record>
+
+    <menuitem id="menu_pos_agora_product_attributes"
+              name="Sizes and Colors"
+              parent="agora_integration.menu_pos_agora_root"
+              action="action_pos_agora_product_attribute"
+              sequence="39"
+              groups="point_of_sale.group_pos_manager,base.group_system"/>
+</odoo>
