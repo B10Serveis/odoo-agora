@@ -3914,3 +3914,11 @@ msgstr "Atribut de color"
 #. module: agora_integration
 msgid "Odoo Product Variants"
 msgstr "Variants d'article d'Odoo"
+
+#. module: agora_integration
+msgid "Lot number on an Agora invoice line is invalid."
+msgstr "El número de lot de la línia de factura d'Àgora no és vàlid."
+
+#. module: agora_integration
+msgid "Lot: %(number)s"
+msgstr "Lot: %(number)s"

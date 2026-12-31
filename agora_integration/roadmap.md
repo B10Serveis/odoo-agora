@@ -1,7 +1,6 @@
 Versió 16.0.2.x
 
 * Importar factures ordinàries i abonaments ordinaris.
-* Importar traçabilitat
 
 errors:
 * Marges al punt de venda no surten correctes TBD
@@ -20,3 +19,4 @@ Versió 16.0.3.0.0
 * Integrar amb ACMS.
 * Integrar amb B10-PMS.
 * Gestionar l'estoc.
+* Gestionar lots nativament amb l’estoc d’Odoo.

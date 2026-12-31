@@ -1,6 +1,6 @@
 # Integració del TPV amb Àgora
 
-Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.2.4.1** i depèn de `product`, `point_of_sale`, `mrp` i `pos_hr`.
+Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt de venda d’Odoo. La versió actual és **16.0.2.4.2** i depèn de `product`, `point_of_sale`, `mrp` i `pos_hr`.
 
 ## Funcionalitats
 
@@ -12,6 +12,7 @@ Integració per a **Odoo 16** que importa catàlegs i vendes d’Àgora al punt 
 - Importació de talles i colors i creació de variants d’Odoo a partir de totes les combinacions disponibles.
 - Creació massiva i sincronització de productes principals, formats, BoM Kit i tarifes d’Odoo.
 - Importació de tancaments de caixa, saldos per forma de pagament, factures simplificades i abonaments com a comandes natives del TPV d’Odoo.
+- Importació del número de lot de cada línia de venda com a nota de client.
 - Pestanyes amb informació d’Àgora a les fitxes dels productes i contactes d’Odoo.
 - Atribució de cada venda importada a l’empleat mapat al venedor d’Àgora de la factura.
 
@@ -69,6 +70,7 @@ La pantalla **Àgora → Sizes and Colors** mostra els valors importats juntamen
 - Els articles amb talles/colors es mapen a una plantilla d’Odoo. Àgora no permet combinar talles/colors amb formats addicionals de venda; les línies de venda han d’incloure els identificadors de talla/color per resoldre la variant.
 - Les notes de venda es conserven a Customer Note. Cada afegit apareix com una línia de comentari independent; els imports i impostos continuen integrats a la línia del producte principal.
 - Els tiquets importats no generen moviments d’estoc. Els saldos del tancament es mostren sense crear assentaments per ajustar diferències de caixa.
+- Si una línia d’Àgora inclou `LotNumber`, el número es conserva a la nota de client de la línia. Encara no es creen ni es vinculen lots d’Odoo ni es fan moviments d’estoc.
 - Si una factura d’Àgora té client, el seu `Customer.Id` ha d’estar importat i mapat per al mateix TPV; si no, la factura queda amb error i es pot reintentar un cop resolt el mapatge. Les factures sense client s’importen sense contacte associat.
 - Si una factura d’Àgora té venedor, el seu `User.Id` ha d’estar importat i mapat per al mateix TPV; si no, la factura queda amb error i es pot reintentar un cop resolt el mapatge. Les factures sense venedor s’importen sense empleat associat.
 - Els mètodes de pagament `pay_later` requereixen un client mapat. Els mètodes que fan servir transaccions dividides encara no s’admeten.

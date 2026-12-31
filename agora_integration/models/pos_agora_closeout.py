@@ -1281,6 +1281,21 @@ class PosAgoraTicket(models.Model):
                     customer_note_parts.append(_(
                         "Preparation notes: %(notes)s", notes=str(preparation_notes).strip(),
                     ))
+                lot_number = source_line.get("LotNumber")
+                if lot_number not in (None, ""):
+                    if (
+                        isinstance(lot_number, bool)
+                        or not isinstance(lot_number, (str, int, float))
+                        or isinstance(lot_number, float) and not math.isfinite(lot_number)
+                    ):
+                        raise UserError(_(
+                            "Lot number on an Agora invoice line is invalid."
+                        ))
+                    lot_number = str(lot_number).strip()
+                    if lot_number:
+                        customer_note_parts.append(_(
+                            "Lot: %(number)s", number=lot_number,
+                        ))
                 raw_addins = source_line.get("Addins") or []
                 if isinstance(raw_addins, dict):
                     raw_addins = [raw_addins]

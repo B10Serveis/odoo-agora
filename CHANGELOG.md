@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.0.2.4.2 — Número de lot a les notes de venda
+
+- Conserva `LotNumber` de les línies d’Àgora com a nota de client a les línies de comanda del TPV d’Odoo.
+- No crea lots d’Odoo ni altera la gestió d’estoc.
+
 ## 16.0.2.4.1 — Correcció de la importació inicial de talles i colors
 
 - Permet importar el catàleg d’Àgora abans de seleccionar atributs d’Odoo; la validació només exigeix atributs diferents quan tots dos estan configurats.
